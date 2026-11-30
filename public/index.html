@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recipe Finder</title>
+  </head>
+  <body>
+    <main>
+      <h1>Recipe Finder</h1>
+      <p id="message" role="status">Loading message…</p>
+    </main>
+    <script>
+      const message = document.getElementById('message');
+
+      async function loadMessage() {
+        try {
+          const response = await fetch('/api/hello');
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+          }
+          const data = await response.json();
+          message.textContent = data.message;
+        } catch {
+          message.textContent = 'Could not load the server message.';
+        }
+      }
+
+      loadMessage();
+    </script>
+  </body>
+</html>
