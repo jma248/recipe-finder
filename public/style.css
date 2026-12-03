@@ -1,14 +1,12 @@
 :root {
   color-scheme: light;
-  --espresso: #39251b;
-  --butter: #f8e4a0;
-  --butter-hover: #f2d882;
-  --button-line: #9a8250;
+  --ink: #3d1516;
+  --wine: #781e29;
   --paper: #fff8ef;
   --line: #dbc3b1;
   --gutter: max(5vw, 1.25rem);
   font-family: system-ui, sans-serif;
-  color: var(--espresso);
+  color: var(--ink);
   background: #f5e6d8;
 }
 * { box-sizing: border-box; }
@@ -17,7 +15,7 @@ body { margin: 0; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--espresso); outline-offset: 4px; }
+:focus-visible { outline: 3px solid #a34a39; outline-offset: 4px; }
 h1, h2, h3, .brand { font-family: Georgia, serif; line-height: .99; }
 h1, h2, h3, p { margin-block: 0 1rem; }
 h2 { font-size: clamp(2rem, 5vw, 4rem); }
@@ -59,16 +57,16 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
 .pancakes .scene-art { background-image: url('/images/pancakes.jpg'); }
 .button {
   display: inline-block;
-  border: 1px solid var(--button-line);
+  border: 1px solid transparent;
   border-radius: 99px;
   padding: .75rem 1.4rem;
-  background: var(--butter);
-  color: var(--espresso);
+  background: var(--wine);
+  color: #fff9f1;
   font-weight: 650;
   text-align: center;
   text-decoration: none;
 }
-.button:hover { background: var(--butter-hover); }
+.button:hover { background: #58131b; }
 .scroll-cue {
   position: absolute;
   bottom: 1rem;
@@ -118,19 +116,19 @@ input, select, textarea {
   border-radius: .7rem;
   padding: .65rem .8rem;
   background: #fffcf7;
-  color: var(--espresso);
+  color: var(--ink);
 }
 input { flex: 1; }
 .suggestions, .filters { display: flex; gap: .55rem; flex-wrap: wrap; }
 .suggestions { justify-content: center; }
 .suggestions button, .favorite, .close {
-  border: 1px solid var(--button-line);
+  border: 1px solid var(--line);
   border-radius: 99px;
-  color: var(--espresso);
-  background: var(--butter);
+  color: var(--wine);
+  background: var(--paper);
   padding: .4rem .7rem;
 }
-.suggestions button:hover, .favorite:hover, .close:hover { background: var(--butter-hover); }
+.suggestions button:hover, .favorite:hover, .close:hover { background: #f0dac8; }
 #search-error { margin: .8rem 0 0; }
 #search-error:empty { display: none; }
 .filters { margin-bottom: 1rem; }
@@ -142,7 +140,7 @@ input { flex: 1; }
 .card .open-recipe { width: 100%; padding: 1rem 3.25rem 1rem 1rem; text-align: left; color: inherit; background: none; border: 0; }
 .open-recipe:hover h3 { text-decoration: underline; }
 .favorite { position: absolute; top: .6rem; right: .6rem; font-size: 1.1rem; }
-dialog { border: 1px solid var(--line); border-radius: 1.25rem; width: min(48rem, 94vw); max-height: 90svh; background: var(--paper); color: var(--espresso); padding: clamp(1rem, 4vw, 2rem); }
+dialog { border: 1px solid var(--line); border-radius: 1.25rem; width: min(48rem, 94vw); max-height: 90svh; background: var(--paper); color: var(--ink); padding: clamp(1rem, 4vw, 2rem); }
 dialog::backdrop { background: #28110f99; }
 .close { float: right; font-size: 1.15rem; }
 #recipe-detail img { width: 100%; max-height: 18rem; object-fit: cover; border-radius: .75rem; }
