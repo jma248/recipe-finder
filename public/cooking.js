@@ -11,6 +11,7 @@ const panels = Array.from(track.querySelectorAll('[data-cooking]'), canvas => ({
 const artwork = new Image();
 const backdrop = new Image();
 const ingredientStates = new Image();
+const pitcherGlass = new Image();
 let loaded = false;
 let pendingFrame = null;
 let drawnPosition = null;
@@ -204,23 +205,77 @@ function drawPanel(panel, index, cursor) {
   }
 
   // Positions count sections from the start of the story, including across canvas boundaries.
-  const milkArrival = .82;
+  const milkArrival = .9;
   const pourStop = 1.32;
   const pourEnd = 1.5;
-  const milkHead = between(cursor, .6, milkArrival);
+  const milkHead = between(cursor, .675, milkArrival);
   const milkTail = between(cursor, pourStop, pourEnd);
   const pitcherScale = .68;
 
   function pitcherPose(position) {
     const fall = between(position, .1, .49);
-    const tip = ease(between(position, .47, .82));
+    const tip = ease(between(position, .44, .86));
     const straighten = ease(between(position, pourStop, 1.58));
     const exit = between(position, pourStop, 1.71);
     return {
-      angle: .27 * (1 - fall) - 1.14 * tip * (1 - straighten),
+      angle: .27 * (1 - fall) - 1.53 * tip * (1 - straighten),
       left: .24 + exit * exit * .61,
       level: lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14
     };
+  }
+
+  const spoutOffsetX = -.4;
+  const spoutOffsetY = -.05;
+
+  function spoutAt(pose) {
+    const cosine = Math.cos(pose.angle);
+    const sine = Math.sin(pose.angle);
+    return {
+      left: spoutOffsetX * cosine - spoutOffsetY * sine,
+      level: spoutOffsetX * sine + spoutOffsetY * cosine
+    };
+  }
+
+  function paintPitcher(pose) {
+    if (pose.level < index - .6 || pose.level > index + 1.6) return;
+    const span = size * pitcherScale;
+    const spout = spoutAt(pose);
+    const lean = ease(between(-pose.angle, .24, 1.22));
+    const drained = ease(between(cursor, .675, pourStop));
+    const liquidLevel = lerp(.085 + drained * .38, spout.level - .12 + drained * .087, lean);
+
+    ctx.save();
+    ctx.translate(x(pose.left), y(pose.level));
+    ctx.rotate(pose.angle);
+    ctx.save();
+    ctx.scale(span, span);
+    ctx.beginPath();
+    ctx.moveTo(-.398, -.05);
+    ctx.bezierCurveTo(-.28, -.12, -.03, -.16, .074, -.267);
+    ctx.bezierCurveTo(.17, -.212, .32, -.111, .361, .015);
+    ctx.bezierCurveTo(.418, .204, .343, .379, .184, .432);
+    ctx.bezierCurveTo(.098, .466, -.111, .46, -.203, .39);
+    ctx.bezierCurveTo(-.329, .297, -.347, .19, -.318, .056);
+    ctx.quadraticCurveTo(-.29, -.057, -.398, -.05);
+    ctx.closePath();
+    ctx.clip();
+
+    // Fill in screen coordinates so the milk surface stays level as the glass tips.
+    ctx.rotate(-pose.angle);
+    const milkShade = ctx.createLinearGradient(-.25, liquidLevel, .18, .53);
+    milkShade.addColorStop(0, '#fff8e9');
+    milkShade.addColorStop(.47, '#f4e5cd');
+    milkShade.addColorStop(1, '#cda983');
+    ctx.fillStyle = milkShade;
+    ctx.fillRect(-.62, liquidLevel, 1.24, 1 - liquidLevel);
+    ctx.fillStyle = '#fff9ed';
+    ctx.beginPath();
+    ctx.ellipse(0, liquidLevel, .54, .014, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.drawImage(pitcherGlass, -span / 2, -span / 2, span, span);
+    ctx.restore();
   }
 
   const pitcher = pitcherPose(cursor);
@@ -264,12 +319,9 @@ function drawPanel(panel, index, cursor) {
   if (milkHead > milkTail) {
     // After shutoff, the last milk already in the air follows the same path.
     const origin = cursor <= pourStop ? pitcher : pitcherPose(pourStop);
-    const spoutOffsetX = -.4;
-    const spoutOffsetY = -.05;
-    const spoutX = origin.left + pitcherScale *
-      (spoutOffsetX * Math.cos(origin.angle) - spoutOffsetY * Math.sin(origin.angle));
-    const spoutY = origin.level + pitcherScale * size / height *
-      (spoutOffsetX * Math.sin(origin.angle) + spoutOffsetY * Math.cos(origin.angle));
+    const spout = spoutAt(origin);
+    const spoutX = origin.left + pitcherScale * spout.left;
+    const spoutY = origin.level + pitcherScale * size / height * spout.level;
     const stream = t => ({
       x: x(lerp(spoutX, -.085, t) - Math.sin(t * Math.PI) * .055
         + Math.sin(t * 27 - cursor * 59) * .007 * t),
@@ -290,7 +342,7 @@ function drawPanel(panel, index, cursor) {
     droplets(-.085, milkSurface, splash, ['#fff7e5', '#e9cfac', '#fffcf4']);
     surfaceRipples(-.085, milkSurface, splash, '#fff5df');
   }
-  sprite(0, pitcher.left, pitcher.level, pitcherScale, pitcher.angle);
+  paintPitcher(pitcher);
 
   const rimX = milkBowlScale * .37;
   const rimY = 1.66 - milkBowlScale * size / height * .015;
@@ -521,8 +573,9 @@ async function synchronizeMotion() {
     artwork.src = '/images/cooking/falling-ingredients.png';
     backdrop.src = '/images/cooking/kitchen-backdrop.jpg';
     ingredientStates.src = '/images/cooking/ingredient-states.png';
+    pitcherGlass.src = '/images/cooking/empty-pitcher.png';
     try {
-      await Promise.all([artwork.decode(), backdrop.decode(), ingredientStates.decode()]);
+      await Promise.all([artwork, backdrop, ingredientStates, pitcherGlass].map(asset => asset.decode()));
       try {
         batter = prepareBatter();
       } catch {
