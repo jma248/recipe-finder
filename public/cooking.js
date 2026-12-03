@@ -7,6 +7,8 @@ const panels = Array.from(track.querySelectorAll('[data-cooking]'), canvas => ({
 const artwork = new Image();
 const backdrop = new Image();
 const ingredientStates = new Image();
+const panArtwork = new Image();
+const platingArtwork = new Image();
 let loaded = false;
 let pendingFrame = null;
 let drawnPosition = null;
@@ -105,11 +107,11 @@ function drawPanel(panel, index, cursor) {
   const cellWidth = artwork.naturalWidth / 3;
   const cellHeight = artwork.naturalHeight / 2;
 
-  function sprite(cell, left, position, scale, rotation = 0, opacity = 1, side = 0, sheet = artwork) {
+  function sprite(cell, left, position, scale, rotation = 0, opacity = 1, side = 0, sheet = artwork, heightScale = 1) {
     if (opacity <= 0 || position < index - .7 || position > index + 1.7) return;
-    const columns = sheet === ingredientStates ? 2 : 3;
+    const columns = sheet === panArtwork ? 1 : sheet === ingredientStates ? 2 : 3;
     const frameWidth = sheet.naturalWidth / columns;
-    const frameHeight = sheet.naturalHeight / 2;
+    const frameHeight = sheet.naturalHeight / (sheet === panArtwork ? 1 : 2);
     const sourceX = (cell % columns) * frameWidth;
     const sourceY = Math.floor(cell / columns) * frameHeight;
     const ratio = side ? .5 : 1;
@@ -120,6 +122,7 @@ function drawPanel(panel, index, cursor) {
     ctx.globalAlpha = opacity;
     ctx.translate(x(left), y(position));
     ctx.rotate(rotation);
+    ctx.scale(1, heightScale);
     ctx.drawImage(sheet, sourceX + offset, sourceY, frameWidth * ratio, frameHeight, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
@@ -195,205 +198,141 @@ function drawPanel(panel, index, cursor) {
     ctx.restore();
   }
 
-  // Positions count sections from the start of the story, including across canvas boundaries.
-  const fall = between(cursor, .1, .49);
-  const tip = ease(between(cursor, .47, .82));
-  const returnUpright = ease(between(cursor, 1.13, 1.47));
-  const exit = between(cursor, 1.27, 1.65);
-  const pitcherAngle = .27 * (1 - fall) - 1.14 * tip * (1 - returnUpright);
-  const pitcherY = lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14;
-  const pitcherX = .24 + exit * exit * .61;
-  const milkArrival = 1.36;
-  const pour = between(cursor, .62, milkArrival);
-  const tail = between(cursor, 1.39, 1.68);
+  // A whole number marks the top of each slide. The same coordinates continue across seams.
+  if (index <= 1) {
+    const mixing = index === 1;
+    const bowlPosition = mixing ? 1.7 : .69;
+    const bowlScale = Math.min(mixing ? 1.06 : .96, height * .64 / size);
+    const bowlWidth = size * bowlScale;
+    const bowlHeight = bowlWidth * cellHeight / cellWidth;
+    const bowlLeft = x(0) - bowlWidth / 2;
+    const bowlTop = y(bowlPosition) - bowlHeight / 2;
+    const surface = bowlPosition + bowlHeight / height * .17;
+    const milkArrival = .42;
+    const eggArrival = .81;
+    const milkFill = ease(between(cursor, milkArrival, .58));
+    const stirring = between(cursor, 1.5, 1.95);
+    const batterOpacity = mixing ? ease(between(stirring, 0, .33)) : 0;
+    const phase = stirring * Math.PI * 4;
 
-  const milkBowlScale = Math.min(.96, height * .64 / size);
-  const mixingBowlScale = Math.min(1.06, height * .64 / size);
-  const bowlPosition = index === 1 ? 1.66 : 2.7;
-  const bowlScale = index === 1 ? milkBowlScale : mixingBowlScale;
-  const bowlWidth = size * bowlScale;
-  const bowlHeight = bowlWidth * cellHeight / cellWidth;
-  const bowlLeft = x(0) - bowlWidth / 2;
-  const bowlTop = y(bowlPosition) - bowlHeight / 2;
-  const stirring = between(cursor, 2.66, 2.92);
-  const batterOpacity = index === 2 ? ease(between(stirring, 0, .38)) : 0;
-  const milkFill = ease(between(cursor, milkArrival, 1.57));
-
-  function paintBowl() {
-    if (batterOpacity < 1) {
-      sprite(0, 0, bowlPosition, bowlScale, 0, 1 - milkFill, 0, ingredientStates);
-      sprite(1, 0, bowlPosition, bowlScale, 0, milkFill, 0, ingredientStates);
+    function paintBowl() {
+      if (batterOpacity < 1) {
+        sprite(0, 0, bowlPosition, bowlScale, 0, (1 - milkFill) * (1 - batterOpacity), 0, ingredientStates);
+        sprite(1, 0, bowlPosition, bowlScale, 0, milkFill * (1 - batterOpacity), 0, ingredientStates);
+      }
+      sprite(5, 0, bowlPosition, bowlScale, 0, batterOpacity);
     }
-    sprite(5, 0, bowlPosition, bowlScale, 0, batterOpacity);
-  }
 
-  if (index === 1 || index === 2) {
     const contact = bowlPosition + bowlHeight / height * lerp(.39, .424, batterOpacity);
     shadow(.023, contact + .012, bowlScale * .43, .28);
     shadow(0, contact, bowlScale * .26, .49);
     paintBowl();
-  }
-  const phase = stirring * Math.PI * 4;
-  if (index === 2 && batterOpacity > 0) {
-    ctx.save();
-    ctx.globalAlpha = batterOpacity;
-    stirBatter(ctx, bowlLeft + bowlWidth * batterSurface.left,
-      bowlTop + bowlHeight * batterSurface.top,
-      bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, phase);
-    ctx.restore();
-  }
 
-  const milkSurface = 1.66 + milkBowlScale * size / height * .18;
-  const eggSurface = 2.7 + mixingBowlScale * size / height * .18;
-  if (pour > tail) {
-    const spoutOffsetX = -.4;
-    const spoutOffsetY = -.05;
-    const spoutX = pitcherX + .68 *
-      (spoutOffsetX * Math.cos(pitcherAngle) - spoutOffsetY * Math.sin(pitcherAngle));
-    const spoutY = pitcherY + .68 * size / height *
-      (spoutOffsetX * Math.sin(pitcherAngle) + spoutOffsetY * Math.cos(pitcherAngle));
-    const detached = ease(between(tail, 0, .38));
-    const sourceX = lerp(spoutX, -.13, detached);
-    const sourceY = lerp(spoutY, .79, detached);
-    const front = pour * pour;
-    const trailingEdge = Math.min(front, tail * tail);
-    const stream = t => ({
-      x: x(lerp(sourceX, -.085, t) - Math.sin(t * Math.PI) * .025
-        + Math.sin(t * 23 - cursor * 47) * .006 * t),
-      y: y(lerp(sourceY, milkSurface, t))
-    });
-    const widthAt = t => (.047 - t * .028) * (1 - tail * .63) *
-      (.96 + .09 * Math.sin(t * 24 - cursor * 42));
-    ribbon(stream, widthAt, trailingEdge, front, ['#d9cab5', '#fff9ed', '#fffefa', '#e1d5c7']);
-  }
-  const milkImpact = cursor - milkArrival;
-  if (milkImpact > 0 && milkImpact < .28) {
-    const rise = ease(between(milkImpact, 0, .12));
-    const fade = 1 - ease(between(milkImpact, .11, .28));
-    const splashScale = .14 + .26 * rise;
-    sprite(2, -.085, milkSurface - splashScale * size / height * .25,
-      splashScale, 0, fade, 0, ingredientStates);
-  }
-  droplets(-.085, milkSurface, milkImpact, ['#fff7e5', '#e9cfac', '#fffcf4']);
-  surfaceRipples(-.085, milkSurface, milkImpact, '#fff5df');
-  sprite(0, pitcherX, pitcherY, .68, pitcherAngle);
-
-  const eggFall = between(cursor, 1.015, 1.46);
-  const eggY = lerp(.765, 1.43, eggFall * eggFall);
-  const crack = between(cursor, 1.46, 1.66);
-  const burst = 1 - (1 - crack) ** 3;
-  const shellFall = between(cursor, 1.48, 2.23);
-  if (cursor > .99) {
-    const whole = 1 - between(crack, 0, .23);
-    const split = between(crack, 0, .23);
-    const eggAngle = .26 - .46 * eggFall;
-    sprite(1, 0, eggY, .5, eggAngle, whole);
-    const hairline = between(cursor, 1.444, 1.487);
-    if (hairline > 0 && whole > 0) {
+    if (mixing && batterOpacity > 0) {
       ctx.save();
-      ctx.translate(x(0), y(eggY));
-      ctx.rotate(eggAngle);
-      ctx.globalAlpha = hairline * whole * .75;
-      ctx.strokeStyle = '#603728';
-      ctx.lineWidth = Math.max(.65, size * .0018);
-      ctx.beginPath();
-      ctx.moveTo(size * .007, -size * .083);
-      for (const [left, drop] of [[-.015, -.05], [.01, -.021], [-.011, .007], [.016, .044]]) {
-        ctx.lineTo(size * left, size * drop);
-      }
-      ctx.stroke();
+      ctx.globalAlpha = batterOpacity;
+      stirBatter(ctx, bowlLeft + bowlWidth * batterSurface.left,
+        bowlTop + bowlHeight * batterSurface.top,
+        bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, phase);
       ctx.restore();
     }
-    for (const side of [-1, 1]) {
-      sprite(2, side * (.059 + burst * .12 + shellFall * .14),
-        eggY - .042 * Math.sin(shellFall * Math.PI) + shellFall * shellFall * .42,
-        .39, side * (burst * .41 + shellFall * .69),
-        split * (1 - ease(between(shellFall, .55, .94))), side);
-    }
-  }
 
-  const yolkArrival = 2.43;
-  const yolkDrop = between(cursor, 1.55, yolkArrival);
-  const yolkImpact = cursor - yolkArrival;
-  if (yolkDrop > 0 && yolkImpact < 0) {
-    const yolkY = lerp(1.47, eggSurface, yolkDrop * yolkDrop);
-    const stretch = Math.sin(yolkDrop * Math.PI);
-    if (stretch > 0) {
-      ribbon(t => ({
-        x: x(-.024 * Math.sin(t * Math.PI) * stretch),
-        y: y(lerp(1.47 + yolkDrop * .44, yolkY - .019, t))
-      }), t => .025 * stretch * (.4 + t * .6), 0, 1,
-      ['#ad6c2c38', '#fff3c69e', '#ffedb66b']);
-    }
-    sprite(3, .022 * Math.sin(yolkDrop * Math.PI), yolkY - .033, .36);
-  }
-  if (index === 2 && yolkImpact >= 0 && cursor < 2.67) {
-    const flatten = ease(between(yolkImpact, 0, .055));
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(x(0), y(eggSurface), size * (.047 + flatten * .023),
-      size * (.039 - flatten * .011), 0, 0, Math.PI * 2);
-    ctx.clip();
-    sprite(3, 0, eggSurface - size / height * .052, .29, 0,
-      1 - ease(between(cursor, 2.57, 2.67)));
-    ctx.restore();
+    if (!mixing) {
+      const pitcherDrop = between(cursor, .05, .27);
+      const tip = ease(between(cursor, .23, .38));
+      const raise = ease(between(cursor, .48, .65));
+      const pitcherAngle = .2 * (1 - pitcherDrop) - 1.1 * tip + raise * 1.05;
+      const pitcherX = .28 + raise * .53;
+      const pitcherY = lerp(-.24, .32, pitcherDrop * pitcherDrop) - raise * .1;
+      const pitcherScale = .59;
+      const pour = between(cursor, .28, milkArrival);
+      const tail = between(cursor, .46, .58);
+      if (pour > tail) {
+        const spoutX = pitcherX + pitcherScale *
+          (-.4 * Math.cos(pitcherAngle) + .05 * Math.sin(pitcherAngle));
+        const spoutY = pitcherY + pitcherScale * size / height *
+          (-.4 * Math.sin(pitcherAngle) - .05 * Math.cos(pitcherAngle));
+        const detached = ease(tail);
+        ribbon(t => ({
+          x: x(lerp(lerp(spoutX, .065, detached), -.075, t) +
+            Math.sin(t * 23 - cursor * 65) * .006 * t),
+          y: y(lerp(lerp(spoutY, .4, detached), surface, t))
+        }), t => (.045 - t * .026) * (1 - tail * .64), tail * tail, pour * pour,
+        ['#d9cab5', '#fff9ed', '#fffefa', '#e1d5c7']);
+      }
+      const milkImpact = cursor - milkArrival;
+      if (milkImpact > 0 && milkImpact < .18) {
+        const rise = ease(between(milkImpact, 0, .055));
+        const splashScale = .13 + .27 * rise;
+        sprite(2, -.075, surface - splashScale * size / height * .26, splashScale, 0,
+          rise * (1 - ease(between(milkImpact, .08, .18))), 0, ingredientStates);
+      }
+      surfaceRipples(-.075, surface, milkImpact, '#fff5df');
+      sprite(0, pitcherX, pitcherY, pitcherScale, pitcherAngle);
 
-    const rise = ease(between(yolkImpact, 0, .065));
-    const fade = 1 - ease(between(yolkImpact, .085, .2));
-    const splashScale = .19 + rise * .42;
-    ctx.save();
-    ctx.filter = 'sepia(25%) saturate(125%)';
-    sprite(2, 0, eggSurface - splashScale * size / height * .27,
-      splashScale, -.05 + rise * .07, rise * fade, 0, ingredientStates);
-    ctx.restore();
-    droplets(0, eggSurface, yolkImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
-    surfaceRipples(0, eggSurface, yolkImpact, '#ffe2a3');
-  }
-
-  const flourFall = between(cursor, 2.56, 2.64);
-  if (flourFall > 0 && cursor < 2.75) {
-    const flourScale = .25 + .13 * flourFall;
-    const flourY = lerp(2.29, eggSurface - flourScale * size / height * .45, flourFall * flourFall);
-    const flourFade = 1 - ease(between(cursor, 2.63, 2.75));
-    sprite(3, -.055, flourY, flourScale, .06, flourFade, 0, ingredientStates);
-  }
-
-  if (cursor > 2.55) {
-    const whiskFall = between(cursor, 2.55, 2.66);
-    const lift = ease(between(cursor, 2.92, 3.15));
-    const swing = Math.sin(phase);
-    const center = .13 + swing * .142 + lift * .1;
-    const depth = lerp(1.87, 2.54, whiskFall * whiskFall) - .054 * Math.cos(phase) * whiskFall - lift * .23;
-    if (stirring > 0) {
-      ctx.save();
-      ctx.globalAlpha = 1 - lift * .76;
-      ctx.lineWidth = size * .0038;
-      for (let ring = 0; ring < 3; ring++) {
-        for (const edge of [0, 1]) {
-          ctx.strokeStyle = edge ? '#ffe7b465' : '#a9662e3e';
-          ctx.beginPath();
-          const turn = phase - ring * .55;
-          ctx.ellipse(x(swing * .048), y(2.654 - edge * .005), size * (.073 + ring * .034),
-            size * (.015 + ring * .011), 0, turn, turn + Math.PI * 1.56);
-          ctx.stroke();
+      const eggFall = between(cursor, .51, .67);
+      const eggY = lerp(-.16, .51, eggFall * eggFall);
+      const crack = between(cursor, .66, .75);
+      if (cursor > .49) {
+        const split = between(crack, 0, .24);
+        const shellFall = between(cursor, .7, .95);
+        sprite(1, 0, eggY, .42, .23 - .44 * eggFall, 1 - split);
+        for (const direction of [-1, 1]) {
+          sprite(2, direction * (.056 + ease(crack) * .15),
+            eggY + shellFall * shellFall * .14, .36,
+            direction * (crack * .55 + shellFall * .29),
+            split * (1 - ease(between(shellFall, .38, 1))), direction);
         }
       }
+
+      const drop = between(cursor, .7, eggArrival);
+      if (drop > 0 && drop < 1) {
+        const yolkY = lerp(.55, surface, drop * drop);
+        ribbon(t => ({
+          x: x(-.014 * Math.sin(t * Math.PI)),
+          y: y(lerp(.51 + .14 * drop, yolkY - .025, t))
+        }), t => Math.sin(drop * Math.PI) * (.008 + .013 * t), 0, 1,
+        ['#ad6c2c38', '#fff3c6a8', '#ffedb66b']);
+        sprite(3, 0, yolkY - size / height * .052, .3);
+      }
+      const eggImpact = cursor - eggArrival;
+      droplets(0, surface, eggImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
+      surfaceRipples(0, surface, eggImpact, '#ffe2a3');
+    }
+
+    if (cursor >= eggArrival && batterOpacity < 1) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x(0), y(surface), size * .059, size * .036, 0, 0, Math.PI * 2);
+      ctx.clip();
+      sprite(3, 0, surface - size / height * .052, .29, 0, 1 - batterOpacity);
       ctx.restore();
     }
-    if (lift > 0 && lift < .95) {
-      const drip = between(lift, .03, .75);
-      ribbon(t => ({
-        x: x(lerp(center - .13, .05, t) + Math.sin(t * 9) * .017 * t),
-        y: y(lerp(depth + .13, 2.653, t))
-      }), t => (.029 - t * .015) * (1 - lift * .7), 0, drip,
-      ['#ba7b43', '#ffdc93', '#f3b961']);
-      surfaceRipples(.05, 2.652, (lift - .73) * 1.4, '#ffdf9d');
-    }
-    sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
-  }
 
-  if (index === 1 || index === 2) {
-    // Composite the photographed glass front over the liquids and whisk.
+    if (mixing && cursor > 1.24) {
+      const flour = between(cursor, 1.24, 1.46);
+      const flourScale = .24 + .13 * flour;
+      const flourY = lerp(1.1, surface - flourScale * size / height * .45, flour * flour);
+      sprite(3, -.06, flourY, flourScale, .06,
+        1 - ease(between(cursor, 1.44, 1.56)), 0, ingredientStates);
+
+      const whiskFall = between(cursor, 1.38, 1.5);
+      const lift = ease(between(cursor, 1.89, 2.13));
+      if (whiskFall > 0) {
+        const swing = Math.sin(phase);
+        const whiskX = .13 + swing * .142 + lift * .1;
+        const whiskY = lerp(1.05, 1.56, whiskFall * whiskFall) - .05 * Math.cos(phase) * whiskFall - lift * .23;
+        if (lift > 0 && lift < .96) {
+          ribbon(t => ({
+            x: x(lerp(whiskX - .13, .05, t) + Math.sin(t * 9) * .017 * t),
+            y: y(lerp(whiskY + .13, 1.65, t))
+          }), t => (.029 - t * .015) * (1 - lift * .7), 0, between(lift, .03, .75),
+          ['#ba7b43', '#ffdc93', '#f3b961']);
+        }
+        sprite(4, whiskX, whiskY, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
+      }
+    }
+
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(bowlLeft, bowlTop + bowlHeight * .48);
@@ -407,6 +346,51 @@ function drawPanel(panel, index, cursor) {
     ctx.clip();
     paintBowl();
     ctx.restore();
+  }
+
+  if (index >= 2) {
+    const toss = between(cursor, 2.39, 2.79);
+    const arc = 4 * toss * (1 - toss);
+    const pancakeFlip = Math.cos(toss * Math.PI);
+    const panY = 2.6 - arc * .034;
+    const panPitch = -.19 * arc;
+    const pancakeWidth = .65;
+    const stackSpacing = size / height * .061;
+
+    if (index === 2) {
+      shadow(-.025, panY + size / height * .322, .39, .39 - arc * .17);
+      sprite(0, .06, panY, .88, panPitch, 1, 0, panArtwork);
+      if (cursor < 2.91) {
+        const place = between(cursor, 2.08, 2.29);
+        const airY = lerp(2.14, 2.66, place * place) - arc * .3;
+        const airX = -.055 + Math.sin(toss * Math.PI) * .026;
+        shadow(airX, 2.68, .25, .42 * (1 - arc) * place);
+        const tilt = Math.sign(pancakeFlip) * Math.max(.13, Math.abs(pancakeFlip));
+        sprite(1, airX, airY, pancakeWidth, panPitch * .62, 1, 0, platingArtwork, tilt);
+      }
+    }
+
+    const plate = between(cursor, 3.08, 3.39);
+    const plateY = lerp(2.96, 3.71, plate * plate);
+    shadow(0, 3.81, .43, plate * .39);
+    if (cursor > 3.06) sprite(2, 0, plateY, 1, .13 * (1 - plate), 1, 0, platingArtwork);
+
+    for (let layer = 0; layer < 3; layer++) {
+      const release = 2.91 + layer * .21;
+      if (cursor < release) break;
+      const land = 3.42 + layer * .106;
+      const drop = between(cursor, release, land);
+      const settle = between(cursor, land, land + .12);
+      const bounce = Math.sin(settle * Math.PI * 2) * (1 - settle) ** 2 * .021;
+      const direction = layer % 2 ? 1 : -1;
+      const stackY = 3.665 - layer * stackSpacing;
+      const pancakeY = lerp(2.66 + layer * .09, stackY, drop * drop) - bounce;
+      const pancakeX = lerp(-.055 + layer * .1, direction * .018, ease(drop));
+      if (drop > .9) shadow(pancakeX, pancakeY + stackSpacing * .56, .23, .25 * drop);
+      sprite(1, pancakeX, pancakeY, pancakeWidth - layer * .02,
+        direction * (.24 * Math.sin(drop * Math.PI) + .018 * drop), 1, 0, platingArtwork,
+        layer === 0 ? -1 : 1);
+    }
   }
 }
 
@@ -458,8 +442,10 @@ async function synchronizeMotion() {
     artwork.src = '/images/cooking/falling-ingredients.png';
     backdrop.src = '/images/cooking/kitchen-backdrop.jpg';
     ingredientStates.src = '/images/cooking/ingredient-states.png';
+    panArtwork.src = '/images/cooking/skillet.png';
+    platingArtwork.src = '/images/cooking/plating-ingredients.png';
     try {
-      await Promise.all([artwork.decode(), backdrop.decode(), ingredientStates.decode()]);
+      await Promise.all([artwork, backdrop, ingredientStates, panArtwork, platingArtwork].map(image => image.decode()));
       try {
         batter = prepareBatter();
       } catch {

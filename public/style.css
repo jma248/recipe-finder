@@ -52,7 +52,11 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
   background-size: cover;
 }
 .hero-photo, .milk .scene-art { background-image: url('/images/milk.jpg'); }
-.egg .scene-art { background-image: url('/images/egg.jpg'); }
+.griddle .scene-art {
+  background-image: url('/images/cooking/skillet.png'), url('/images/cooking/kitchen-backdrop.jpg');
+  background-size: min(80%, 36rem) auto, cover;
+  background-repeat: no-repeat;
+}
 .mix .scene-art { background-image: url('/images/mix.jpg'); }
 .pancakes .scene-art { background-image: url('/images/pancakes.jpg'); }
 .button {
