@@ -6,6 +6,7 @@ const panels = Array.from(track.querySelectorAll('[data-cooking]'), canvas => ({
 }));
 const artwork = new Image();
 const backdrop = new Image();
+const ingredientStates = new Image();
 let loaded = false;
 let pendingFrame = null;
 let drawnPosition = null;
@@ -104,19 +105,22 @@ function drawPanel(panel, index, cursor) {
   const cellWidth = artwork.naturalWidth / 3;
   const cellHeight = artwork.naturalHeight / 2;
 
-  function sprite(cell, left, position, scale, rotation = 0, opacity = 1, side = 0) {
+  function sprite(cell, left, position, scale, rotation = 0, opacity = 1, side = 0, sheet = artwork) {
     if (opacity <= 0 || position < index - .7 || position > index + 1.7) return;
-    const sourceX = (cell % 3) * cellWidth;
-    const sourceY = Math.floor(cell / 3) * cellHeight;
+    const columns = sheet === ingredientStates ? 2 : 3;
+    const frameWidth = sheet.naturalWidth / columns;
+    const frameHeight = sheet.naturalHeight / 2;
+    const sourceX = (cell % columns) * frameWidth;
+    const sourceY = Math.floor(cell / columns) * frameHeight;
     const ratio = side ? .5 : 1;
-    const offset = side > 0 ? cellWidth / 2 : 0;
+    const offset = side > 0 ? frameWidth / 2 : 0;
     const w = size * scale * ratio;
-    const h = size * scale * cellHeight / cellWidth;
+    const h = size * scale * frameHeight / frameWidth;
     ctx.save();
     ctx.globalAlpha = opacity;
     ctx.translate(x(left), y(position));
     ctx.rotate(rotation);
-    ctx.drawImage(artwork, sourceX + offset, sourceY, cellWidth * ratio, cellHeight, -w / 2, -h / 2, w, h);
+    ctx.drawImage(sheet, sourceX + offset, sourceY, frameWidth * ratio, frameHeight, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
 
@@ -199,31 +203,48 @@ function drawPanel(panel, index, cursor) {
   const pitcherAngle = .27 * (1 - fall) - 1.14 * tip * (1 - returnUpright);
   const pitcherY = lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14;
   const pitcherX = .24 + exit * exit * .61;
-  const milkArrival = 1.28;
+  const milkArrival = 1.36;
   const pour = between(cursor, .62, milkArrival);
-  const tail = between(cursor, 1.31, 1.64);
+  const tail = between(cursor, 1.39, 1.68);
 
+  const milkBowlScale = Math.min(.96, height * .64 / size);
+  const mixingBowlScale = Math.min(1.06, height * .64 / size);
   const bowlPosition = index === 1 ? 1.66 : 2.7;
-  const bowlScale = Math.min(index === 1 ? .96 : 1.06, height * .64 / size);
+  const bowlScale = index === 1 ? milkBowlScale : mixingBowlScale;
   const bowlWidth = size * bowlScale;
   const bowlHeight = bowlWidth * cellHeight / cellWidth;
   const bowlLeft = x(0) - bowlWidth / 2;
   const bowlTop = y(bowlPosition) - bowlHeight / 2;
+  const stirring = between(cursor, 2.55, 2.9);
+  const batterOpacity = index === 2 ? ease(between(stirring, 0, .38)) : 0;
+  const milkFill = ease(between(cursor, milkArrival, 1.57));
+
+  function paintBowl() {
+    if (batterOpacity < 1) {
+      sprite(0, 0, bowlPosition, bowlScale, 0, 1 - milkFill, 0, ingredientStates);
+      sprite(1, 0, bowlPosition, bowlScale, 0, milkFill, 0, ingredientStates);
+    }
+    sprite(5, 0, bowlPosition, bowlScale, 0, batterOpacity);
+  }
+
   if (index === 1 || index === 2) {
-    const contact = bowlPosition + bowlHeight / height * .424;
+    const contact = bowlPosition + bowlHeight / height * lerp(.39, .424, batterOpacity);
     shadow(.023, contact + .012, bowlScale * .43, .28);
     shadow(0, contact, bowlScale * .26, .49);
-    sprite(5, 0, bowlPosition, bowlScale);
+    paintBowl();
   }
-  const stirring = between(cursor, 2.5, 2.9);
   const phase = stirring * Math.PI * 4;
-  if (index === 2) {
+  if (index === 2 && batterOpacity > 0) {
+    ctx.save();
+    ctx.globalAlpha = batterOpacity;
     stirBatter(ctx, bowlLeft + bowlWidth * batterSurface.left,
       bowlTop + bowlHeight * batterSurface.top,
       bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, phase);
+    ctx.restore();
   }
 
-  const milkSurface = 1.646;
+  const milkSurface = 1.66 + milkBowlScale * size / height * .18;
+  const eggSurface = 2.7 + mixingBowlScale * size / height * .18;
   if (pour > tail) {
     const spoutOffsetX = -.4;
     const spoutOffsetY = -.05;
@@ -243,9 +264,16 @@ function drawPanel(panel, index, cursor) {
     });
     const widthAt = t => (.047 - t * .028) * (1 - tail * .63) *
       (.96 + .09 * Math.sin(t * 24 - cursor * 42));
-    ribbon(stream, widthAt, trailingEdge, front, ['#c7a17e', '#fff8e7', '#fffdf3', '#dbc2a6']);
+    ribbon(stream, widthAt, trailingEdge, front, ['#d9cab5', '#fff9ed', '#fffefa', '#e1d5c7']);
   }
   const milkImpact = cursor - milkArrival;
+  if (milkImpact > 0 && milkImpact < .28) {
+    const rise = ease(between(milkImpact, 0, .12));
+    const fade = 1 - ease(between(milkImpact, .11, .28));
+    const splashScale = .14 + .26 * rise;
+    sprite(2, -.085, milkSurface - splashScale * size / height * .25,
+      splashScale, 0, fade, 0, ingredientStates);
+  }
   droplets(-.085, milkSurface, milkImpact, ['#fff7e5', '#e9cfac', '#fffcf4']);
   surfaceRipples(-.085, milkSurface, milkImpact, '#fff5df');
   sprite(0, pitcherX, pitcherY, .68, pitcherAngle);
@@ -258,20 +286,37 @@ function drawPanel(panel, index, cursor) {
   if (cursor > .99) {
     const whole = 1 - between(crack, 0, .23);
     const split = between(crack, 0, .23);
-    sprite(1, 0, eggY, .5, .26 - .46 * eggFall, whole);
+    const eggAngle = .26 - .46 * eggFall;
+    sprite(1, 0, eggY, .5, eggAngle, whole);
+    const hairline = between(cursor, 1.444, 1.487);
+    if (hairline > 0 && whole > 0) {
+      ctx.save();
+      ctx.translate(x(0), y(eggY));
+      ctx.rotate(eggAngle);
+      ctx.globalAlpha = hairline * whole * .75;
+      ctx.strokeStyle = '#603728';
+      ctx.lineWidth = Math.max(.65, size * .0018);
+      ctx.beginPath();
+      ctx.moveTo(size * .007, -size * .083);
+      for (const [left, drop] of [[-.015, -.05], [.01, -.021], [-.011, .007], [.016, .044]]) {
+        ctx.lineTo(size * left, size * drop);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
     for (const side of [-1, 1]) {
-      sprite(2, side * (.067 + burst * .12 + shellFall * .14),
+      sprite(2, side * (.059 + burst * .12 + shellFall * .14),
         eggY - .042 * Math.sin(shellFall * Math.PI) + shellFall * shellFall * .42,
-        .52, side * (burst * .41 + shellFall * .69),
+        .39, side * (burst * .41 + shellFall * .69),
         split * (1 - ease(between(shellFall, .55, .94))), side);
     }
   }
 
-  const yolkArrival = 2.29;
+  const yolkArrival = 2.38;
   const yolkDrop = between(cursor, 1.55, yolkArrival);
   const yolkImpact = cursor - yolkArrival;
   if (yolkDrop > 0 && yolkImpact < .3) {
-    const yolkY = lerp(1.47, 2.665, yolkDrop * yolkDrop);
+    const yolkY = lerp(1.47, eggSurface, yolkDrop * yolkDrop);
     const stretch = Math.sin(yolkDrop * Math.PI);
     if (stretch > 0) {
       ribbon(t => ({
@@ -284,11 +329,19 @@ function drawPanel(panel, index, cursor) {
       .36 - ease(between(yolkImpact, 0, .22)) * .11, 0,
       1 - ease(between(yolkImpact, .04, .3)));
   }
-  droplets(0, 2.655, yolkImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
-  surfaceRipples(0, 2.66, yolkImpact, '#ffe2a3');
+  droplets(0, eggSurface, yolkImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
+  surfaceRipples(0, eggSurface, yolkImpact, '#ffe2a3');
+
+  const flourFall = between(cursor, 2.4, 2.55);
+  if (flourFall > 0 && cursor < 2.68) {
+    const flourScale = .25 + .13 * flourFall;
+    const flourY = lerp(2.29, eggSurface - flourScale * size / height * .45, flourFall * flourFall);
+    const flourFade = 1 - ease(between(cursor, 2.53, 2.68));
+    sprite(3, -.055, flourY, flourScale, .06, flourFade, 0, ingredientStates);
+  }
 
   if (cursor > 2.22) {
-    const whiskFall = between(cursor, 2.24, 2.5);
+    const whiskFall = between(cursor, 2.24, 2.55);
     const lift = ease(between(cursor, 2.9, 3.15));
     const swing = Math.sin(phase);
     const center = .13 + swing * .142 + lift * .1;
@@ -334,7 +387,7 @@ function drawPanel(panel, index, cursor) {
     ctx.lineTo(bowlLeft, bowlTop + bowlHeight);
     ctx.closePath();
     ctx.clip();
-    sprite(5, 0, bowlPosition, bowlScale);
+    paintBowl();
     ctx.restore();
   }
 }
@@ -386,8 +439,9 @@ async function synchronizeMotion() {
   if (!loaded) {
     artwork.src = '/images/cooking/falling-ingredients.png';
     backdrop.src = '/images/cooking/kitchen-backdrop.jpg';
+    ingredientStates.src = '/images/cooking/ingredient-states.png';
     try {
-      await Promise.all([artwork.decode(), backdrop.decode()]);
+      await Promise.all([artwork.decode(), backdrop.decode(), ingredientStates.decode()]);
       try {
         batter = prepareBatter();
       } catch {
