@@ -348,17 +348,19 @@ function drawPanel(panel, index, cursor) {
   const rimY = 1.66 - milkBowlScale * size / height * .015;
   const eggTap = 1.53;
   const eggFall = between(cursor, 1.17, eggTap);
-  const recoil = between(cursor, eggTap, 1.65);
-  const eggX = lerp(.12, rimX, ease(eggFall));
-  const eggY = lerp(.78, rimY - size / height * .157, eggFall * eggFall)
-    - Math.sin(recoil * Math.PI) * .022;
-  const crack = ease(between(cursor, eggTap, 1.65));
+  const lift = ease(between(cursor, 1.55, 1.66));
+  const tapY = rimY - size / height * .157;
+  const raisedX = .1;
+  const raisedY = tapY - .12;
+  const eggX = lerp(lerp(.12, rimX, ease(eggFall)), raisedX, lift);
+  const eggY = lerp(lerp(.78, tapY, eggFall * eggFall), raisedY, lift);
+  const crack = ease(between(cursor, 1.66, 1.77));
   const burst = 1 - (1 - crack) ** 2;
-  const shellFall = between(cursor, 1.54, 2.02);
+  const shellFall = between(cursor, 1.68, 2.1);
   if (cursor > 1.17) {
     const split = ease(between(crack, .05, .42));
     const whole = 1 - split;
-    const eggAngle = -.23 + .55 * eggFall;
+    const eggAngle = -.23 + .55 * eggFall - .28 * lift;
     sprite(1, eggX, eggY, .46, eggAngle, whole);
     const hairline = between(cursor, eggTap, 1.557);
     if (hairline > 0 && whole > 0) {
@@ -377,7 +379,7 @@ function drawPanel(panel, index, cursor) {
       ctx.restore();
     }
     for (const side of [-1, 1]) {
-      const shellX = rimX + side * (.048 + burst * .075) + shellFall * .25;
+      const shellX = eggX + side * (.048 + burst * .075) + shellFall * .22;
       sprite(2, shellX,
         eggY - .065 * Math.sin(shellFall * Math.PI) + shellFall * shellFall * .24,
         .39, side * (burst * .41 + shellFall * .69),
@@ -385,17 +387,18 @@ function drawPanel(panel, index, cursor) {
     }
   }
 
-  const yolkArrival = 1.73;
-  const yolkDrop = between(cursor, 1.585, yolkArrival);
+  const yolkArrival = 1.86;
+  const yolkDrop = between(cursor, 1.704, yolkArrival);
   const yolkImpact = cursor - yolkArrival;
   if (yolkDrop > 0 && yolkImpact < 0) {
-    const yolkX = lerp(rimX - .045, 0, ease(yolkDrop));
-    const yolkY = lerp(rimY + .008, milkSurface, yolkDrop * yolkDrop);
+    const yolkX = lerp(raisedX, 0, ease(yolkDrop));
+    const releaseY = raisedY + size / height * .093;
+    const yolkY = lerp(releaseY, milkSurface, yolkDrop * yolkDrop);
     const stretch = Math.sin(yolkDrop * Math.PI);
     if (stretch > 0) {
       ribbon(t => ({
-        x: x(lerp(rimX - .027, yolkX, t) - .025 * Math.sin(t * Math.PI) * stretch),
-        y: y(lerp(rimY - .04 + yolkDrop * .07, yolkY - .019, t))
+        x: x(lerp(raisedX, yolkX, t) - .025 * Math.sin(t * Math.PI) * stretch),
+        y: y(lerp(releaseY - .018 + yolkDrop * .055, yolkY - .019, t))
       }), t => .025 * stretch * (.4 + t * .6), 0, 1,
       ['#ad6c2c38', '#fff3c69e', '#ffedb66b']);
     }
