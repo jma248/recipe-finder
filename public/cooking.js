@@ -22,8 +22,8 @@ const batterSurface = { left: .09, top: .21, width: .8, height: .51 };
 
 function prepareBatter() {
   const texture = document.createElement('canvas');
-  texture.width = 128;
-  texture.height = 80;
+  texture.width = 160;
+  texture.height = 100;
   const context = texture.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
 
@@ -98,7 +98,7 @@ function drawPanel(panel, index, cursor) {
   ctx.setTransform(resolution, 0, 0, resolution, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
-  const size = Math.min(width, height * 1.13);
+  const size = Math.min(width, height * 1.02);
   const x = amount => width * .5 + size * amount;
   const y = position => (position - index) * height;
   const cellWidth = artwork.naturalWidth / 3;
@@ -199,17 +199,19 @@ function drawPanel(panel, index, cursor) {
   const pitcherAngle = .27 * (1 - fall) - 1.14 * tip * (1 - returnUpright);
   const pitcherY = lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14;
   const pitcherX = .24 + exit * exit * .61;
-  const pour = between(cursor, .62, 1.1);
-  const tail = between(cursor, 1.12, 1.46);
+  const milkArrival = 1.28;
+  const pour = between(cursor, .62, milkArrival);
+  const tail = between(cursor, 1.31, 1.64);
 
   shadow(0, 1.825, .47, .32);
   shadow(0, 2.88, .5, .33);
-  sprite(5, 0, 1.66, .91);
-  sprite(5, 0, 2.7, .98);
-  const stirring = between(cursor, 2.48, 3.45);
-  const phase = stirring * Math.PI * 6;
+  sprite(5, 0, 1.66, .96);
+  const mixingBowlScale = 1.06;
+  sprite(5, 0, 2.7, mixingBowlScale);
+  const stirring = between(cursor, 2.5, 2.9);
+  const phase = stirring * Math.PI * 4;
   if (index === 2) {
-    const bowlWidth = size * .98;
+    const bowlWidth = size * mixingBowlScale;
     const bowlHeight = bowlWidth * cellHeight / cellWidth;
     stirBatter(ctx, x(0) + bowlWidth * (batterSurface.left - .5),
       y(2.7) + bowlHeight * (batterSurface.top - .5),
@@ -238,7 +240,7 @@ function drawPanel(panel, index, cursor) {
       (.96 + .09 * Math.sin(t * 24 - cursor * 42));
     ribbon(stream, widthAt, trailingEdge, front, ['#c7a17e', '#fff8e7', '#fffdf3', '#dbc2a6']);
   }
-  const milkImpact = cursor - 1.1;
+  const milkImpact = cursor - milkArrival;
   droplets(-.085, milkSurface, milkImpact, ['#fff7e5', '#e9cfac', '#fffcf4']);
   surfaceRipples(-.085, milkSurface, milkImpact, '#fff5df');
   sprite(0, pitcherX, pitcherY, .68, pitcherAngle);
@@ -260,9 +262,10 @@ function drawPanel(panel, index, cursor) {
     }
   }
 
-  const yolkDrop = between(cursor, 1.55, 2.14);
-  const yolkImpact = cursor - 2.14;
-  if (yolkDrop > 0 && cursor < 2.44) {
+  const yolkArrival = 2.29;
+  const yolkDrop = between(cursor, 1.55, yolkArrival);
+  const yolkImpact = cursor - yolkArrival;
+  if (yolkDrop > 0 && yolkImpact < .3) {
     const yolkY = lerp(1.47, 2.665, yolkDrop * yolkDrop);
     const stretch = Math.sin(yolkDrop * Math.PI);
     if (stretch > 0) {
@@ -279,19 +282,19 @@ function drawPanel(panel, index, cursor) {
   droplets(0, 2.655, yolkImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
   surfaceRipples(0, 2.66, yolkImpact, '#ffe2a3');
 
-  if (cursor > 2.03) {
-    const whiskFall = between(cursor, 2.06, 2.48);
-    const lift = ease(between(cursor, 3.45, 3.74));
+  if (cursor > 2.22) {
+    const whiskFall = between(cursor, 2.24, 2.5);
+    const lift = ease(between(cursor, 2.9, 3.15));
     const swing = Math.sin(phase);
     const center = .13 + swing * .142 + lift * .1;
     const depth = lerp(1.87, 2.54, whiskFall * whiskFall) - .054 * Math.cos(phase) * whiskFall - lift * .23;
     if (stirring > 0) {
       ctx.save();
       ctx.globalAlpha = 1 - lift * .76;
-      ctx.lineWidth = size * .006;
+      ctx.lineWidth = size * .0038;
       for (let ring = 0; ring < 3; ring++) {
         for (const edge of [0, 1]) {
-          ctx.strokeStyle = edge ? '#ffe7b4af' : '#a9662e58';
+          ctx.strokeStyle = edge ? '#ffe7b465' : '#a9662e3e';
           ctx.beginPath();
           const turn = phase - ring * .55;
           ctx.ellipse(x(swing * .048), y(2.654 - edge * .005), size * (.073 + ring * .034),
@@ -330,7 +333,7 @@ function renderCooking(time) {
   }
 
   const panelHeight = bounds.height / panels.length;
-  const position = (innerHeight * .8 - bounds.top) / panelHeight;
+  const position = (innerHeight * .42 - bounds.top) / panelHeight;
   if (drawnPosition === null || Math.abs(position - drawnPosition) > .85) {
     drawnPosition = position;
   } else {
