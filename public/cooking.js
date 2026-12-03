@@ -288,12 +288,12 @@ function drawPanel(panel, index, cursor) {
   const eggX = lerp(.12, rimX, ease(eggFall));
   const eggY = lerp(.78, rimY - size / height * .157, eggFall * eggFall)
     - Math.sin(recoil * Math.PI) * .022;
-  const crack = between(cursor, eggTap, 1.71);
-  const burst = 1 - (1 - crack) ** 3;
+  const crack = ease(between(cursor, eggTap, 1.65));
+  const burst = 1 - (1 - crack) ** 2;
   const shellFall = between(cursor, 1.54, 2.02);
   if (cursor > 1.17) {
-    const whole = 1 - between(crack, 0, .23);
-    const split = between(crack, 0, .23);
+    const split = ease(between(crack, .05, .42));
+    const whole = 1 - split;
     const eggAngle = -.23 + .55 * eggFall;
     sprite(1, eggX, eggY, .46, eggAngle, whole);
     const hairline = between(cursor, eggTap, 1.557);
@@ -321,8 +321,8 @@ function drawPanel(panel, index, cursor) {
     }
   }
 
-  const yolkArrival = 1.76;
-  const yolkDrop = between(cursor, 1.6, yolkArrival);
+  const yolkArrival = 1.73;
+  const yolkDrop = between(cursor, 1.585, yolkArrival);
   const yolkImpact = cursor - yolkArrival;
   if (yolkDrop > 0 && yolkImpact < 0) {
     const yolkX = lerp(rimX - .045, 0, ease(yolkDrop));
