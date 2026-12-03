@@ -67,22 +67,6 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
   text-decoration: none;
 }
 .button:hover { background: #58131b; }
-.scroll-cue {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  translate: -50%;
-  display: grid;
-  justify-items: center;
-  gap: .35rem;
-  background: var(--paper);
-  padding: .45rem .8rem;
-  border-radius: 2rem;
-  font-size: .8rem;
-  text-decoration: none;
-}
-.scroll-cue span { width: .8rem; height: 1.3rem; border: 1px solid; border-radius: .6rem; }
-.scroll-cue span::before { content: ''; display: block; height: .35rem; border-left: 1px solid; margin: .2rem 0 0 50%; }
 .scene {
   min-height: clamp(300px, 58svh, 630px);
   display: grid;
