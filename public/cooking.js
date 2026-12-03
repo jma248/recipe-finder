@@ -203,18 +203,23 @@ function drawPanel(panel, index, cursor) {
   const pour = between(cursor, .62, milkArrival);
   const tail = between(cursor, 1.31, 1.64);
 
-  shadow(0, 1.825, .47, .32);
-  shadow(0, 2.88, .5, .33);
-  sprite(5, 0, 1.66, .96);
-  const mixingBowlScale = 1.06;
-  sprite(5, 0, 2.7, mixingBowlScale);
+  const bowlPosition = index === 1 ? 1.66 : 2.7;
+  const bowlScale = Math.min(index === 1 ? .96 : 1.06, height * .64 / size);
+  const bowlWidth = size * bowlScale;
+  const bowlHeight = bowlWidth * cellHeight / cellWidth;
+  const bowlLeft = x(0) - bowlWidth / 2;
+  const bowlTop = y(bowlPosition) - bowlHeight / 2;
+  if (index === 1 || index === 2) {
+    const contact = bowlPosition + bowlHeight / height * .424;
+    shadow(.023, contact + .012, bowlScale * .43, .28);
+    shadow(0, contact, bowlScale * .26, .49);
+    sprite(5, 0, bowlPosition, bowlScale);
+  }
   const stirring = between(cursor, 2.5, 2.9);
   const phase = stirring * Math.PI * 4;
   if (index === 2) {
-    const bowlWidth = size * mixingBowlScale;
-    const bowlHeight = bowlWidth * cellHeight / cellWidth;
-    stirBatter(ctx, x(0) + bowlWidth * (batterSurface.left - .5),
-      y(2.7) + bowlHeight * (batterSurface.top - .5),
+    stirBatter(ctx, bowlLeft + bowlWidth * batterSurface.left,
+      bowlTop + bowlHeight * batterSurface.top,
       bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, phase);
   }
 
@@ -313,12 +318,23 @@ function drawPanel(panel, index, cursor) {
       ['#ba7b43', '#ffdc93', '#f3b961']);
       surfaceRipples(.05, 2.652, (lift - .73) * 1.4, '#ffdf9d');
     }
+    sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
+  }
+
+  if (index === 1 || index === 2) {
+    // Composite the photographed glass front over the liquids and whisk.
     ctx.save();
     ctx.beginPath();
-    // The back rim stays behind the whisk while the front of the bowl hides submerged wire.
-    ctx.rect(0, 0, width, Math.max(0, y(2.79)));
+    ctx.moveTo(bowlLeft, bowlTop + bowlHeight * .48);
+    ctx.bezierCurveTo(
+      bowlLeft + bowlWidth * .17, bowlTop + bowlHeight * .84,
+      bowlLeft + bowlWidth * .83, bowlTop + bowlHeight * .84,
+      bowlLeft + bowlWidth, bowlTop + bowlHeight * .46);
+    ctx.lineTo(bowlLeft + bowlWidth, bowlTop + bowlHeight);
+    ctx.lineTo(bowlLeft, bowlTop + bowlHeight);
+    ctx.closePath();
     ctx.clip();
-    sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
+    sprite(5, 0, bowlPosition, bowlScale);
     ctx.restore();
   }
 }
