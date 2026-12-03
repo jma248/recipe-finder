@@ -170,11 +170,16 @@ textarea { resize: vertical; }
 .cooking-track.is-animated .scene {
   height: 100svh;
   min-height: 0;
-  background: radial-gradient(ellipse at 72% 43%, #f8eee2, #d9b698);
+  background-color: #e9cfb7;
+  background-image: linear-gradient(90deg, #f3e0cc 2%, #f3e0cce6 23%, #f3e0cc14 56%),
+    url('/images/cooking/kitchen-backdrop.jpg');
+  background-position: right 58%;
+  background-size: cover, auto max(100%, 69vw);
+  background-repeat: no-repeat;
 }
 .cooking-track.is-animated .scene-copy {
   z-index: 1;
-  background: linear-gradient(90deg, #f3e0cc 19%, transparent 56%);
+  background: none;
 }
 .cooking-track.is-animated .scene-art {
   inset: 0 0 0 31%;
@@ -187,8 +192,14 @@ textarea { resize: vertical; }
   height: 100%;
 }
 @media (max-width: 600px) {
+  .cooking-track.is-animated .scene {
+    background-image: linear-gradient(#f3e0cc 0%, #f3e0cc00 35%),
+      url('/images/cooking/kitchen-backdrop.jpg');
+    background-size: cover;
+    background-position: center;
+  }
   .cooking-track.is-animated .scene-art { inset: 0; }
   .cooking-track.is-animated .scene-copy {
-    background: linear-gradient(#f3e0cc 25%, #f3e0cc00);
+    background: none;
   }
 }

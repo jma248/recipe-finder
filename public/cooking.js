@@ -5,6 +5,7 @@ const panels = Array.from(track.querySelectorAll('[data-cooking]'), canvas => ({
   context: canvas.getContext('2d')
 }));
 const artwork = new Image();
+const backdrop = new Image();
 let loaded = false;
 let pendingFrame = null;
 let drawnPosition = null;
@@ -140,9 +141,12 @@ function drawPanel(panel, index, cursor) {
 
   const milkSurface = 1.646;
   if (pour > tail) {
-    const spoutX = pitcherX + .68 * (-.34 * Math.cos(pitcherAngle) + .42 * Math.sin(pitcherAngle));
+    const spoutOffsetX = -.4;
+    const spoutOffsetY = -.05;
+    const spoutX = pitcherX + .68 *
+      (spoutOffsetX * Math.cos(pitcherAngle) - spoutOffsetY * Math.sin(pitcherAngle));
     const spoutY = pitcherY + .68 * size / height *
-      (-.34 * Math.sin(pitcherAngle) - .42 * Math.cos(pitcherAngle));
+      (spoutOffsetX * Math.sin(pitcherAngle) + spoutOffsetY * Math.cos(pitcherAngle));
     const detached = ease(between(tail, 0, .38));
     const sourceX = lerp(spoutX, -.13, detached);
     const sourceY = lerp(spoutY, .79, detached);
@@ -231,7 +235,13 @@ function drawPanel(panel, index, cursor) {
       ['#ba7b43', '#ffdc93', '#f3b961']);
       surfaceRipples(.05, 2.652, (lift - .73) * 1.4, '#ffdf9d');
     }
+    ctx.save();
+    ctx.beginPath();
+    // The back rim stays behind the whisk while the front of the bowl hides submerged wire.
+    ctx.rect(0, 0, width, Math.max(0, y(2.79)));
+    ctx.clip();
     sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
+    ctx.restore();
   }
 }
 
@@ -281,8 +291,9 @@ async function synchronizeMotion() {
   if (panels.some(panel => !panel.context)) return;
   if (!loaded) {
     artwork.src = '/images/cooking/falling-ingredients.png';
+    backdrop.src = '/images/cooking/kitchen-backdrop.jpg';
     try {
-      await artwork.decode();
+      await Promise.all([artwork.decode(), backdrop.decode()]);
       loaded = true;
     } catch {
       return;
