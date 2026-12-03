@@ -165,49 +165,48 @@ textarea { resize: vertical; }
   html { scroll-behavior: auto; }
 }
 
-.cooking-stage { display: contents; }
 [data-cooking] { display: none; }
-.scene.is-animated {
-  display: block;
-  min-height: 148svh;
-  overflow: visible;
+.cooking-track.is-animated {
+  --step-distance: 72svh;
+  position: relative;
+  min-height: calc(100svh + 4 * var(--step-distance));
 }
-.is-animated .cooking-stage {
+.is-animated .hero {
   position: sticky;
-  isolation: isolate;
   top: 0;
-  display: grid;
-  align-items: center;
-  height: min(100svh, 820px);
-  overflow: hidden;
-  background: #ead4bf;
+  height: 100svh;
+  min-height: 0;
 }
-.is-animated .scene-copy {
-  z-index: 1;
-  background: linear-gradient(90deg, #f3e0cc 29%, #f3e0ccd9 39%, transparent 59%);
+.is-animated #milk {
+  position: absolute;
+  top: min(20svh, 9rem);
 }
-.is-animated .scene-art {
+.is-animated .hero-photo {
   inset: 0 0 0 32%;
-  background: none;
-  transform: none;
+  background-image: url('/images/cooking/milk-rest.jpg');
 }
+.is-animated .cooking-stills { display: none; }
 .is-animated canvas {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+.cooking-caption { background: linear-gradient(90deg, #f3e0cc 28%, #f3e0ccd9 38%, transparent 57%); }
+.cooking-caption h2 { margin: 0; max-width: 9ch; font-weight: normal; }
+.cooking-caption em { display: block; }
 @media (max-width: 600px) {
-  .scene.is-animated { min-height: calc(min(100svh, 100vw + 7rem) + 48svh); }
-  .is-animated .cooking-stage {
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: stretch;
-    height: min(100svh, calc(100vw + 7rem));
+  .is-animated .hero-photo {
+    inset: 18% 0 0;
+    background-image: none;
   }
-  .is-animated .scene-copy { background: #f3e0cc; }
-  .is-animated .scene-art {
-    position: relative;
-    inset: auto;
-    min-height: 0;
+  .is-animated canvas {
+    object-fit: contain;
+    object-position: center 78%;
   }
+  .is-animated .hero-copy { background: linear-gradient(#f8eadc 75%, transparent); }
+  .cooking-caption { background: #f3e0cc; }
+  .cooking-caption h2 { max-width: none; }
+  .cooking-caption em { display: inline; }
 }
+.scroll-cue[hidden] { display: none; }
