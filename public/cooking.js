@@ -58,7 +58,7 @@ function prepareBatter() {
 
 function stirBatter(ctx, left, top, width, height, progress) {
   if (!batter || progress <= 0) return;
-  const phase = progress * Math.PI * 4;
+  const phase = progress * Math.PI * 2;
   const { texture, context, source, warped, samples } = batter;
   const flow = ease(between(phase, 0, 1.7));
   for (const { offset, radius, angle, alpha } of samples) {
@@ -219,7 +219,7 @@ function drawPanel(panel, index, cursor) {
   const bowlHeight = bowlWidth * cellHeight / cellWidth;
   const bowlLeft = x(0) - bowlWidth / 2;
   const bowlTop = y(bowlPosition) - bowlHeight / 2;
-  const stirring = between(cursor, 2.62, 2.96);
+  const stirring = between(cursor, 2.57, 2.98);
   const batterOpacity = index === 2 ? ease(stirring) : 0;
   const yolkOpacity = index === 2 ? 1 - ease(between(stirring, .06, .7)) : 1;
   const milkFill = ease(between(cursor, milkArrival, 1.57));
@@ -238,7 +238,7 @@ function drawPanel(panel, index, cursor) {
     shadow(0, contact, bowlScale * .26, .49);
     paintBowl();
   }
-  const phase = stirring * Math.PI * 4;
+  const phase = stirring * Math.PI * 2;
   if (index === 2 && batterOpacity > 0) {
     stirBatter(ctx, bowlLeft + bowlWidth * batterSurface.left,
       bowlTop + bowlHeight * batterSurface.top,
@@ -362,18 +362,40 @@ function drawPanel(panel, index, cursor) {
     surfaceRipples(0, milkSurface, yolkImpact, '#ffe2a3');
   }
 
-  const flourFall = between(cursor, 2.54, 2.62);
-  if (flourFall > 0 && cursor < 2.75) {
-    const flourScale = .25 + .13 * flourFall;
-    const flourY = lerp(2.29, eggSurface - flourScale * size / height * .45, flourFall * flourFall);
-    const flourFade = 1 - ease(between(cursor, 2.63, 2.75));
-    sprite(3, -.055, flourY, flourScale, .06, flourFade, 0, ingredientStates);
+  if (index === 2) {
+    const flourSurface = lerp(eggSurface, 2.655, batterOpacity);
+    for (const { left, start, arrival, scale } of [
+      { left: -.125, start: 2.36, arrival: 2.55, scale: .41 },
+      { left: .055, start: 2.44, arrival: 2.63, scale: .38 }
+    ]) {
+      if (cursor <= start) continue;
+      const fall = between(cursor, start, arrival);
+      const dust = 1 - ease(between(cursor, arrival - .025, arrival + .095));
+      const flourY = lerp(2.26, flourSurface - scale * size / height * .45, fall * fall);
+      sprite(3, left + .05 * (1 - fall), flourY, scale, .07, dust, 0, ingredientStates);
+
+      // Keep each flour deposit on the surface until the whisk sweeps it inward.
+      const mixed = ease(between(stirring, left < 0 ? .21 : .37, left < 0 ? .86 : 1));
+      const deposited = ease(between(cursor, arrival - .035, arrival + .07));
+      const opacity = deposited * (1 - mixed);
+      if (opacity <= 0) continue;
+      const center = left * (1 - mixed * .83) + Math.sin(phase) * .042 * mixed;
+      const patch = scale * (.92 - .38 * mixed);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x(center), y(flourSurface), size * patch * .35,
+        size * patch * .119, -.14 + mixed * .5, 0, Math.PI * 2);
+      ctx.clip();
+      sprite(3, center, flourSurface - patch * size / height * .34,
+        patch, .07, opacity, 0, ingredientStates);
+      ctx.restore();
+    }
   }
 
-  if (cursor > 2.34) {
-    const whiskFall = between(cursor, 2.34, 2.62);
+  if (cursor > 2.32) {
+    const whiskFall = between(cursor, 2.32, 2.57);
     const whiskEntrance = ease(between(whiskFall, 0, .15));
-    const lift = ease(between(cursor, 2.96, 3.15));
+    const lift = ease(between(cursor, 2.98, 3.15));
     const swing = Math.sin(phase);
     const center = lerp(.28, .13, ease(whiskFall)) + swing * .142 + lift * .1;
     const descent = whiskFall * (.7 + .3 * whiskFall);
