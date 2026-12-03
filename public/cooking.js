@@ -200,6 +200,13 @@ function drawPanel(panel, index, cursor) {
   }
 
   // Positions count sections from the start of the story, including across canvas boundaries.
+  const fall = between(cursor, .1, .49);
+  const tip = ease(between(cursor, .47, .82));
+  const returnUpright = ease(between(cursor, 1.13, 1.47));
+  const exit = between(cursor, 1.27, 1.65);
+  const pitcherAngle = .27 * (1 - fall) - 1.14 * tip * (1 - returnUpright);
+  const pitcherY = lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14;
+  const pitcherX = .24 + exit * exit * .61;
   const milkArrival = 1.36;
   const pour = between(cursor, .62, milkArrival);
   const tail = between(cursor, 1.39, 1.68);
@@ -241,11 +248,21 @@ function drawPanel(panel, index, cursor) {
   const milkSurface = 1.66 + milkBowlScale * size / height * .18;
   const eggSurface = 2.7 + mixingBowlScale * size / height * .18;
   if (pour > tail) {
+    const spoutOffsetX = -.4;
+    const spoutOffsetY = -.05;
+    const spoutX = pitcherX + .68 *
+      (spoutOffsetX * Math.cos(pitcherAngle) - spoutOffsetY * Math.sin(pitcherAngle));
+    const spoutY = pitcherY + .68 * size / height *
+      (spoutOffsetX * Math.sin(pitcherAngle) + spoutOffsetY * Math.cos(pitcherAngle));
+    const detached = ease(between(tail, 0, .38));
+    const sourceX = lerp(spoutX, -.13, detached);
+    const sourceY = lerp(spoutY, .79, detached);
     const front = pour * pour;
     const trailingEdge = Math.min(front, tail * tail);
     const stream = t => ({
-      x: x(lerp(-.11, -.085, t) + Math.sin(t * 21 - cursor * 47) * .011 * t),
-      y: y(lerp(.25, milkSurface, t))
+      x: x(lerp(sourceX, -.085, t) - Math.sin(t * Math.PI) * .025
+        + Math.sin(t * 23 - cursor * 47) * .006 * t),
+      y: y(lerp(sourceY, milkSurface, t))
     });
     const widthAt = t => (.047 - t * .028) * (1 - tail * .63) *
       (.96 + .09 * Math.sin(t * 24 - cursor * 42));
@@ -261,6 +278,7 @@ function drawPanel(panel, index, cursor) {
   }
   droplets(-.085, milkSurface, milkImpact, ['#fff7e5', '#e9cfac', '#fffcf4']);
   surfaceRipples(-.085, milkSurface, milkImpact, '#fff5df');
+  sprite(0, pitcherX, pitcherY, .68, pitcherAngle);
 
   const rimX = milkBowlScale * .37;
   const rimY = 1.66 - milkBowlScale * size / height * .015;
