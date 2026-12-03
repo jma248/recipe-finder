@@ -10,11 +10,79 @@ let loaded = false;
 let pendingFrame = null;
 let drawnPosition = null;
 let lastFrameTime = null;
+let batter = null;
 
 const clamp = value => Math.max(0, Math.min(1, value));
 const between = (value, start, end) => clamp((value - start) / (end - start));
 const ease = value => value * value * (3 - 2 * value);
 const lerp = (start, end, amount) => start + (end - start) * amount;
+
+// This ellipse sits inside the photographed bowl, clear of the front rim.
+const batterSurface = { left: .09, top: .21, width: .8, height: .51 };
+
+function prepareBatter() {
+  const texture = document.createElement('canvas');
+  texture.width = 128;
+  texture.height = 80;
+  const context = texture.getContext('2d', { willReadFrequently: true });
+  if (!context) return null;
+
+  const { width, height } = texture;
+  const cellWidth = artwork.naturalWidth / 3;
+  const cellHeight = artwork.naturalHeight / 2;
+  context.drawImage(artwork,
+    cellWidth * (2 + batterSurface.left), cellHeight * (1 + batterSurface.top),
+    cellWidth * batterSurface.width, cellHeight * batterSurface.height,
+    0, 0, width, height);
+  const source = context.getImageData(0, 0, width, height);
+  const warped = context.createImageData(width, height);
+  const samples = [];
+  for (let row = 0; row < height; row++) {
+    for (let column = 0; column < width; column++) {
+      const u = (column + .5) / width * 2 - 1;
+      const v = (row + .5) / height * 2 - 1;
+      const radius = Math.hypot(u, v);
+      if (radius >= 1) continue;
+      samples.push({
+        offset: (row * width + column) * 4,
+        radius,
+        angle: Math.atan2(v, u),
+        alpha: Math.round(255 * ease(between(1 - radius, 0, .22)))
+      });
+    }
+  }
+
+  return { texture, context, source, warped, samples };
+}
+
+function stirBatter(ctx, left, top, width, height, phase) {
+  if (!batter || phase <= 0) return;
+  const { texture, context, source, warped, samples } = batter;
+  const flow = ease(between(phase, 0, 1.7));
+  for (const { offset, radius, angle, alpha } of samples) {
+    const pull = (1 - radius) ** 1.6;
+    const turn = angle - phase * pull * .54;
+    const distance = radius + Math.sin(3 * turn + radius * 12 - phase) * pull * radius * .19 * flow;
+    const u = (1 + Math.cos(turn) * distance) * texture.width / 2 - .5;
+    const v = (1 + Math.sin(turn) * distance) * texture.height / 2 - .5;
+    const column = Math.max(0, Math.min(texture.width - 2, Math.floor(u)));
+    const row = Math.max(0, Math.min(texture.height - 2, Math.floor(v)));
+    const horizontal = clamp(u - column);
+    const vertical = clamp(v - row);
+    const above = (row * texture.width + column) * 4;
+    const below = above + texture.width * 4;
+    for (let channel = 0; channel < 3; channel++) {
+      const from = above + channel;
+      const to = below + channel;
+      warped.data[offset + channel] = lerp(
+        lerp(source.data[from], source.data[from + 4], horizontal),
+        lerp(source.data[to], source.data[to + 4], horizontal), vertical);
+    }
+    warped.data[offset + 3] = alpha;
+  }
+  context.putImageData(warped, 0, 0);
+  ctx.drawImage(texture, left, top, width, height);
+}
 
 function drawPanel(panel, index, cursor) {
   const { canvas, context: ctx } = panel;
@@ -138,6 +206,15 @@ function drawPanel(panel, index, cursor) {
   shadow(0, 2.88, .5, .33);
   sprite(5, 0, 1.66, .91);
   sprite(5, 0, 2.7, .98);
+  const stirring = between(cursor, 2.48, 3.45);
+  const phase = stirring * Math.PI * 6;
+  if (index === 2) {
+    const bowlWidth = size * .98;
+    const bowlHeight = bowlWidth * cellHeight / cellWidth;
+    stirBatter(ctx, x(0) + bowlWidth * (batterSurface.left - .5),
+      y(2.7) + bowlHeight * (batterSurface.top - .5),
+      bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, phase);
+  }
 
   const milkSurface = 1.646;
   if (pour > tail) {
@@ -203,10 +280,8 @@ function drawPanel(panel, index, cursor) {
   surfaceRipples(0, 2.66, yolkImpact, '#ffe2a3');
 
   if (cursor > 2.03) {
-    const whiskFall = between(cursor, 2.06, 2.51);
-    const stirring = between(cursor, 2.51, 3.34);
-    const lift = ease(between(cursor, 3.34, 3.73));
-    const phase = stirring * Math.PI * 6;
+    const whiskFall = between(cursor, 2.06, 2.48);
+    const lift = ease(between(cursor, 3.45, 3.74));
     const swing = Math.sin(phase);
     const center = .13 + swing * .142 + lift * .1;
     const depth = lerp(1.87, 2.54, whiskFall * whiskFall) - .054 * Math.cos(phase) * whiskFall - lift * .23;
@@ -294,6 +369,11 @@ async function synchronizeMotion() {
     backdrop.src = '/images/cooking/kitchen-backdrop.jpg';
     try {
       await Promise.all([artwork.decode(), backdrop.decode()]);
+      try {
+        batter = prepareBatter();
+      } catch {
+        // The whisk and surface ripples still work if pixel readback is unavailable.
+      }
       loaded = true;
     } catch {
       return;
