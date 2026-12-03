@@ -6,7 +6,6 @@ const panels = Array.from(track.querySelectorAll('[data-cooking]'), canvas => ({
 }));
 const artwork = new Image();
 const backdrop = new Image();
-const platingArtwork = new Image();
 let loaded = false;
 let pendingFrame = null;
 let drawnPosition = null;
@@ -105,21 +104,19 @@ function drawPanel(panel, index, cursor) {
   const cellWidth = artwork.naturalWidth / 3;
   const cellHeight = artwork.naturalHeight / 2;
 
-  function sprite(cell, left, position, scale, rotation = 0, opacity = 1, side = 0, sheet = artwork) {
+  function sprite(cell, left, position, scale, rotation = 0, opacity = 1, side = 0) {
     if (opacity <= 0 || position < index - .7 || position > index + 1.7) return;
-    const spriteWidth = sheet.naturalWidth / 3;
-    const spriteHeight = sheet.naturalHeight / 2;
-    const sourceX = (cell % 3) * spriteWidth;
-    const sourceY = Math.floor(cell / 3) * spriteHeight;
+    const sourceX = (cell % 3) * cellWidth;
+    const sourceY = Math.floor(cell / 3) * cellHeight;
     const ratio = side ? .5 : 1;
-    const offset = side > 0 ? spriteWidth / 2 : 0;
+    const offset = side > 0 ? cellWidth / 2 : 0;
     const w = size * scale * ratio;
-    const h = size * scale * spriteHeight / spriteWidth;
+    const h = size * scale * cellHeight / cellWidth;
     ctx.save();
     ctx.globalAlpha = opacity;
     ctx.translate(x(left), y(position));
     ctx.rotate(rotation);
-    ctx.drawImage(sheet, sourceX + offset, sourceY, spriteWidth * ratio, spriteHeight, -w / 2, -h / 2, w, h);
+    ctx.drawImage(artwork, sourceX + offset, sourceY, cellWidth * ratio, cellHeight, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
 
@@ -206,42 +203,18 @@ function drawPanel(panel, index, cursor) {
   const pour = between(cursor, .62, milkArrival);
   const tail = between(cursor, 1.31, 1.64);
 
-  const serve = (cell, left, position, scale, angle = 0, opacity = 1) =>
-    sprite(cell, left, position, scale, angle, opacity, 0, platingArtwork);
-  const spring = (time, amplitude) => Math.sin(time * Math.PI * 3) * (1 - time) ** 3 * amplitude;
-
-  if (index <= 1 && cursor > 1.04) {
-    const berries = ease(between(cursor, 1.04, 1.54));
-    const berryPosition = lerp(.76, 1.72, berries);
-    shadow(.34, 1.8, .17, .2 * berries);
-    ctx.save();
-    ctx.filter = 'blur(1.4px)';
-    serve(3, .34, berryPosition, .31, -.17 * (1 - berries), .78);
-    ctx.restore();
-  }
-
-  const bowlDrop = between(cursor, .82, 1.16);
-  const bowlCarry = between(cursor, 1.86, 2.24);
-  const bowlLanding = between(cursor, 2.24, 2.46);
-  const mixReveal = ease(between(cursor, 2.29, 2.5));
-  const bowlY = lerp(.89, 1.66, bowlDrop * bowlDrop)
-    + bowlCarry * bowlCarry * 1.04
-    - spring(between(cursor, 1.16, 1.35), .036) * (1 - bowlCarry)
-    - spring(bowlLanding, .043);
-  const bowlX = -.16 * (1 - bowlDrop) + Math.sin(bowlCarry * Math.PI) * .1;
-  const bowlAngle = -.23 * (1 - bowlDrop) + Math.sin(bowlCarry * Math.PI) * .15;
-  const mixingBowlScale = lerp(.96, 1.06, bowlCarry);
-  shadow(0, 1.84, .45, .36 * bowlDrop * (1 - bowlCarry));
-  shadow(0, 2.9, .48, .39 * bowlCarry);
-  serve(0, bowlX, bowlY, mixingBowlScale, bowlAngle, 1 - mixReveal);
-  sprite(5, bowlX, bowlY, mixingBowlScale, bowlAngle, mixReveal);
+  shadow(0, 1.825, .47, .32);
+  shadow(0, 2.88, .5, .33);
+  sprite(5, 0, 1.66, .96);
+  const mixingBowlScale = 1.06;
+  sprite(5, 0, 2.7, mixingBowlScale);
   const stirring = between(cursor, 2.5, 2.9);
   const phase = stirring * Math.PI * 4;
-  if (index === 2 && mixReveal === 1) {
+  if (index === 2) {
     const bowlWidth = size * mixingBowlScale;
     const bowlHeight = bowlWidth * cellHeight / cellWidth;
     stirBatter(ctx, x(0) + bowlWidth * (batterSurface.left - .5),
-      y(bowlY) + bowlHeight * (batterSurface.top - .5),
+      y(2.7) + bowlHeight * (batterSurface.top - .5),
       bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, phase);
   }
 
@@ -348,44 +321,6 @@ function drawPanel(panel, index, cursor) {
     sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
     ctx.restore();
   }
-
-  if (cursor > 2.97 && index >= 2) {
-    const plateFall = between(cursor, 3.01, 3.42);
-    const plateLanding = between(cursor, 3.42, 3.56);
-    const plateY = lerp(2.91, 3.72, plateFall * plateFall) - spring(plateLanding, .026);
-    const plateX = -.12 * (1 - plateFall);
-    const syrupFall = between(cursor, 3.06, 3.53);
-    const syrupY = lerp(2.96, 3.56, syrupFall * syrupFall);
-    shadow(.36, 3.73, .21, syrupFall * .3);
-    serve(4, .36, syrupY, .38, .23 * (1 - syrupFall), .92);
-
-    shadow(0, 3.8, .45, .39 * plateFall);
-    serve(2, plateX, plateY, 1.02, -.17 * (1 - plateFall));
-    const stackLift = size / height * .061;
-    const topPancakeY = 3.675 - stackLift * 3;
-    for (let layer = 0; layer < 4; layer++) {
-      const start = 3.13 + layer * .083;
-      if (cursor < start) break;
-      const end = 3.45 + layer * .083;
-      const drop = between(cursor, start, end);
-      const landing = between(cursor, end, end + .13);
-      const direction = layer % 2 ? 1 : -1;
-      const offset = direction * (.012 + .12 * (1 - drop));
-      const deck = lerp(2.91, 3.675 - layer * stackLift, drop * drop) - spring(landing, .014);
-      const pancakeWidth = .76 - layer * .027;
-      const pitch = direction * (.3 * (1 - drop) + .024);
-      if (drop > .88) shadow(offset, deck + stackLift * .55, pancakeWidth * .34, .3 * drop);
-      serve(1, offset, deck, pancakeWidth, pitch);
-    }
-
-    const garnishStart = 3.53;
-    if (cursor >= garnishStart) {
-      const garnish = between(cursor, garnishStart, 3.74);
-      const berryY = lerp(2.95, topPancakeY - size / height * .072, garnish * garnish);
-      serve(3, .018 + .14 * (1 - garnish), berryY, .25, -.24 * (1 - garnish));
-      serve(5, -.13 + .09 * (1 - garnish), berryY + .023, .17, .18 * (1 - garnish));
-    }
-  }
 }
 
 function renderCooking(time) {
@@ -435,9 +370,8 @@ async function synchronizeMotion() {
   if (!loaded) {
     artwork.src = '/images/cooking/falling-ingredients.png';
     backdrop.src = '/images/cooking/kitchen-backdrop.jpg';
-    platingArtwork.src = '/images/cooking/plating-ingredients.png';
     try {
-      await Promise.all([artwork.decode(), backdrop.decode(), platingArtwork.decode()]);
+      await Promise.all([artwork.decode(), backdrop.decode()]);
       try {
         batter = prepareBatter();
       } catch {

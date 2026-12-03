@@ -177,24 +177,16 @@ textarea { resize: vertical; }
 [data-cooking] { display: none; }
 .cooking-track.is-animated { scroll-margin-top: 36svh; }
 .cooking-track.is-animated .scene {
-  --paper-wash: 248 241 230;
-  --scene-shadow: 102 71 52;
-  --photo-position: 65%;
   height: 118svh;
   min-height: 0;
-  background-color: rgb(var(--paper-wash));
-  background-image:
-    linear-gradient(90deg, rgb(var(--paper-wash)) 0%, rgb(var(--paper-wash) / .97) 19%, rgb(var(--paper-wash) / .44) 39%, transparent 61%),
-    radial-gradient(ellipse at 67% 56%, transparent 18%, rgb(var(--scene-shadow) / .52) 100%),
+  background-color: #e9cfb7;
+  background-image: linear-gradient(90deg, #f3e0cc 0%, #f3e0ccfa 15%, #f3e0cc72 37%, transparent 56%),
+    radial-gradient(ellipse at 67% 57%, transparent 22%, #5d331d2a 100%),
     url('/images/cooking/kitchen-backdrop.jpg');
-  background-position: center, center, right var(--photo-position);
+  background-position: center, center, right 65%;
   background-size: cover, cover, auto max(100%, 76vw);
   background-repeat: no-repeat;
 }
-.cooking-track.is-animated .milk { --paper-wash: 255 249 240; --scene-shadow: 153 126 104; }
-.cooking-track.is-animated .egg { --paper-wash: 245 227 218; --scene-shadow: 95 24 40; --photo-position: 49%; }
-.cooking-track.is-animated .mix { --paper-wash: 244 232 211; --scene-shadow: 120 80 43; }
-.cooking-track.is-animated .pancakes { --paper-wash: 241 222 196; --scene-shadow: 124 79 41; --photo-position: 75%; }
 .cooking-track.is-animated .scene-copy {
   z-index: 1;
   background: none;
@@ -212,9 +204,8 @@ textarea { resize: vertical; }
 @media (max-width: 600px) {
   .cooking-track.is-animated .scene {
     height: 112svh;
-    background-image:
-      linear-gradient(rgb(var(--paper-wash)) 0%, rgb(var(--paper-wash) / .84) 13%, transparent 35%),
-      radial-gradient(ellipse at 50% 55%, transparent 23%, rgb(var(--scene-shadow) / .4) 100%),
+    background-image: linear-gradient(#f3e0cc 0%, #f3e0ccd9 10%, transparent 30%),
+      radial-gradient(ellipse at 50% 55%, transparent 30%, #5d331d23 100%),
       url('/images/cooking/kitchen-backdrop.jpg');
     background-size: cover;
     background-position: center;
