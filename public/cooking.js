@@ -204,16 +204,26 @@ function drawPanel(panel, index, cursor) {
   }
 
   // Positions count sections from the start of the story, including across canvas boundaries.
-  const fall = between(cursor, .1, .49);
-  const tip = ease(between(cursor, .47, .82));
-  const returnUpright = ease(between(cursor, 1.13, 1.47));
-  const exit = between(cursor, 1.27, 1.65);
-  const pitcherAngle = .27 * (1 - fall) - 1.14 * tip * (1 - returnUpright);
-  const pitcherY = lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14;
-  const pitcherX = .24 + exit * exit * .61;
-  const milkArrival = 1.36;
-  const pour = between(cursor, .62, milkArrival);
-  const tail = between(cursor, 1.39, 1.68);
+  const milkArrival = .82;
+  const pourStop = 1.32;
+  const pourEnd = 1.5;
+  const milkHead = between(cursor, .6, milkArrival);
+  const milkTail = between(cursor, pourStop, pourEnd);
+  const pitcherScale = .68;
+
+  function pitcherPose(position) {
+    const fall = between(position, .1, .49);
+    const tip = ease(between(position, .47, .82));
+    const straighten = ease(between(position, pourStop, 1.58));
+    const exit = between(position, pourStop, 1.71);
+    return {
+      angle: .27 * (1 - fall) - 1.14 * tip * (1 - straighten),
+      left: .24 + exit * exit * .61,
+      level: lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14
+    };
+  }
+
+  const pitcher = pitcherPose(cursor);
 
   const milkBowlScale = Math.min(.96, height * .64 / size);
   const mixingBowlScale = Math.min(1.06, height * .64 / size);
@@ -226,7 +236,7 @@ function drawPanel(panel, index, cursor) {
   const stirring = between(cursor, 2.57, mixingFinish);
   const batterOpacity = index === 2 ? ease(between(stirring, .12, 1)) : 0;
   const yolkOpacity = index === 2 ? 1 - ease(between(stirring, .06, .7)) : 1;
-  const milkFill = ease(between(cursor, milkArrival, 1.57));
+  const milkFill = ease(between(cursor, milkArrival, pourEnd));
 
   function paintBowl() {
     if (batterOpacity < 1) {
@@ -251,38 +261,36 @@ function drawPanel(panel, index, cursor) {
 
   const milkSurface = 1.66 + milkBowlScale * size / height * .18;
   const eggSurface = 2.7 + mixingBowlScale * size / height * .18;
-  if (pour > tail) {
+  if (milkHead > milkTail) {
+    // After shutoff, the last milk already in the air follows the same path.
+    const origin = cursor <= pourStop ? pitcher : pitcherPose(pourStop);
     const spoutOffsetX = -.4;
     const spoutOffsetY = -.05;
-    const spoutX = pitcherX + .68 *
-      (spoutOffsetX * Math.cos(pitcherAngle) - spoutOffsetY * Math.sin(pitcherAngle));
-    const spoutY = pitcherY + .68 * size / height *
-      (spoutOffsetX * Math.sin(pitcherAngle) + spoutOffsetY * Math.cos(pitcherAngle));
-    const detached = ease(between(tail, 0, .38));
-    const sourceX = lerp(spoutX, -.13, detached);
-    const sourceY = lerp(spoutY, .79, detached);
-    const front = pour * pour;
-    const trailingEdge = Math.min(front, tail * tail);
+    const spoutX = origin.left + pitcherScale *
+      (spoutOffsetX * Math.cos(origin.angle) - spoutOffsetY * Math.sin(origin.angle));
+    const spoutY = origin.level + pitcherScale * size / height *
+      (spoutOffsetX * Math.sin(origin.angle) + spoutOffsetY * Math.cos(origin.angle));
     const stream = t => ({
-      x: x(lerp(sourceX, -.085, t) - Math.sin(t * Math.PI) * .025
-        + Math.sin(t * 23 - cursor * 47) * .006 * t),
-      y: y(lerp(sourceY, milkSurface, t))
+      x: x(lerp(spoutX, -.085, t) - Math.sin(t * Math.PI) * .055
+        + Math.sin(t * 27 - cursor * 59) * .007 * t),
+      y: y(lerp(spoutY, milkSurface, t * (.23 + .77 * t)))
     });
-    const widthAt = t => (.047 - t * .028) * (1 - tail * .63) *
-      (.96 + .09 * Math.sin(t * 24 - cursor * 42));
-    ribbon(stream, widthAt, trailingEdge, front, ['#d9cab5', '#fff9ed', '#fffefa', '#e1d5c7']);
+    const widthAt = t => (.046 - t * .023) * (1 - milkTail * .5) *
+      (1 + .1 * Math.sin(t * 27 - cursor * 57) * t);
+    ribbon(stream, widthAt, milkTail, milkHead, ['#d9cab5', '#fff9ed', '#fffefa', '#e1d5c7']);
   }
-  const milkImpact = cursor - milkArrival;
-  if (milkImpact > 0 && milkImpact < .28) {
-    const rise = ease(between(milkImpact, 0, .12));
-    const fade = 1 - ease(between(milkImpact, .11, .28));
-    const splashScale = .14 + .26 * rise;
+
+  if (index === 1 && cursor >= milkArrival && cursor < pourEnd + .14) {
+    const splash = cursor - 1.21;
+    const rise = ease(between(splash, 0, .08));
+    const fade = 1 - ease(between(splash, .08, .31));
+    const splashScale = .12 + .27 * rise;
     sprite(2, -.085, milkSurface - splashScale * size / height * .25,
-      splashScale, 0, fade, 0, ingredientStates);
+      splashScale, 0, rise * fade, 0, ingredientStates);
+    droplets(-.085, milkSurface, splash, ['#fff7e5', '#e9cfac', '#fffcf4']);
+    surfaceRipples(-.085, milkSurface, splash, '#fff5df');
   }
-  droplets(-.085, milkSurface, milkImpact, ['#fff7e5', '#e9cfac', '#fffcf4']);
-  surfaceRipples(-.085, milkSurface, milkImpact, '#fff5df');
-  sprite(0, pitcherX, pitcherY, .68, pitcherAngle);
+  sprite(0, pitcher.left, pitcher.level, pitcherScale, pitcher.angle);
 
   const rimX = milkBowlScale * .37;
   const rimY = 1.66 - milkBowlScale * size / height * .015;
