@@ -344,12 +344,15 @@ function drawPanel(panel, index, cursor) {
     sprite(3, -.055, flourY, flourScale, .06, flourFade, 0, ingredientStates);
   }
 
-  if (cursor > 2.55) {
-    const whiskFall = between(cursor, 2.55, 2.62);
+  if (cursor > 2.34) {
+    const whiskFall = between(cursor, 2.34, 2.62);
+    const whiskEntrance = ease(between(whiskFall, 0, .15));
     const lift = ease(between(cursor, 2.96, 3.15));
     const swing = Math.sin(phase);
-    const center = .13 + swing * .142 + lift * .1;
-    const depth = lerp(1.87, 2.54, whiskFall * whiskFall) - .054 * Math.cos(phase) * whiskFall - lift * .23;
+    const center = lerp(.28, .13, ease(whiskFall)) + swing * .142 + lift * .1;
+    const descent = whiskFall * (.7 + .3 * whiskFall);
+    const depth = lerp(1.99, 2.54, descent)
+      - .054 * Math.cos(phase) * whiskFall - lift * .23;
     if (stirring > 0) {
       ctx.save();
       ctx.globalAlpha = 1 - lift * .76;
@@ -375,7 +378,7 @@ function drawPanel(panel, index, cursor) {
       ['#ba7b43', '#ffdc93', '#f3b961']);
       surfaceRipples(.05, 2.652, (lift - .73) * 1.4, '#ffdf9d');
     }
-    sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
+    sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26, whiskEntrance);
   }
 
   if (index === 1 || index === 2) {
