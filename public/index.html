@@ -18,38 +18,36 @@
     </nav>
   </header>
   <main>
-    <div class="cooking-track">
-      <section class="hero" aria-label="Recipe Finder cooking story">
-        <div class="hero-copy">
-          <h1 id="title">Find Recipes<br>with What<br><em>You Have</em></h1>
-          <p>Turn the ingredients in your kitchen into something delicious.</p>
-          <a class="button" href="#kitchen">Find My Recipe</a>
-        </div>
-        <div class="scene-copy cooking-caption" hidden>
-          <h2><span></span> <em></em></h2>
-        </div>
-        <div class="hero-photo" aria-hidden="true">
-          <canvas data-cooking></canvas>
-        </div>
-        <a class="scroll-cue" href="#milk">Scroll to Cook <span aria-hidden="true"></span></a>
-      </section>
-      <div id="milk"></div>
-      <div class="cooking-stills">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Find Recipes<br>with What<br><em>You Have</em></h1>
+        <p>Turn the ingredients in your kitchen into something delicious.</p>
+        <a class="button" href="#kitchen">Find My Recipe</a>
+      </div>
+      <div class="hero-photo" aria-hidden="true"></div>
+      <a class="scroll-cue" href="#milk">Scroll to Cook <span aria-hidden="true"></span></a>
+    </section>
+    <div class="story">
+      <div class="cooking-track" id="milk">
         <section class="scene milk">
           <div class="scene-copy"><h2>A Little <em>Milk</em></h2></div>
-          <div class="scene-art" role="img" aria-label="Milk pouring into a glass bowl"></div>
+          <div class="scene-art" role="img" aria-label="A pitcher falls into view and pours milk into the next scene">
+            <canvas data-cooking aria-hidden="true"></canvas>
+          </div>
         </section>
         <section class="scene egg">
           <div class="scene-copy"><h2>A Fresh <em>Egg</em></h2></div>
-          <div class="scene-art" role="img" aria-label="An eggshell splitting and dropping its yolk into a bowl"></div>
+          <div class="scene-art" role="img" aria-label="An egg falls in, cracks, and drops its yolk into the next scene">
+            <canvas data-cooking aria-hidden="true"></canvas>
+          </div>
         </section>
         <section class="scene mix">
           <div class="scene-copy"><h2>Mix It <em>Together</em></h2></div>
-          <div class="scene-art" role="img" aria-label="A whisk stirring batter in a bowl"></div>
+          <div class="scene-art" role="img" aria-label="A whisk falls into the bowl and mixes the batter">
+            <canvas data-cooking aria-hidden="true"></canvas>
+          </div>
         </section>
       </div>
-    </div>
-    <div class="story">
       <section class="scene pancakes">
         <div class="scene-copy"><h2>Make Something <em>Delicious</em></h2></div>
         <div class="scene-art" role="img" aria-label="Pancakes topped with strawberries and blueberries"></div>

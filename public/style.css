@@ -166,47 +166,29 @@ textarea { resize: vertical; }
 }
 
 [data-cooking] { display: none; }
-.cooking-track.is-animated {
-  --step-distance: 72svh;
-  position: relative;
-  min-height: calc(100svh + 4 * var(--step-distance));
-}
-.is-animated .hero {
-  position: sticky;
-  top: 0;
+.cooking-track.is-animated { scroll-margin-top: 65svh; }
+.cooking-track.is-animated .scene {
   height: 100svh;
   min-height: 0;
+  background: radial-gradient(ellipse at 72% 43%, #f8eee2, #d9b698);
 }
-.is-animated #milk {
-  position: absolute;
-  top: min(20svh, 9rem);
+.cooking-track.is-animated .scene-copy {
+  z-index: 1;
+  background: linear-gradient(90deg, #f3e0cc 19%, transparent 56%);
 }
-.is-animated .hero-photo {
-  inset: 0 0 0 32%;
-  background-image: url('/images/cooking/milk-rest.jpg');
+.cooking-track.is-animated .scene-art {
+  inset: 0 0 0 31%;
+  transform: none;
+  background: none;
 }
-.is-animated .cooking-stills { display: none; }
-.is-animated canvas {
+.cooking-track.is-animated canvas {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-.cooking-caption { background: linear-gradient(90deg, #f3e0cc 28%, #f3e0ccd9 38%, transparent 57%); }
-.cooking-caption h2 { margin: 0; max-width: 9ch; font-weight: normal; }
-.cooking-caption em { display: block; }
 @media (max-width: 600px) {
-  .is-animated .hero-photo {
-    inset: 18% 0 0;
-    background-image: none;
+  .cooking-track.is-animated .scene-art { inset: 0; }
+  .cooking-track.is-animated .scene-copy {
+    background: linear-gradient(#f3e0cc 25%, #f3e0cc00);
   }
-  .is-animated canvas {
-    object-fit: contain;
-    object-position: center 78%;
-  }
-  .is-animated .hero-copy { background: linear-gradient(#f8eadc 75%, transparent); }
-  .cooking-caption { background: #f3e0cc; }
-  .cooking-caption h2 { max-width: none; }
-  .cooking-caption em { display: inline; }
 }
-.scroll-cue[hidden] { display: none; }
