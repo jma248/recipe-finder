@@ -1,5 +1,9 @@
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const track = document.querySelector('.cooking-track');
+const mixingChapter = track.querySelector('.mix-chapter');
+const mixingScene = mixingChapter.querySelector('.mix');
+const mixingFinish = 2.98;
+const mixingSweep = Math.PI * 4;
 const panels = Array.from(track.querySelectorAll('[data-cooking]'), canvas => ({
   canvas,
   context: canvas.getContext('2d')
@@ -58,7 +62,7 @@ function prepareBatter() {
 
 function stirBatter(ctx, left, top, width, height, progress) {
   if (!batter || progress <= 0) return;
-  const phase = progress * Math.PI * 2;
+  const phase = progress * mixingSweep;
   const { texture, context, source, warped, samples } = batter;
   const flow = ease(between(phase, 0, 1.7));
   for (const { offset, radius, angle, alpha } of samples) {
@@ -219,8 +223,8 @@ function drawPanel(panel, index, cursor) {
   const bowlHeight = bowlWidth * cellHeight / cellWidth;
   const bowlLeft = x(0) - bowlWidth / 2;
   const bowlTop = y(bowlPosition) - bowlHeight / 2;
-  const stirring = between(cursor, 2.57, 2.98);
-  const batterOpacity = index === 2 ? ease(stirring) : 0;
+  const stirring = between(cursor, 2.57, mixingFinish);
+  const batterOpacity = index === 2 ? ease(between(stirring, .12, 1)) : 0;
   const yolkOpacity = index === 2 ? 1 - ease(between(stirring, .06, .7)) : 1;
   const milkFill = ease(between(cursor, milkArrival, 1.57));
 
@@ -238,7 +242,7 @@ function drawPanel(panel, index, cursor) {
     shadow(0, contact, bowlScale * .26, .49);
     paintBowl();
   }
-  const phase = stirring * Math.PI * 2;
+  const phase = stirring * mixingSweep;
   if (index === 2 && batterOpacity > 0) {
     stirBatter(ctx, bowlLeft + bowlWidth * batterSurface.left,
       bowlTop + bowlHeight * batterSurface.top,
@@ -375,7 +379,7 @@ function drawPanel(panel, index, cursor) {
       sprite(3, left + .05 * (1 - fall), flourY, scale, .07, dust, 0, ingredientStates);
 
       // Keep each flour deposit on the surface until the whisk sweeps it inward.
-      const mixed = ease(between(stirring, left < 0 ? .21 : .37, left < 0 ? .86 : 1));
+      const mixed = ease(between(stirring, left < 0 ? .28 : .43, left < 0 ? .93 : 1));
       const deposited = ease(between(cursor, arrival - .035, arrival + .07));
       const opacity = deposited * (1 - mixed);
       if (opacity <= 0) continue;
@@ -395,7 +399,7 @@ function drawPanel(panel, index, cursor) {
   if (cursor > 2.32) {
     const whiskFall = between(cursor, 2.32, 2.57);
     const whiskEntrance = ease(between(whiskFall, 0, .15));
-    const lift = ease(between(cursor, 2.98, 3.15));
+    const lift = ease(between(cursor, mixingFinish, 3.15));
     const swing = Math.sin(phase);
     const center = lerp(.28, .13, ease(whiskFall)) + swing * .142 + lift * .1;
     const descent = whiskFall * (.7 + .3 * whiskFall);
@@ -447,6 +451,15 @@ function drawPanel(panel, index, cursor) {
   }
 }
 
+function cookingPosition(position, holdStart, holdLength) {
+  if (holdLength <= 0 || position <= holdStart) return position;
+  const holdEnd = holdStart + holdLength;
+
+  // The bowl stays in view for this extra scroll distance while the batter comes together.
+  if (position < holdEnd) return lerp(holdStart, mixingFinish, (position - holdStart) / holdLength);
+  return mixingFinish + (position - holdEnd);
+}
+
 function renderCooking(time) {
   pendingFrame = null;
   const bounds = track.getBoundingClientRect();
@@ -456,8 +469,13 @@ function renderCooking(time) {
     return;
   }
 
-  const panelHeight = bounds.height / panels.length;
-  const position = (innerHeight * .42 - bounds.top) / panelHeight;
+  const panelHeight = mixingScene.offsetHeight;
+  const scrollMarker = innerHeight * .42;
+  const rawPosition = (scrollMarker - bounds.top) / panelHeight;
+  const stickyTop = Number.parseFloat(getComputedStyle(mixingScene).top) || 0;
+  const holdStart = panels.length - 1 + (scrollMarker - stickyTop) / panelHeight;
+  const holdLength = (mixingChapter.offsetHeight - panelHeight) / panelHeight;
+  const position = cookingPosition(rawPosition, holdStart, holdLength);
   if (drawnPosition === null || Math.abs(position - drawnPosition) > .85) {
     drawnPosition = position;
   } else {
@@ -468,8 +486,8 @@ function renderCooking(time) {
   lastFrameTime = time;
 
   panels.forEach((panel, index) => {
-    const top = bounds.top + index * panelHeight;
-    if (top < innerHeight && top + panelHeight > 0) drawPanel(panel, index, drawnPosition);
+    const { top, bottom } = panel.canvas.getBoundingClientRect();
+    if (top < innerHeight && bottom > 0) drawPanel(panel, index, drawnPosition);
   });
 
   if (drawnPosition !== position) requestCookingFrame();
