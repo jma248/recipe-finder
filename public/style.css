@@ -180,33 +180,31 @@ textarea { resize: vertical; }
   align-items: center;
   height: min(100svh, 820px);
   overflow: hidden;
-  background: radial-gradient(ellipse at 72% 25%, #fae8d3, #d7ab85);
+  background: #ead4bf;
 }
 .is-animated .scene-copy {
   z-index: 1;
-  background: linear-gradient(90deg, #f6e2cd 0%, transparent 40%);
+  background: linear-gradient(90deg, #f3e0cc 29%, #f3e0ccd9 39%, transparent 59%);
 }
 .is-animated .scene-art {
-  inset: 0 0 0 31%;
-  display: grid;
-  place-items: center;
+  inset: 0 0 0 32%;
   background: none;
   transform: none;
 }
 .is-animated canvas {
   display: block;
   width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover;
 }
 @media (max-width: 600px) {
-  .scene.is-animated { min-height: 138svh; }
+  .scene.is-animated { min-height: calc(min(100svh, 100vw + 7rem) + 48svh); }
   .is-animated .cooking-stage {
     grid-template-rows: auto minmax(0, 1fr);
     align-items: stretch;
-    height: 100svh;
+    height: min(100svh, calc(100vw + 7rem));
   }
-  .is-animated .scene-copy { background: none; }
+  .is-animated .scene-copy { background: #f3e0cc; }
   .is-animated .scene-art {
     position: relative;
     inset: auto;
