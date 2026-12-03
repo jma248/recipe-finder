@@ -56,8 +56,9 @@ function prepareBatter() {
   return { texture, context, source, warped, samples };
 }
 
-function stirBatter(ctx, left, top, width, height, phase) {
-  if (!batter || phase <= 0) return;
+function stirBatter(ctx, left, top, width, height, progress) {
+  if (!batter || progress <= 0) return;
+  const phase = progress * Math.PI * 4;
   const { texture, context, source, warped, samples } = batter;
   const flow = ease(between(phase, 0, 1.7));
   for (const { offset, radius, angle, alpha } of samples) {
@@ -79,7 +80,10 @@ function stirBatter(ctx, left, top, width, height, phase) {
         lerp(source.data[from], source.data[from + 4], horizontal),
         lerp(source.data[to], source.data[to + 4], horizontal), vertical);
     }
-    warped.data[offset + 3] = alpha;
+    // The whisk mixes the middle first, then folds in the batter near the sides.
+    const revealStart = radius * .28;
+    const blend = ease(between(progress, revealStart, revealStart + .7));
+    warped.data[offset + 3] = alpha * blend;
   }
   context.putImageData(warped, 0, 0);
   ctx.drawImage(texture, left, top, width, height);
@@ -208,8 +212,9 @@ function drawPanel(panel, index, cursor) {
   const bowlHeight = bowlWidth * cellHeight / cellWidth;
   const bowlLeft = x(0) - bowlWidth / 2;
   const bowlTop = y(bowlPosition) - bowlHeight / 2;
-  const stirring = between(cursor, 2.66, 2.92);
-  const batterOpacity = index === 2 ? ease(between(stirring, 0, .38)) : 0;
+  const stirring = between(cursor, 2.62, 2.96);
+  const batterOpacity = index === 2 ? ease(stirring) : 0;
+  const yolkOpacity = index === 2 ? 1 - ease(between(stirring, .06, .7)) : 1;
   const milkFill = ease(between(cursor, milkArrival, 1.57));
 
   function paintBowl() {
@@ -228,12 +233,9 @@ function drawPanel(panel, index, cursor) {
   }
   const phase = stirring * Math.PI * 4;
   if (index === 2 && batterOpacity > 0) {
-    ctx.save();
-    ctx.globalAlpha = batterOpacity;
     stirBatter(ctx, bowlLeft + bowlWidth * batterSurface.left,
       bowlTop + bowlHeight * batterSurface.top,
-      bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, phase);
-    ctx.restore();
+      bowlWidth * batterSurface.width, bowlHeight * batterSurface.height, stirring);
   }
 
   const milkSurface = 1.66 + milkBowlScale * size / height * .18;
@@ -309,7 +311,7 @@ function drawPanel(panel, index, cursor) {
     }
     sprite(3, .022 * Math.sin(yolkDrop * Math.PI), yolkY - .033, .36);
   }
-  if ((index === 1 || index === 2) && yolkImpact >= 0 && batterOpacity < 1) {
+  if ((index === 1 || index === 2) && yolkImpact >= 0 && yolkOpacity > 0) {
     const landingSurface = index === 1 ? milkSurface : eggSurface;
     const flatten = ease(between(yolkImpact, 0, .055));
     ctx.save();
@@ -317,7 +319,7 @@ function drawPanel(panel, index, cursor) {
     ctx.ellipse(x(0), y(landingSurface), size * (.047 + flatten * .023),
       size * (.039 - flatten * .011), 0, 0, Math.PI * 2);
     ctx.clip();
-    sprite(3, 0, landingSurface - size / height * .052, .29, 0, 1 - batterOpacity);
+    sprite(3, 0, landingSurface - size / height * .052, .29, 0, yolkOpacity);
     ctx.restore();
   }
 
@@ -334,7 +336,7 @@ function drawPanel(panel, index, cursor) {
     surfaceRipples(0, milkSurface, yolkImpact, '#ffe2a3');
   }
 
-  const flourFall = between(cursor, 2.56, 2.64);
+  const flourFall = between(cursor, 2.54, 2.62);
   if (flourFall > 0 && cursor < 2.75) {
     const flourScale = .25 + .13 * flourFall;
     const flourY = lerp(2.29, eggSurface - flourScale * size / height * .45, flourFall * flourFall);
@@ -343,8 +345,8 @@ function drawPanel(panel, index, cursor) {
   }
 
   if (cursor > 2.55) {
-    const whiskFall = between(cursor, 2.55, 2.66);
-    const lift = ease(between(cursor, 2.92, 3.15));
+    const whiskFall = between(cursor, 2.55, 2.62);
+    const lift = ease(between(cursor, 2.96, 3.15));
     const swing = Math.sin(phase);
     const center = .13 + swing * .142 + lift * .1;
     const depth = lerp(1.87, 2.54, whiskFall * whiskFall) - .054 * Math.cos(phase) * whiskFall - lift * .23;
