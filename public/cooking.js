@@ -215,7 +215,7 @@ function drawPanel(panel, index, cursor) {
   const bowlHeight = bowlWidth * cellHeight / cellWidth;
   const bowlLeft = x(0) - bowlWidth / 2;
   const bowlTop = y(bowlPosition) - bowlHeight / 2;
-  const stirring = between(cursor, 2.55, 2.9);
+  const stirring = between(cursor, 2.66, 2.92);
   const batterOpacity = index === 2 ? ease(between(stirring, 0, .38)) : 0;
   const milkFill = ease(between(cursor, milkArrival, 1.57));
 
@@ -312,10 +312,10 @@ function drawPanel(panel, index, cursor) {
     }
   }
 
-  const yolkArrival = 2.38;
+  const yolkArrival = 2.43;
   const yolkDrop = between(cursor, 1.55, yolkArrival);
   const yolkImpact = cursor - yolkArrival;
-  if (yolkDrop > 0 && yolkImpact < .3) {
+  if (yolkDrop > 0 && yolkImpact < 0) {
     const yolkY = lerp(1.47, eggSurface, yolkDrop * yolkDrop);
     const stretch = Math.sin(yolkDrop * Math.PI);
     if (stretch > 0) {
@@ -325,24 +325,42 @@ function drawPanel(panel, index, cursor) {
       }), t => .025 * stretch * (.4 + t * .6), 0, 1,
       ['#ad6c2c38', '#fff3c69e', '#ffedb66b']);
     }
-    sprite(3, .022 * Math.sin(yolkDrop * Math.PI), yolkY - .033,
-      .36 - ease(between(yolkImpact, 0, .22)) * .11, 0,
-      1 - ease(between(yolkImpact, .04, .3)));
+    sprite(3, .022 * Math.sin(yolkDrop * Math.PI), yolkY - .033, .36);
   }
-  droplets(0, eggSurface, yolkImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
-  surfaceRipples(0, eggSurface, yolkImpact, '#ffe2a3');
+  if (index === 2 && yolkImpact >= 0 && cursor < 2.67) {
+    const flatten = ease(between(yolkImpact, 0, .055));
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(x(0), y(eggSurface), size * (.047 + flatten * .023),
+      size * (.039 - flatten * .011), 0, 0, Math.PI * 2);
+    ctx.clip();
+    sprite(3, 0, eggSurface - size / height * .052, .29, 0,
+      1 - ease(between(cursor, 2.57, 2.67)));
+    ctx.restore();
 
-  const flourFall = between(cursor, 2.4, 2.55);
-  if (flourFall > 0 && cursor < 2.68) {
+    const rise = ease(between(yolkImpact, 0, .065));
+    const fade = 1 - ease(between(yolkImpact, .085, .2));
+    const splashScale = .19 + rise * .42;
+    ctx.save();
+    ctx.filter = 'sepia(25%) saturate(125%)';
+    sprite(2, 0, eggSurface - splashScale * size / height * .27,
+      splashScale, -.05 + rise * .07, rise * fade, 0, ingredientStates);
+    ctx.restore();
+    droplets(0, eggSurface, yolkImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
+    surfaceRipples(0, eggSurface, yolkImpact, '#ffe2a3');
+  }
+
+  const flourFall = between(cursor, 2.56, 2.64);
+  if (flourFall > 0 && cursor < 2.75) {
     const flourScale = .25 + .13 * flourFall;
     const flourY = lerp(2.29, eggSurface - flourScale * size / height * .45, flourFall * flourFall);
-    const flourFade = 1 - ease(between(cursor, 2.53, 2.68));
+    const flourFade = 1 - ease(between(cursor, 2.63, 2.75));
     sprite(3, -.055, flourY, flourScale, .06, flourFade, 0, ingredientStates);
   }
 
-  if (cursor > 2.22) {
-    const whiskFall = between(cursor, 2.24, 2.55);
-    const lift = ease(between(cursor, 2.9, 3.15));
+  if (cursor > 2.55) {
+    const whiskFall = between(cursor, 2.55, 2.66);
+    const lift = ease(between(cursor, 2.92, 3.15));
     const swing = Math.sin(phase);
     const center = .13 + swing * .142 + lift * .1;
     const depth = lerp(1.87, 2.54, whiskFall * whiskFall) - .054 * Math.cos(phase) * whiskFall - lift * .23;
