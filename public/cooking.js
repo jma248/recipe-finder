@@ -68,8 +68,10 @@ function stirBatter(ctx, left, top, width, height, progress) {
   const flow = ease(between(phase, 0, 1.7));
   for (const { offset, radius, angle, alpha } of samples) {
     const pull = (1 - radius) ** 1.6;
-    const turn = angle - phase * pull * .54;
-    const distance = radius + Math.sin(3 * turn + radius * 12 - phase) * pull * radius * .19 * flow;
+    const wake = Math.sin(angle - phase) * pull * flow;
+    const turn = angle - phase * pull * .54 + wake * .23;
+    const distance = radius + (Math.sin(3 * turn + radius * 12 - phase) * pull * .17
+      + wake * .08) * radius * flow;
     const u = (1 + Math.cos(turn) * distance) * texture.width / 2 - .5;
     const v = (1 + Math.sin(turn) * distance) * texture.height / 2 - .5;
     const column = Math.max(0, Math.min(texture.width - 2, Math.floor(u)));
@@ -316,6 +318,9 @@ function drawPanel(panel, index, cursor) {
 
   const milkSurface = 1.66 + milkBowlScale * size / height * .18;
   const eggSurface = 2.7 + mixingBowlScale * size / height * .18;
+  const mixingSurface = lerp(eggSurface, 2.7 - bowlHeight / height * .025, batterOpacity);
+  const whiskContactX = Math.sin(phase) * .162 * bowlWidth / size;
+  const whiskContactY = mixingSurface - Math.cos(phase) * .047 * bowlHeight / height;
   if (milkHead > milkTail) {
     // After shutoff, the last milk already in the air follows the same path.
     const origin = cursor <= pourStop ? pitcher : pitcherPose(pourStop);
@@ -430,7 +435,7 @@ function drawPanel(panel, index, cursor) {
   }
 
   if (index === 2) {
-    const flourSurface = lerp(eggSurface, 2.655, batterOpacity);
+    const flourSurface = mixingSurface;
     for (const { left, start, arrival, scale } of [
       { left: -.125, start: 2.36, arrival: 2.55, scale: .41 },
       { left: .055, start: 2.44, arrival: 2.63, scale: .38 }
@@ -446,7 +451,7 @@ function drawPanel(panel, index, cursor) {
       const deposited = ease(between(cursor, arrival - .035, arrival + .07));
       const opacity = deposited * (1 - mixed);
       if (opacity <= 0) continue;
-      const center = left * (1 - mixed * .83) + Math.sin(phase) * .042 * mixed;
+      const center = left * (1 - mixed * .83) + whiskContactX * mixed * .46;
       const patch = scale * (.92 - .38 * mixed);
       ctx.save();
       ctx.beginPath();
@@ -459,26 +464,37 @@ function drawPanel(panel, index, cursor) {
     }
   }
 
-  if (cursor > 2.32) {
+  if (index === 2 && cursor > 2.32) {
     const whiskFall = between(cursor, 2.32, 2.57);
     const whiskEntrance = ease(between(whiskFall, 0, .15));
     const lift = ease(between(cursor, mixingFinish, 3.15));
-    const swing = Math.sin(phase);
-    const center = lerp(.28, .13, ease(whiskFall)) + swing * .142 + lift * .1;
     const descent = whiskFall * (.7 + .3 * whiskFall);
-    const depth = lerp(1.99, 2.54, descent)
-      - .054 * Math.cos(phase) * whiskFall - lift * .23;
+    const tipX = lerp(.24, whiskContactX, ease(whiskFall)) + lift * .045;
+    const tipY = lerp(2.135, whiskContactY, descent) - lift * .24;
+    const angle = -.24 - .2 * (1 - whiskFall) + Math.sin(phase) * .23 + lift * .16;
+    const whiskWidth = Math.min(size * .78, bowlWidth * .94);
+    const whiskHeight = whiskWidth * cellHeight / cellWidth;
+    const tipOffsetX = -.31 * whiskWidth;
+    const tipOffsetY = .427 * whiskHeight;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    const centerX = x(tipX) - (tipOffsetX * cosine - tipOffsetY * sine);
+    const centerY = y(tipY) - (tipOffsetX * sine + tipOffsetY * cosine);
+
     if (stirring > 0) {
       ctx.save();
-      ctx.globalAlpha = 1 - lift * .76;
-      ctx.lineWidth = size * .0038;
+      ctx.globalAlpha = ease(between(stirring, 0, .14)) * (1 - lift * .9);
+      ctx.lineWidth = Math.max(1, bowlWidth * .004);
       for (let ring = 0; ring < 3; ring++) {
+        const trail = phase - .38 - ring * .27;
+        const wakeX = Math.sin(trail) * bowlWidth * .12;
+        const wakeY = Math.cos(trail) * bowlHeight * .036;
         for (const edge of [0, 1]) {
-          ctx.strokeStyle = edge ? '#ffe7b465' : '#a9662e3e';
+          ctx.strokeStyle = edge ? '#ffe7b48a' : '#a9662e62';
           ctx.beginPath();
-          const turn = phase - ring * .55;
-          ctx.ellipse(x(swing * .048), y(2.654 - edge * .005), size * (.073 + ring * .034),
-            size * (.015 + ring * .011), 0, turn, turn + Math.PI * 1.56);
+          ctx.ellipse(x(0) + wakeX, y(mixingSurface) - wakeY - edge * 2,
+            bowlWidth * (.075 + ring * .039), bowlHeight * (.02 + ring * .013),
+            0, trail, trail + Math.PI * 1.51);
           ctx.stroke();
         }
       }
@@ -487,13 +503,40 @@ function drawPanel(panel, index, cursor) {
     if (lift > 0 && lift < .95) {
       const drip = between(lift, .03, .75);
       ribbon(t => ({
-        x: x(lerp(center - .13, .05, t) + Math.sin(t * 9) * .017 * t),
-        y: y(lerp(depth + .13, 2.653, t))
+        x: x(lerp(tipX, whiskContactX, t) + Math.sin(t * 9) * .017 * t),
+        y: y(lerp(tipY, mixingSurface, t))
       }), t => (.029 - t * .015) * (1 - lift * .7), 0, drip,
       ['#ba7b43', '#ffdc93', '#f3b961']);
-      surfaceRipples(.05, 2.652, (lift - .73) * 1.4, '#ffdf9d');
+      surfaceRipples(whiskContactX, mixingSurface, (lift - .73) * 1.4, '#ffdf9d');
     }
-    sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26, whiskEntrance);
+
+    // The handle can swing freely above the bowl, but the wires stay inside its sides.
+    const rimHeight = bowlTop + bowlHeight * .43;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(width, 0);
+    ctx.lineTo(width, rimHeight);
+    ctx.lineTo(bowlLeft + bowlWidth * .95, rimHeight);
+    ctx.bezierCurveTo(
+      bowlLeft + bowlWidth * .86, bowlTop + bowlHeight * .75,
+      bowlLeft + bowlWidth * .7, bowlTop + bowlHeight * .8,
+      bowlLeft + bowlWidth * .5, bowlTop + bowlHeight * .8);
+    ctx.bezierCurveTo(
+      bowlLeft + bowlWidth * .3, bowlTop + bowlHeight * .8,
+      bowlLeft + bowlWidth * .14, bowlTop + bowlHeight * .75,
+      bowlLeft + bowlWidth * .05, rimHeight);
+    ctx.lineTo(0, rimHeight);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.globalAlpha = whiskEntrance;
+    ctx.translate(centerX, centerY);
+    ctx.rotate(angle);
+    // Crop the far-right transparent margin so the atlas's next image cannot bleed in.
+    ctx.drawImage(artwork, cellWidth, cellHeight, cellWidth * .96, cellHeight,
+      -whiskWidth / 2, -whiskHeight / 2, whiskWidth * .96, whiskHeight);
+    ctx.restore();
   }
 
   if (index === 1 || index === 2) {
