@@ -1,13 +1,17 @@
 :root {
   color-scheme: light;
-  --ink: #3d1516;
-  --wine: #781e29;
-  --paper: #fff8ef;
-  --line: #dbc3b1;
+  --espresso: #39251b;
+  --espresso-deep: #24160f;
+  --butter: #f8e4a0;
+  --butter-soft: #fff0bf;
+  --paper: #fff7da;
+  --field: #fffbed;
+  --line: #9a8250;
+  --focus: #775326;
   --gutter: max(5vw, 1.25rem);
   font-family: system-ui, sans-serif;
-  color: var(--ink);
-  background: #f5e6d8;
+  color: var(--espresso);
+  background: var(--butter-soft);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -15,7 +19,7 @@ body { margin: 0; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid #a34a39; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 h1, h2, h3, .brand { font-family: Georgia, serif; line-height: .99; }
 h1, h2, h3, p { margin-block: 0 1rem; }
 h2 { font-size: clamp(2rem, 5vw, 4rem); }
@@ -25,9 +29,11 @@ h2 { font-size: clamp(2rem, 5vw, 4rem); }
   align-items: center;
   gap: 1rem;
   padding: 1.1rem var(--gutter);
-  background: #f8ece0;
+  background: var(--espresso);
+  color: var(--butter);
 }
 .site-header a { text-decoration: none; }
+.site-header a:focus-visible { outline-color: var(--butter); }
 .site-header a:hover { text-decoration: underline; }
 .brand { font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: bold; }
 nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
@@ -36,11 +42,11 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
   min-height: min(760px, 88svh);
   display: grid;
   align-items: center;
-  background: #ead4bf;
+  background: var(--butter);
 }
 .hero-copy {
   padding: clamp(2rem, 8vh, 6rem) var(--gutter) 6rem;
-  background: linear-gradient(90deg, #f8eadc 0%, #f8eadd 37%, transparent 76%);
+  background: linear-gradient(90deg, var(--butter) 0%, #f8e4a0f5 36%, #f8e4a061 66%, transparent 81%);
 }
 .hero h1 { font-size: clamp(3rem, 8.9vw, 8.8rem); letter-spacing: -.055em; font-weight: normal; }
 .hero p { max-width: 27ch; line-height: 1.55; }
@@ -60,13 +66,13 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
   border: 1px solid transparent;
   border-radius: 99px;
   padding: .75rem 1.4rem;
-  background: var(--wine);
-  color: #fff9f1;
+  background: var(--espresso);
+  color: var(--butter);
   font-weight: 650;
   text-align: center;
   text-decoration: none;
 }
-.button:hover { background: #58131b; }
+.button:hover { background: var(--espresso-deep); }
 .scroll-cue {
   position: absolute;
   bottom: 1rem;
@@ -87,12 +93,12 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
   min-height: clamp(300px, 58svh, 630px);
   display: grid;
   align-items: center;
-  background: #e7c8ac;
-  border-top: 1px solid #fff8ed;
+  background: var(--butter);
+  border-top: 1px solid var(--paper);
 }
 .scene-copy {
   padding: 3rem var(--gutter);
-  background: linear-gradient(90deg, #f3e0cc 0%, #f3e0cc 38%, transparent 72%);
+  background: linear-gradient(90deg, var(--butter) 0%, var(--butter) 38%, transparent 72%);
 }
 .scene h2 { max-width: 10ch; margin: 0; font-weight: normal; }
 .scene em { display: block; }
@@ -104,7 +110,7 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
   padding: clamp(1.25rem, 5vw, 3.75rem);
   background: var(--paper);
   border-radius: 1.6rem;
-  box-shadow: 0 .8rem 2.5rem #5e301114;
+  box-shadow: 0 .8rem 2.5rem #39251b24;
 }
 .kitchen { position: relative; margin-top: -2rem; z-index: 1; text-align: center; }
 #search { max-width: 36rem; margin: auto; text-align: left; }
@@ -115,8 +121,8 @@ input, select, textarea {
   border: 1px solid var(--line);
   border-radius: .7rem;
   padding: .65rem .8rem;
-  background: #fffcf7;
-  color: var(--ink);
+  background: var(--field);
+  color: var(--espresso);
 }
 input { flex: 1; }
 .suggestions, .filters { display: flex; gap: .55rem; flex-wrap: wrap; }
@@ -124,24 +130,24 @@ input { flex: 1; }
 .suggestions button, .favorite, .close {
   border: 1px solid var(--line);
   border-radius: 99px;
-  color: var(--wine);
+  color: var(--espresso);
   background: var(--paper);
   padding: .4rem .7rem;
 }
-.suggestions button:hover, .favorite:hover, .close:hover { background: #f0dac8; }
+.suggestions button:hover, .favorite:hover, .close:hover, .favorite[aria-pressed="true"] { background: var(--butter); }
 #search-error { margin: .8rem 0 0; }
 #search-error:empty { display: none; }
 .filters { margin-bottom: 1rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-.card { border-radius: 1rem; background: #f4e3d4; overflow: hidden; position: relative; }
+.card { border-radius: 1rem; background: var(--butter-soft); overflow: hidden; position: relative; }
 .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .card h3 { font-size: 1.4rem; margin: 0 0 .35rem; }
 .card p { margin: 0; }
 .card .open-recipe { width: 100%; padding: 1rem 3.25rem 1rem 1rem; text-align: left; color: inherit; background: none; border: 0; }
 .open-recipe:hover h3 { text-decoration: underline; }
 .favorite { position: absolute; top: .6rem; right: .6rem; font-size: 1.1rem; }
-dialog { border: 1px solid var(--line); border-radius: 1.25rem; width: min(48rem, 94vw); max-height: 90svh; background: var(--paper); color: var(--ink); padding: clamp(1rem, 4vw, 2rem); }
-dialog::backdrop { background: #28110f99; }
+dialog { border: 1px solid var(--line); border-radius: 1.25rem; width: min(48rem, 94vw); max-height: 90svh; background: var(--paper); color: var(--espresso); padding: clamp(1rem, 4vw, 2rem); }
+dialog::backdrop { background: #24160fa8; }
 .close { float: right; font-size: 1.15rem; }
 #recipe-detail img { width: 100%; max-height: 18rem; object-fit: cover; border-radius: .75rem; }
 #recipe-detail h3 { margin: 1.4rem 0 .6rem; }
@@ -151,10 +157,10 @@ textarea { resize: vertical; }
 @media (max-width: 600px) {
   .site-header { flex-wrap: wrap; }
   .hero { align-items: start; min-height: max(580px, 83svh); }
-  .hero-copy { padding-bottom: 4rem; background: linear-gradient(#f8eadc 67%, transparent); }
+  .hero-copy { padding-bottom: 4rem; background: linear-gradient(var(--butter) 67%, transparent); }
   .hero-photo { inset: 31% 0 0; }
   .scene { align-items: start; min-height: 390px; }
-  .scene-copy { padding-block: 1.75rem; background: linear-gradient(#f3e0cc 50%, transparent); }
+  .scene-copy { padding-block: 1.75rem; background: linear-gradient(var(--butter) 50%, transparent); }
   .scene-art { inset: 25% 0 0; }
   .scene h2 { max-width: none; }
   .scene em { display: inline; }
@@ -170,9 +176,9 @@ textarea { resize: vertical; }
 .cooking-track.is-animated .scene {
   height: 118svh;
   min-height: 0;
-  background-color: #e9cfb7;
-  background-image: linear-gradient(90deg, #f3e0cc 0%, #f3e0ccfa 15%, #f3e0cc72 37%, transparent 56%),
-    radial-gradient(ellipse at 67% 57%, transparent 22%, #5d331d2a 100%),
+  background-color: var(--butter);
+  background-image: linear-gradient(90deg, var(--butter) 0%, #f8e4a0fa 15%, #f8e4a072 37%, transparent 56%),
+    radial-gradient(ellipse at 67% 57%, transparent 22%, #39251b2a 100%),
     url('/images/cooking/kitchen-backdrop.jpg');
   background-position: center, center, right 65%;
   background-size: cover, cover, auto max(100%, 76vw);
@@ -195,8 +201,8 @@ textarea { resize: vertical; }
 @media (max-width: 600px) {
   .cooking-track.is-animated .scene {
     height: 112svh;
-    background-image: linear-gradient(#f3e0cc 0%, #f3e0ccd9 10%, transparent 30%),
-      radial-gradient(ellipse at 50% 55%, transparent 30%, #5d331d23 100%),
+    background-image: linear-gradient(var(--butter) 0%, #f8e4a0d9 10%, transparent 30%),
+      radial-gradient(ellipse at 50% 55%, transparent 30%, #39251b23 100%),
       url('/images/cooking/kitchen-backdrop.jpg');
     background-size: cover;
     background-position: center;
