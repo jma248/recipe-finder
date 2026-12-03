@@ -1,32 +1,90 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Recipe Finder</title>
-  </head>
-  <body>
-    <main>
-      <h1>Find Your Next Recipe</h1>
-      <p id="message" role="status">Loading message…</p>
-    </main>
-    <script>
-      const message = document.getElementById('message');
-
-      async function loadMessage() {
-        try {
-          const response = await fetch('/api/hello');
-          if (!response.ok) {
-            throw new Error(`Request failed with status ${response.status}`);
-          }
-          const data = await response.json();
-          message.textContent = data.message;
-        } catch {
-          message.textContent = 'Could not load the server message.';
-        }
-      }
-
-      loadMessage();
-    </script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recipe Finder</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="home">
+    <a class="brand" href="#home">Recipe Finder</a>
+    <nav aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#kitchen">Explore</a>
+      <a href="#favorites">Favorites ♡</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Find Recipes<br>with What<br><em>You Have</em></h1>
+        <p>Turn the ingredients in your kitchen into something delicious.</p>
+        <a class="button" href="#kitchen">Find My Recipe</a>
+      </div>
+      <div class="hero-photo" aria-hidden="true"></div>
+      <a class="scroll-cue" href="#milk">Scroll to Cook <span aria-hidden="true"></span></a>
+    </section>
+    <div class="story">
+      <section class="scene milk" id="milk">
+        <div class="scene-copy"><h2>A Little <em>Milk</em></h2></div>
+        <div class="scene-art" role="img" aria-label="Milk pouring into a glass bowl"></div>
+      </section>
+      <section class="scene egg">
+        <div class="scene-copy"><h2>A Fresh <em>Egg</em></h2></div>
+        <div class="scene-art" role="img" aria-label="A cracked egg dropping into a bowl"></div>
+      </section>
+      <section class="scene mix">
+        <div class="scene-copy"><h2>Mix It <em>Together</em></h2></div>
+        <div class="scene-art" role="img" aria-label="A whisk mixing pancake batter"></div>
+      </section>
+      <section class="scene pancakes">
+        <div class="scene-copy"><h2>Make Something <em>Delicious</em></h2></div>
+        <div class="scene-art" role="img" aria-label="Pancakes topped with strawberries and blueberries"></div>
+      </section>
+    </div>
+    <section class="kitchen" id="kitchen" aria-labelledby="kitchen-title">
+      <h2 id="kitchen-title">What’s in Your Kitchen?</h2>
+      <p>Enter the ingredients you have, and we’ll find recipes for you.</p>
+      <form id="search">
+        <label for="ingredients">Ingredients</label>
+        <div class="search-row">
+          <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" required maxlength="200">
+          <button class="button">Find Recipes</button>
+        </div>
+      </form>
+      <div class="suggestions" aria-label="Suggested ingredients">
+        <button type="button" data-ingredient="eggs">Eggs</button>
+        <button type="button" data-ingredient="milk">Milk</button>
+        <button type="button" data-ingredient="flour">Flour</button>
+        <button type="button" data-ingredient="pasta">Pasta</button>
+        <button type="button" data-ingredient="bread">Bread</button>
+      </div>
+      <p id="search-error" role="status"></p>
+    </section>
+    <section class="collection" id="results" hidden aria-labelledby="results-title">
+      <h2 id="results-title" tabindex="-1">Recipes for You</h2>
+      <form class="filters" id="filters">
+        <label>Cooking time
+          <select name="time"><option value="">Any time</option><option value="15">15 minutes or less</option><option value="25">25 minutes or less</option></select>
+        </label>
+        <label>Meal type
+          <select name="meal"><option value="">Any meal</option><option>Breakfast</option><option>Dinner</option></select>
+        </label>
+      </form>
+      <p id="result-count" role="status"></p>
+      <div class="cards" id="recipe-cards"></div>
+    </section>
+    <section class="collection" id="favorites" aria-labelledby="favorites-title">
+      <h2 id="favorites-title" tabindex="-1">Your Favorites</h2>
+      <p id="favorite-message">You haven’t saved any recipes yet.</p>
+      <div class="cards" id="favorite-cards"></div>
+    </section>
+  </main>
+  <dialog id="recipe" aria-label="Recipe details">
+    <form method="dialog"><button class="close" aria-label="Close recipe">×</button></form>
+    <div id="recipe-detail"></div>
+  </dialog>
+</body>
 </html>
