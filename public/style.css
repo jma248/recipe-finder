@@ -97,20 +97,6 @@ nav { display: flex; gap: clamp(.7rem, 3vw, 2.5rem); font-size: .875rem; }
 .scene h2 { max-width: 10ch; margin: 0; font-weight: normal; }
 .scene em { display: block; }
 .scene-art { transform: scale(1.12); }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scene { view-timeline: --cooking-scene block; }
-    .scene-art {
-      animation: drift linear both;
-      animation-timeline: --cooking-scene;
-      animation-range: entry 0% exit 100%;
-    }
-    @keyframes drift {
-      from { transform: translateY(7%) scale(1.16); }
-      to { transform: translateY(-7%) scale(1.16); }
-    }
-  }
-}
 .kitchen, .collection {
   max-width: 70rem;
   margin: 2rem auto;
@@ -177,4 +163,53 @@ textarea { resize: vertical; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+
+.cooking-stage { display: contents; }
+[data-cooking] { display: none; }
+.scene.is-animated {
+  display: block;
+  min-height: 148svh;
+  overflow: visible;
+}
+.is-animated .cooking-stage {
+  position: sticky;
+  isolation: isolate;
+  top: 0;
+  display: grid;
+  align-items: center;
+  height: min(100svh, 820px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 72% 25%, #fae8d3, #d7ab85);
+}
+.is-animated .scene-copy {
+  z-index: 1;
+  background: linear-gradient(90deg, #f6e2cd 0%, transparent 40%);
+}
+.is-animated .scene-art {
+  inset: 0 0 0 31%;
+  display: grid;
+  place-items: center;
+  background: none;
+  transform: none;
+}
+.is-animated canvas {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .scene.is-animated { min-height: 138svh; }
+  .is-animated .cooking-stage {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    height: 100svh;
+  }
+  .is-animated .scene-copy { background: none; }
+  .is-animated .scene-art {
+    position: relative;
+    inset: auto;
+    min-height: 0;
+  }
 }

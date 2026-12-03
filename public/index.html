@@ -6,6 +6,7 @@
   <title>Recipe Finder</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/cooking.js" defer></script>
 </head>
 <body>
   <header class="site-header" id="home">
@@ -28,16 +29,28 @@
     </section>
     <div class="story">
       <section class="scene milk" id="milk">
-        <div class="scene-copy"><h2>A Little <em>Milk</em></h2></div>
-        <div class="scene-art" role="img" aria-label="Milk pouring into a glass bowl"></div>
+        <div class="cooking-stage">
+          <div class="scene-copy"><h2>A Little <em>Milk</em></h2></div>
+          <div class="scene-art" role="img" aria-label="Milk streaming from a pitcher into a bowl">
+            <canvas width="760" height="520" data-cooking="milk" aria-hidden="true"></canvas>
+          </div>
+        </div>
       </section>
       <section class="scene egg">
-        <div class="scene-copy"><h2>A Fresh <em>Egg</em></h2></div>
-        <div class="scene-art" role="img" aria-label="A cracked egg dropping into a bowl"></div>
+        <div class="cooking-stage">
+          <div class="scene-copy"><h2>A Fresh <em>Egg</em></h2></div>
+          <div class="scene-art" role="img" aria-label="An eggshell splitting and dropping its yolk into a bowl">
+            <canvas width="760" height="520" data-cooking="egg" aria-hidden="true"></canvas>
+          </div>
+        </div>
       </section>
       <section class="scene mix">
-        <div class="scene-copy"><h2>Mix It <em>Together</em></h2></div>
-        <div class="scene-art" role="img" aria-label="A whisk mixing pancake batter"></div>
+        <div class="cooking-stage">
+          <div class="scene-copy"><h2>Mix It <em>Together</em></h2></div>
+          <div class="scene-art" role="img" aria-label="A whisk stirring batter in a bowl">
+            <canvas width="760" height="520" data-cooking="mix" aria-hidden="true"></canvas>
+          </div>
+        </div>
       </section>
       <section class="scene pancakes">
         <div class="scene-copy"><h2>Make Something <em>Delicious</em></h2></div>
