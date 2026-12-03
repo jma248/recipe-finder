@@ -1,10 +1,13 @@
 const search = document.querySelector('#search');
 const ingredients = document.querySelector('#ingredients');
-const filters = document.querySelector('#filters');
 const resultsSection = document.querySelector('#results');
 const dialog = document.querySelector('#recipe');
 const detail = document.querySelector('#recipe-detail');
 const searchError = document.querySelector('#search-error');
+const resultCards = document.querySelector('#recipe-cards');
+const favoriteCards = document.querySelector('#favorite-cards');
+const resultCount = document.querySelector('#result-count');
+const resultsTitle = document.querySelector('#results-title');
 
 function readStorage(key) {
   try {
@@ -17,7 +20,7 @@ function readStorage(key) {
 const favorites = readStorage('recipe-favorites');
 const reviews = readStorage('recipe-reviews');
 let results = [];
-let submittedIngredients = '';
+let submittedIngredients = null;
 let searchRequest;
 let detailRequest;
 
@@ -30,14 +33,16 @@ function element(tag, text, className) {
 
 async function getJSON(url, signal) {
   const response = await fetch(url, { signal });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error);
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(data?.error || 'Could not load recipes. Try again.');
+  }
   return data;
 }
 
 function recipeImage(recipe) {
   const image = element('img');
-  image.src = recipe.image;
+  image.src = recipe.image || `/images/${encodeURIComponent(recipe.id)}.jpg`;
   image.alt = '';
   image.loading = 'lazy';
   return image;
@@ -47,8 +52,17 @@ function recipeCard(recipe) {
   const card = element('article', '', 'card');
   const open = element('button', '', 'open-recipe');
   open.type = 'button';
-  open.append(element('h3', recipe.name), element('p', `${recipe.minutes} min · ${recipe.meal}`));
-  if (recipe.match !== undefined) open.append(element('p', `${recipe.match}% ingredient match`));
+  const body = element('span', '', 'card-body');
+  body.append(element('span', recipe.name, 'recipe-name'),
+    element('span', `${recipe.minutes} min · ${recipe.meal}`, 'recipe-meta'));
+  if (recipe.match !== undefined) {
+    body.append(element('span', `${recipe.match}% ingredient match`, 'recipe-match'));
+    const missing = recipe.missing.length
+      ? `Missing: ${recipe.missing.join(', ')}`
+      : 'You have all the ingredients.';
+    body.append(element('span', missing, 'recipe-missing'));
+  }
+  open.append(recipeImage(recipe), body);
   open.addEventListener('click', () => openRecipe(recipe));
 
   const saved = Object.hasOwn(favorites, recipe.id);
@@ -65,52 +79,61 @@ function recipeCard(recipe) {
       favorites[recipe.id] = summary;
     }
     localStorage.setItem('recipe-favorites', JSON.stringify(favorites));
-    const collection = card.closest('.collection');
+    const list = card.parentElement;
     renderCards();
-    const replacement = collection.querySelector(`[data-recipe="${recipe.id}"]`);
-    if (replacement) replacement.focus();
-    else document.querySelector('#favorites-title').focus();
+    const replacement = [...list.querySelectorAll('[data-recipe]')]
+      .find(button => button.dataset.recipe === recipe.id);
+    (replacement || list.querySelector('.favorite') || document.querySelector('#favorites-title'))?.focus();
   });
 
-  if (recipe.image) card.append(recipeImage(recipe));
   card.append(open, favorite);
   return card;
 }
 
 function renderCards() {
-  document.querySelector('#recipe-cards').replaceChildren(...results.map(recipeCard));
-  const saved = Object.values(favorites);
-  document.querySelector('#favorite-cards').replaceChildren(...saved.map(recipeCard));
-  document.querySelector('#favorite-message').hidden = saved.length > 0;
+  if (resultCards) resultCards.replaceChildren(...results.map(recipeCard));
+  if (favoriteCards) {
+    const saved = Object.values(favorites);
+    favoriteCards.replaceChildren(...saved.map(recipeCard));
+    document.querySelector('#favorite-message').hidden = saved.length > 0;
+  }
 }
 
-async function runSearch(moveToResults) {
+async function runSearch({ focusResults = false, updateUrl = false } = {}) {
   searchRequest?.abort();
   const controller = new AbortController();
   searchRequest = controller;
   searchError.textContent = '';
-  const params = new URLSearchParams({ ingredients: submittedIngredients });
-  for (const [key, value] of new FormData(filters)) {
-    if (value) params.set(key, value);
+  resultCount.textContent = 'Loading recipes…';
+  results = [];
+  renderCards();
+  const params = new URLSearchParams();
+  if (submittedIngredients !== null) params.set('ingredients', submittedIngredients);
+  for (const filter of search.querySelectorAll('select')) {
+    if (filter.value) params.set(filter.name, filter.value);
   }
+  if (updateUrl) history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+  if (submittedIngredients === null) params.set('browse', '1');
 
   try {
     const data = await getJSON(`/api/recipes?${params}`, controller.signal);
     if (controller.signal.aborted) return;
     results = data.recipes;
     renderCards();
-    document.querySelector('#result-count').textContent = results.length
+    resultsTitle.textContent = submittedIngredients === null ? 'All Recipes' : 'Recipes for You';
+    resultCount.textContent = results.length
       ? `${results.length} ${results.length === 1 ? 'recipe' : 'recipes'} found`
-      : 'No matching recipes. Try more ingredients or adjust the filters.';
+      : submittedIngredients === null
+        ? 'No recipes fit these filters. Try a different cooking time or meal type.'
+        : 'No matching recipes. Try other ingredients or adjust the filters.';
     resultsSection.hidden = false;
-    if (moveToResults) document.querySelector('#results-title').focus();
+    if (focusResults) resultsTitle.focus();
   } catch (error) {
     if (controller.signal.aborted) return;
     resultsSection.hidden = true;
-    searchError.textContent = error.message === 'Failed to fetch'
+    searchError.textContent = error instanceof TypeError
       ? 'Could not reach the recipe server. Try again.'
       : error.message;
-    ingredients.focus();
   }
 }
 
@@ -175,13 +198,28 @@ async function openRecipe(summary) {
   }
 }
 
-search.addEventListener('submit', event => {
-  event.preventDefault();
-  submittedIngredients = ingredients.value.trim();
-  runSearch(true);
-});
-
-filters.addEventListener('change', () => runSearch(false));
+if (resultsSection) {
+  const pageParams = new URLSearchParams(location.search);
+  submittedIngredients = pageParams.get('ingredients');
+  ingredients.value = submittedIngredients ?? '';
+  for (const filter of search.querySelectorAll('select')) {
+    const selected = pageParams.get(filter.name);
+    if ([...filter.options].some(option => option.value === selected)) filter.value = selected;
+    filter.addEventListener('change', () => runSearch({ updateUrl: true }));
+  }
+  ingredients.addEventListener('input', () => {
+    if (!ingredients.value && submittedIngredients !== null) {
+      submittedIngredients = null;
+      runSearch({ updateUrl: true });
+    }
+  });
+  search.addEventListener('submit', event => {
+    event.preventDefault();
+    submittedIngredients = ingredients.value.trim();
+    runSearch({ focusResults: true, updateUrl: true });
+  });
+  runSearch();
+}
 dialog.addEventListener('close', () => {
   if (!dialog.open) detailRequest?.abort();
 });
@@ -197,4 +235,4 @@ for (const button of document.querySelectorAll('[data-ingredient]')) {
   });
 }
 
-renderCards();
+if (favoriteCards) renderCards();

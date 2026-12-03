@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore Recipes | Recipe Finder</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Recipe Finder</a>
+    <nav aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/recipes.html" aria-current="page">Explore</a>
+      <a href="/#favorites">Favorites ♡</a>
+    </nav>
+  </header>
+  <main class="collection explore" aria-labelledby="explore-title">
+    <h1 id="explore-title">Explore Recipes</h1>
+    <form id="search" action="/recipes.html" method="get" role="search">
+      <label for="ingredients">Ingredients you have</label>
+      <div class="search-row">
+        <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="ingredient-help search-error" required maxlength="200">
+        <button class="button">Find Recipes</button>
+      </div>
+      <p id="ingredient-help">Separate ingredients with commas.</p>
+      <div class="filters">
+        <label>Cooking time
+          <select name="time"><option value="">Any time</option><option value="15">15 minutes or less</option><option value="25">25 minutes or less</option></select>
+        </label>
+        <label>Meal type
+          <select name="meal"><option value="">Any meal</option><option>Breakfast</option><option>Dinner</option></select>
+        </label>
+      </div>
+    </form>
+    <p id="search-error" role="alert"></p>
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title" tabindex="-1">All Recipes</h2>
+      <p id="result-count" role="status">Loading recipes…</p>
+      <div class="cards" id="recipe-cards"></div>
+    </section>
+  </main>
+  <dialog id="recipe" aria-label="Recipe details">
+    <form method="dialog"><button class="close" aria-label="Close recipe">×</button></form>
+    <div id="recipe-detail"></div>
+  </dialog>
+</body>
+</html>

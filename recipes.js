@@ -16,6 +16,7 @@ module.exports = [
   },
   {
     id: 'french-toast',
+    image: '/images/french-toast.jpg',
     name: 'French Toast',
     meal: 'Breakfast',
     minutes: 15,
@@ -29,6 +30,7 @@ module.exports = [
   },
   {
     id: 'crepes',
+    image: '/images/crepes.jpg',
     name: 'Classic Crepes',
     meal: 'Breakfast',
     minutes: 25,
@@ -42,6 +44,7 @@ module.exports = [
   },
   {
     id: 'garlic-pasta',
+    image: '/images/garlic-pasta.jpg',
     name: 'Garlic Butter Pasta',
     meal: 'Dinner',
     minutes: 20,

@@ -13,7 +13,7 @@
     <a class="brand" href="#home">Recipe Finder</a>
     <nav aria-label="Main navigation">
       <a href="#home">Home</a>
-      <a href="#kitchen">Explore</a>
+      <a href="/recipes.html">Explore</a>
       <a href="#favorites">Favorites ♡</a>
     </nav>
   </header>
@@ -56,7 +56,7 @@
     <section class="kitchen" id="kitchen" aria-labelledby="kitchen-title">
       <h2 id="kitchen-title">What’s in Your Kitchen?</h2>
       <p>Enter the ingredients you have, and we’ll find recipes for you.</p>
-      <form id="search">
+      <form id="search" action="/recipes.html" method="get">
         <label for="ingredients">Ingredients</label>
         <div class="search-row">
           <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" required maxlength="200">
@@ -70,20 +70,6 @@
         <button type="button" data-ingredient="pasta">Pasta</button>
         <button type="button" data-ingredient="bread">Bread</button>
       </div>
-      <p id="search-error" role="status"></p>
-    </section>
-    <section class="collection" id="results" hidden aria-labelledby="results-title">
-      <h2 id="results-title" tabindex="-1">Recipes for You</h2>
-      <form class="filters" id="filters">
-        <label>Cooking time
-          <select name="time"><option value="">Any time</option><option value="15">15 minutes or less</option><option value="25">25 minutes or less</option></select>
-        </label>
-        <label>Meal type
-          <select name="meal"><option value="">Any meal</option><option>Breakfast</option><option>Dinner</option></select>
-        </label>
-      </form>
-      <p id="result-count" role="status"></p>
-      <div class="cards" id="recipe-cards"></div>
     </section>
     <section class="collection" id="favorites" aria-labelledby="favorites-title">
       <h2 id="favorites-title" tabindex="-1">Your Favorites</h2>
