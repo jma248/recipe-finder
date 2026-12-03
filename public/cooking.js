@@ -7,6 +7,8 @@ const panels = Array.from(track.querySelectorAll('[data-cooking]'), canvas => ({
 const artwork = new Image();
 let loaded = false;
 let pendingFrame = null;
+let drawnPosition = null;
+let lastFrameTime = null;
 
 const clamp = value => Math.max(0, Math.min(1, value));
 const between = (value, start, end) => clamp((value - start) / (end - start));
@@ -49,96 +51,216 @@ function drawPanel(panel, index, cursor) {
     ctx.restore();
   }
 
-  // Both canvases draw the same coordinates at a seam, so ingredients cross it intact.
-  const pitcherFall = ease(between(cursor, .12, .49));
-  const tilt = ease(between(cursor, .49, .82));
-  const pitcherAngle = -tilt * 1.12;
-  const pitcherY = lerp(-.27, .69, pitcherFall) + tilt * .05;
-  const pour = between(cursor, .61, 1.12);
-  const pourTail = between(cursor, 1.17, 1.45);
-  const yolkDrop = between(cursor, 1.57, 2.14);
-  const whiskFall = ease(between(cursor, 2.12, 2.5));
-  const stirring = between(cursor, 2.5, 3.66);
+  function shadow(left, position, radius, opacity) {
+    if (position < index || position > index + 1) return;
+    ctx.save();
+    ctx.translate(x(left), y(position));
+    ctx.scale(1, .21);
+    const blur = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * size);
+    blur.addColorStop(0, `rgba(81, 41, 20, ${opacity})`);
+    blur.addColorStop(1, 'rgba(81, 41, 20, 0)');
+    ctx.fillStyle = blur;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
+  function ribbon(point, thickness, start, end, colors) {
+    if (end <= start) return;
+    const slices = Array.from({ length: 33 }, (_, step) => {
+      const t = lerp(start, end, step / 32);
+      return { ...point(t), radius: size * thickness(t) / 2 };
+    });
+    const middle = slices[Math.floor(slices.length / 2)];
+    const sheen = ctx.createLinearGradient(middle.x - middle.radius, 0, middle.x + middle.radius, 0);
+    colors.forEach((color, step) => sheen.addColorStop(step / (colors.length - 1), color));
+    ctx.fillStyle = sheen;
+    ctx.beginPath();
+    slices.forEach(({ x: center, y: level, radius }, step) => {
+      if (!step) ctx.moveTo(center - radius, level);
+      else ctx.lineTo(center - radius, level);
+    });
+    for (let step = slices.length - 1; step >= 0; step--) {
+      const { x: center, y: level, radius } = slices[step];
+      ctx.lineTo(center + radius, level);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function droplets(left, level, elapsed, colors) {
+    for (let drop = 0; drop < 13; drop++) {
+      const age = elapsed - drop * .013;
+      if (age <= 0 || age >= .32) continue;
+      const t = age / .32;
+      const direction = drop % 2 ? 1 : -1;
+      const radius = size * (.004 + (drop % 4) * .0012) * (1 - t * .7);
+      const center = x(left + direction * t * (.13 + (drop % 5) * .037));
+      const heightAtTime = y(level - 4 * t * (1 - t) * (.035 + (drop % 4) * .014));
+      ctx.fillStyle = colors[drop % colors.length];
+      ctx.beginPath();
+      ctx.ellipse(center, heightAtTime, radius, radius * (1.25 + t), direction * t, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function surfaceRipples(left, position, elapsed, color) {
+    if (elapsed <= 0 || elapsed >= .42) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    for (let ring = 0; ring < 3; ring++) {
+      const spread = between(elapsed, ring * .055, .42);
+      if (!spread) continue;
+      ctx.globalAlpha = (1 - spread) * .74;
+      ctx.lineWidth = size * .004 * (1 - spread * .6);
+      ctx.beginPath();
+      ctx.ellipse(x(left), y(position), size * (.014 + spread * .19),
+        size * (.006 + spread * .046), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Positions count sections from the start of the story, including across canvas boundaries.
+  const fall = between(cursor, .1, .49);
+  const tip = ease(between(cursor, .47, .82));
+  const returnUpright = ease(between(cursor, 1.13, 1.47));
+  const exit = between(cursor, 1.27, 1.65);
+  const pitcherAngle = .27 * (1 - fall) - 1.14 * tip * (1 - returnUpright);
+  const pitcherY = lerp(-.31, .67, fall * fall) + tip * .045 - exit * exit * .14;
+  const pitcherX = .24 + exit * exit * .61;
+  const pour = between(cursor, .62, 1.1);
+  const tail = between(cursor, 1.12, 1.46);
+
+  shadow(0, 1.825, .47, .32);
+  shadow(0, 2.88, .5, .33);
   sprite(5, 0, 1.66, .91);
   sprite(5, 0, 2.7, .98);
 
-  if (pour > pourTail) {
-    const spoutX = .24 + .68 * (-.34 * Math.cos(pitcherAngle) + .42 * Math.sin(pitcherAngle));
+  const milkSurface = 1.646;
+  if (pour > tail) {
+    const spoutX = pitcherX + .68 * (-.34 * Math.cos(pitcherAngle) + .42 * Math.sin(pitcherAngle));
     const spoutY = pitcherY + .68 * size / height *
       (-.34 * Math.sin(pitcherAngle) - .42 * Math.cos(pitcherAngle));
-    const streamEnd = 1.64;
-    const streamX = t => x(lerp(spoutX, -.09, t) + Math.sin(t * 13 - cursor * 28) * t * .013);
-    const streamY = t => y(lerp(spoutY, streamEnd, t));
-    const gradient = ctx.createLinearGradient(x(-.14), 0, x(.08), 0);
-    gradient.addColorStop(0, '#ebceb0');
-    gradient.addColorStop(.55, '#fff9ed');
-    gradient.addColorStop(1, '#eddbc5');
-    ctx.beginPath();
-    for (let i = 0; i <= 24; i++) {
-      const t = lerp(pourTail, pour, i / 24);
-      if (i === 0) ctx.moveTo(streamX(t), streamY(t));
-      else ctx.lineTo(streamX(t), streamY(t));
-    }
-    ctx.lineWidth = size * .035;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = gradient;
-    ctx.stroke();
-    if (pour === 1 && pourTail < 1) {
-      ctx.fillStyle = '#fff9ed';
-      for (let index = 0; index < 7; index++) {
-        const splash = ((cursor - 1.12) * 5 + index / 7) % 1;
-        ctx.beginPath();
-        ctx.arc(x(-.09 + (index - 3) * splash * .043),
-          y(streamEnd - Math.sin(splash * Math.PI) * .09), size * (.008 - splash * .004), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    const detached = ease(between(tail, 0, .38));
+    const sourceX = lerp(spoutX, -.13, detached);
+    const sourceY = lerp(spoutY, .79, detached);
+    const front = pour * pour;
+    const trailingEdge = Math.min(front, tail * tail);
+    const stream = t => ({
+      x: x(lerp(sourceX, -.085, t) - Math.sin(t * Math.PI) * .025
+        + Math.sin(t * 23 - cursor * 47) * .006 * t),
+      y: y(lerp(sourceY, milkSurface, t))
+    });
+    const widthAt = t => (.047 - t * .028) * (1 - tail * .63) *
+      (.96 + .09 * Math.sin(t * 24 - cursor * 42));
+    ribbon(stream, widthAt, trailingEdge, front, ['#c7a17e', '#fff8e7', '#fffdf3', '#dbc2a6']);
   }
-  sprite(0, .24, pitcherY, .68, pitcherAngle, 1 - ease(between(cursor, 1.05, 1.43)));
+  const milkImpact = cursor - 1.1;
+  droplets(-.085, milkSurface, milkImpact, ['#fff7e5', '#e9cfac', '#fffcf4']);
+  surfaceRipples(-.085, milkSurface, milkImpact, '#fff5df');
+  sprite(0, pitcherX, pitcherY, .68, pitcherAngle);
 
-  const eggFall = ease(between(cursor, 1.03, 1.46));
-  const eggY = lerp(.83, 1.43, eggFall);
-  const crack = ease(between(cursor, 1.43, 1.64));
-  const shellFade = 1 - ease(between(cursor, 1.86, 2.12));
-  if (cursor > .97) {
-    sprite(1, 0, eggY, .5, .4 * (1 - eggFall), 1 - crack);
-    sprite(2, -.07 - crack * .09, eggY + crack * .07, .56, -crack * .36, crack * shellFade, -1);
-    sprite(2, .07 + crack * .09, eggY + crack * .07, .56, crack * .36, crack * shellFade, 1);
+  const eggFall = between(cursor, 1.015, 1.46);
+  const eggY = lerp(.765, 1.43, eggFall * eggFall);
+  const crack = between(cursor, 1.46, 1.66);
+  const burst = 1 - (1 - crack) ** 3;
+  const shellFall = between(cursor, 1.48, 2.23);
+  if (cursor > .99) {
+    const whole = 1 - between(crack, 0, .23);
+    const split = between(crack, 0, .23);
+    sprite(1, 0, eggY, .5, .26 - .46 * eggFall, whole);
+    for (const side of [-1, 1]) {
+      sprite(2, side * (.067 + burst * .12 + shellFall * .14),
+        eggY - .042 * Math.sin(shellFall * Math.PI) + shellFall * shellFall * .42,
+        .52, side * (burst * .41 + shellFall * .69),
+        split * (1 - ease(between(shellFall, .55, .94))), side);
+    }
   }
-  if (yolkDrop > 0) {
-    sprite(3, 0, lerp(1.47, 2.66, yolkDrop * yolkDrop), .42, 0,
-      1 - ease(between(cursor, 2.16, 2.4)));
+
+  const yolkDrop = between(cursor, 1.55, 2.14);
+  const yolkImpact = cursor - 2.14;
+  if (yolkDrop > 0 && cursor < 2.44) {
+    const yolkY = lerp(1.47, 2.665, yolkDrop * yolkDrop);
+    const stretch = Math.sin(yolkDrop * Math.PI);
+    if (stretch > 0) {
+      ribbon(t => ({
+        x: x(-.024 * Math.sin(t * Math.PI) * stretch),
+        y: y(lerp(1.47 + yolkDrop * .44, yolkY - .019, t))
+      }), t => .025 * stretch * (.4 + t * .6), 0, 1,
+      ['#ad6c2c38', '#fff3c69e', '#ffedb66b']);
+    }
+    sprite(3, .022 * Math.sin(yolkDrop * Math.PI), yolkY - .033,
+      .36 - ease(between(yolkImpact, 0, .22)) * .11, 0,
+      1 - ease(between(yolkImpact, .04, .3)));
   }
+  droplets(0, 2.655, yolkImpact, ['#ffcf70', '#f7b844', '#ffe7ac']);
+  surfaceRipples(0, 2.66, yolkImpact, '#ffe2a3');
 
   if (cursor > 2.03) {
-    const swing = Math.sin(stirring * Math.PI * 5);
+    const whiskFall = between(cursor, 2.06, 2.51);
+    const stirring = between(cursor, 2.51, 3.34);
+    const lift = ease(between(cursor, 3.34, 3.73));
+    const phase = stirring * Math.PI * 6;
+    const swing = Math.sin(phase);
+    const center = .13 + swing * .142 + lift * .1;
+    const depth = lerp(1.87, 2.54, whiskFall * whiskFall) - .054 * Math.cos(phase) * whiskFall - lift * .23;
     if (stirring > 0) {
-      ctx.strokeStyle = '#fff0c89c';
-      ctx.lineWidth = Math.max(1.5, size * .004);
+      ctx.save();
+      ctx.globalAlpha = 1 - lift * .76;
+      ctx.lineWidth = size * .006;
       for (let ring = 0; ring < 3; ring++) {
-        ctx.beginPath();
-        const turn = stirring * Math.PI * 6 + ring;
-        ctx.ellipse(x(swing * .037), y(2.653), size * (.075 + ring * .029),
-          size * (.018 + ring * .009), 0, turn, turn + Math.PI * 1.3);
-        ctx.stroke();
+        for (const edge of [0, 1]) {
+          ctx.strokeStyle = edge ? '#ffe7b4af' : '#a9662e58';
+          ctx.beginPath();
+          const turn = phase - ring * .55;
+          ctx.ellipse(x(swing * .048), y(2.654 - edge * .005), size * (.073 + ring * .034),
+            size * (.015 + ring * .011), 0, turn, turn + Math.PI * 1.56);
+          ctx.stroke();
+        }
       }
+      ctx.restore();
     }
-    sprite(4, .13 + swing * .15, lerp(1.87, 2.49, whiskFall), .86,
-      -.36 * (1 - whiskFall) + swing * .24);
+    if (lift > 0 && lift < .95) {
+      const drip = between(lift, .03, .75);
+      ribbon(t => ({
+        x: x(lerp(center - .13, .05, t) + Math.sin(t * 9) * .017 * t),
+        y: y(lerp(depth + .13, 2.653, t))
+      }), t => (.029 - t * .015) * (1 - lift * .7), 0, drip,
+      ['#ba7b43', '#ffdc93', '#f3b961']);
+      surfaceRipples(.05, 2.652, (lift - .73) * 1.4, '#ffdf9d');
+    }
+    sprite(4, center, depth, .86, -.44 * (1 - whiskFall) + swing * .25 + lift * .26);
   }
 }
 
-function renderCooking() {
+function renderCooking(time) {
   pendingFrame = null;
   const bounds = track.getBoundingClientRect();
-  if (bounds.bottom <= 0 || bounds.top >= innerHeight) return;
+  if (bounds.bottom <= 0 || bounds.top >= innerHeight) {
+    drawnPosition = null;
+    lastFrameTime = null;
+    return;
+  }
+
   const panelHeight = bounds.height / panels.length;
-  const cursor = (innerHeight * .8 - bounds.top) / panelHeight;
+  const position = (innerHeight * .8 - bounds.top) / panelHeight;
+  if (drawnPosition === null || Math.abs(position - drawnPosition) > .85) {
+    drawnPosition = position;
+  } else {
+    const elapsed = lastFrameTime === null ? 16 : Math.min(32, time - lastFrameTime);
+    drawnPosition = lerp(drawnPosition, position, 1 - Math.exp(-elapsed / 38));
+    if (Math.abs(position - drawnPosition) < .001) drawnPosition = position;
+  }
+  lastFrameTime = time;
+
   panels.forEach((panel, index) => {
     const top = bounds.top + index * panelHeight;
-    if (top < innerHeight && top + panelHeight > 0) drawPanel(panel, index, cursor);
+    if (top < innerHeight && top + panelHeight > 0) drawPanel(panel, index, drawnPosition);
   });
+
+  if (drawnPosition !== position) requestCookingFrame();
 }
 
 function requestCookingFrame() {
@@ -151,6 +273,8 @@ async function synchronizeMotion() {
   if (motion.matches) {
     if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
+    drawnPosition = null;
+    lastFrameTime = null;
     track.classList.remove('is-animated');
     return;
   }
