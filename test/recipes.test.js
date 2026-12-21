@@ -11,6 +11,22 @@ before(async () => {
 });
 after(() => server.close());
 
+test('homepage, Explore and browser assets load from the public root', async () => {
+  for (const [path, type] of [
+    ['/', 'text/html'], ['/recipes.html', 'text/html'], ['/style.css', 'text/css'],
+    ['/app.js', 'javascript'], ['/cooking.js', 'javascript'],
+    ['/images/cooking/kitchen-backdrop.jpg', 'image/jpeg'],
+    ['/images/cooking/falling-ingredients.png', 'image/png'],
+    ['/images/cooking/ingredient-states.png', 'image/png'],
+    ['/images/cooking/empty-pitcher.png', 'image/png']
+  ]) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    assert.ok(response.headers.get('content-type').includes(type), path);
+    assert.ok((await response.arrayBuffer()).byteLength > 0, path);
+  }
+});
+
 async function search(params) {
   const response = await fetch(base + '/api/recipes?' + new URLSearchParams(params));
   assert.equal(response.status, 200);
