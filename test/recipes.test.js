@@ -1,0 +1,67 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const app = require('../server');
+const recipes = require('../recipes');
+
+let server, base;
+before(async () => {
+  server = app.listen(0, '127.0.0.1');
+  await require('node:events').once(server, 'listening');
+  base = 'http://127.0.0.1:' + server.address().port;
+});
+after(() => server.close());
+
+async function search(params) {
+  const response = await fetch(base + '/api/recipes?' + new URLSearchParams(params));
+  assert.equal(response.status, 200);
+  return (await response.json()).recipes;
+}
+
+test('25 distinct recipes, five per category', async () => {
+  const all = await search({ browse: 1 });
+  assert.equal(all.length, 25);
+  assert.equal(new Set(all.map(r => r.id)).size, 25);
+  for (const meal of ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts']) {
+    const group = await search({ browse: 1, meal });
+    assert.equal(group.length, 5);
+    assert.ok(group.every(r => r.meal === meal));
+  }
+});
+
+test('details, photos, full and partial matches for every recipe', async () => {
+  for (const recipe of recipes) {
+    const { id, ingredients, steps, minutes, servings, image } = recipe;
+    assert.deepEqual(await (await fetch(base + '/api/recipes/' + id)).json(), recipe);
+    assert.ok(minutes > 0 && servings > 0 && steps.length >= 2);
+    assert.ok(Object.values(ingredients).every(Boolean));
+    const photo = await fetch(base + image);
+    assert.equal(photo.headers.get('content-type'), 'image/jpeg');
+    assert.ok((await photo.arrayBuffer()).byteLength > 1000);
+    const names = Object.keys(ingredients);
+    for (const count of [1, names.length]) {
+      const results = await search({ ingredients: names.slice(0, count).join(',') });
+      const match = results.find(r => r.id === id);
+      assert.equal(match.match, Math.round(100 * count / names.length), id);
+      assert.deepEqual(match.missing, names.slice(count), id);
+    }
+  }
+});
+
+test('aliases, duplicates and combined filters', async () => {
+  const results = await search({ ingredients: 'Garbanzo beans, chickpea, cucumbers, tomatoes, lemons, olive oil, salt', meal: 'Lunch', time: 10 });
+  assert.equal(results[0].id, 'chickpea-salad');
+  assert.equal(results[0].match, 100);
+  assert.ok(results.every(r => r.minutes <= 10 && r.meal === 'Lunch'));
+  const pasta = await search({ ingredients: 'spaghetti, garlic cloves, butter, Parmesan cheese, salt' });
+  assert.equal(pasta[0].match, 100);
+  assert.equal(pasta[0].id, 'garlic-pasta');
+});
+
+test('invalid inputs and missing details', async () => {
+  for (const query of ['', 'ingredients=', 'ingredients=egg,,milk', 'ingredients=123',
+    'ingredients=' + 'a'.repeat(201), 'ingredients=' + 'a,'.repeat(20) + 'a',
+    'browse=1&time=0', 'browse=1&meal=Unknown']) {
+    assert.equal((await fetch(base + '/api/recipes?' + query)).status, 400);
+  }
+  assert.equal((await fetch(base + '/api/recipes/unknown')).status, 404);
+});

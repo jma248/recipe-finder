@@ -11,7 +11,50 @@ app.get('/api/hello', (request, response) => {
   response.json({ message: 'Hello from the server' });
 });
 
-const aliases = { egg: 'eggs', 'all purpose flour': 'flour', 'all-purpose flour': 'flour', spaghetti: 'pasta' };
+const ingredientNames = {
+  eggs: ['egg'],
+  flour: ['all purpose flour', 'plain flour'],
+  pasta: ['spaghetti', 'penne', 'macaroni', 'fusilli'],
+  parmesan: ['parmesan cheese', 'grated parmesan', 'parmesan style cheese'],
+  cheddar: ['cheddar cheese', 'cheddar slices'],
+  bread: ['toast', 'sliced bread', 'bread slices', 'white bread', 'whole wheat bread'],
+  oats: ['oat', 'rolled oats', 'oatmeal', 'old fashioned oats'],
+  rice: ['cooked rice', 'white rice', 'brown rice', 'leftover rice'],
+  garlic: ['garlic clove', 'garlic cloves', 'clove of garlic', 'cloves of garlic'],
+  oil: ['olive oil', 'vegetable oil', 'canola oil', 'sunflower oil'],
+  apple: ['apples'],
+  banana: ['bananas', 'ripe bananas', 'ripe banana'],
+  tomato: ['tomatoes', 'crushed tomatoes', 'canned tomatoes', 'tinned tomatoes'],
+  potato: ['potatoes'],
+  onion: ['onions'],
+  cucumber: ['cucumbers'],
+  carrot: ['carrots'],
+  lemon: ['lemons', 'lemon juice'],
+  lime: ['limes', 'lime juice'],
+  peas: ['pea', 'green peas', 'frozen peas'],
+  corn: ['sweetcorn', 'sweet corn', 'frozen corn', 'corn kernels'],
+  chickpeas: ['chickpea', 'garbanzo beans', 'garbanzo bean', 'canned chickpeas'],
+  'black beans': ['black bean', 'canned black beans'],
+  'red lentils': ['red lentil', 'split red lentils', 'masoor dal'],
+  yogurt: ['yoghurt', 'plain yogurt', 'plain yoghurt', 'greek yogurt', 'greek yoghurt'],
+  tuna: ['canned tuna', 'tinned tuna', 'tuna fish'],
+  'popcorn kernels': ['popcorn', 'popcorn kernel', 'popping corn'],
+  'cocoa powder': ['cocoa', 'unsweetened cocoa powder'],
+  cornstarch: ['corn starch', 'cornflour'],
+  cinnamon: ['ground cinnamon'],
+  sugar: ['white sugar', 'granulated sugar'],
+  butter: ['salted butter', 'unsalted butter'],
+  milk: ['whole milk', 'skim milk', 'low fat milk']
+};
+
+const aliases = new Map(Object.entries(ingredientNames).flatMap(([name, variants]) =>
+  variants.map(variant => [variant, name])
+));
+
+function normalizeIngredient(term) {
+  const name = term.replace(/[ -]+/g, ' ').trim();
+  return aliases.get(name) ?? name;
+}
 
 app.get('/api/recipes', (request, response) => {
   const { ingredients, time, meal, browse } = request.query;
@@ -28,7 +71,7 @@ app.get('/api/recipes', (request, response) => {
       return response.status(400).json({ error: 'Enter up to 20 ingredient names separated by commas.' });
     }
 
-    pantry = new Set(terms.map(term => Object.hasOwn(aliases, term) ? aliases[term] : term));
+    pantry = new Set(terms.map(normalizeIngredient));
   }
 
   if ((time !== undefined && (typeof time !== 'string' || !/^\d{1,3}$/.test(time) || Number(time) < 1)) ||

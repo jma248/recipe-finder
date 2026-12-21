@@ -181,7 +181,7 @@ async function openRecipe(summary) {
     const recipe = await getJSON(`/api/recipes/${encodeURIComponent(summary.id)}`, controller.signal);
     if (controller.signal.aborted) return;
     const title = element('h2', recipe.name);
-    const meta = element('p', `${recipe.minutes} min · ${recipe.meal} · ${recipe.servings} servings`);
+    const meta = element('p', `${recipe.minutes} min · ${recipe.meal} · Serves ${recipe.servings}`);
     const list = element('ul');
     const steps = element('ol');
     for (const [name, amount] of Object.entries(recipe.ingredients)) {
@@ -205,7 +205,10 @@ if (resultsSection) {
   for (const filter of search.querySelectorAll('select')) {
     const selected = pageParams.get(filter.name);
     if ([...filter.options].some(option => option.value === selected)) filter.value = selected;
-    filter.addEventListener('change', () => runSearch({ updateUrl: true }));
+    filter.addEventListener('change', () => {
+      submittedIngredients = ingredients.value.trim() || null;
+      runSearch({ updateUrl: true });
+    });
   }
   ingredients.addEventListener('input', () => {
     if (!ingredients.value && submittedIngredients !== null) {

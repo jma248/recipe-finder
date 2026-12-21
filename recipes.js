@@ -49,11 +49,307 @@ module.exports = [
     meal: 'Dinner',
     minutes: 20,
     servings: 2,
-    ingredients: { pasta: '8 ounces', garlic: '3 cloves', butter: '3 tablespoons', parmesan: '¼ cup', salt: 'to taste' },
+    ingredients: { pasta: '8 ounces', garlic: '3 cloves', butter: '3 tablespoons', parmesan: '¼ cup halal-certified Parmesan-style cheese', salt: 'to taste' },
     steps: [
       'Cook the pasta according to the package directions. Save ½ cup of pasta water before draining.',
       'Melt the butter in a skillet over medium-low heat. Stir in minced garlic and cook until fragrant.',
       'Toss in the pasta and Parmesan. Add reserved pasta water a spoonful at a time until the sauce coats the pasta.'
+    ]
+  },
+  {
+    id: 'banana-oats',
+    name: 'Banana Cinnamon Oatmeal',
+    meal: 'Breakfast',
+    minutes: 10,
+    servings: 1,
+    image: '/images/banana-oats.jpg',
+    ingredients: { oats: '½ cup rolled', milk: '1 cup', banana: '1', cinnamon: '¼ teaspoon' },
+    steps: [
+      'Bring the milk to a gentle simmer in a small saucepan.',
+      'Stir in the oats and simmer for 5 minutes, stirring often until creamy.',
+      'Slice the banana over the oats and sprinkle with cinnamon.'
+    ]
+  },
+  {
+    id: 'egg-toast',
+    name: 'Scrambled Egg Toast',
+    meal: 'Breakfast',
+    minutes: 10,
+    servings: 1,
+    image: '/images/egg-toast.jpg',
+    ingredients: { eggs: '2', bread: '1 thick slice', butter: '1 teaspoon', salt: '1 pinch' },
+    steps: [
+      'Toast the bread until golden. Beat the eggs with salt.',
+      'Melt the butter in a skillet over medium-low heat. Add the eggs and gently fold with a spatula for 3–5 minutes until fully set.',
+      'Spoon the eggs onto the toast and serve warm.'
+    ]
+  },
+  {
+    id: 'chickpea-salad',
+    name: 'Lemon Chickpea Salad',
+    meal: 'Lunch',
+    minutes: 10,
+    servings: 2,
+    image: '/images/chickpea-salad.jpg',
+    ingredients: { chickpeas: '1 can (15 oz)', cucumber: '1 small', tomato: '1 large', lemon: '½', oil: '1 tablespoon', salt: '¼ teaspoon' },
+    steps: [
+      'Drain and rinse the chickpeas. Dice the cucumber and tomato.',
+      'Squeeze the lemon into a bowl and whisk with oil and salt.',
+      'Add the chickpeas and vegetables, toss well and serve chilled or at room temperature.'
+    ]
+  },
+  {
+    id: 'grilled-cheese',
+    name: 'Golden Grilled Cheese',
+    meal: 'Lunch',
+    minutes: 10,
+    servings: 1,
+    image: '/images/grilled-cheese.jpg',
+    ingredients: { bread: '2 slices', cheddar: '2 halal-certified slices', butter: '2 teaspoons, softened' },
+    steps: [
+      'Butter one side of each slice of bread.',
+      'Place one slice butter-side down in a skillet. Add the cheddar and top with the second slice, butter-side up.',
+      'Cook over medium-low heat for 3–4 minutes per side until crisp and melted inside.'
+    ]
+  },
+  {
+    id: 'tomato-soup',
+    name: 'Simple Tomato Soup',
+    meal: 'Lunch',
+    minutes: 25,
+    servings: 2,
+    image: '/images/tomato-soup.jpg',
+    ingredients: { tomato: '1 can (14 oz), crushed', onion: '½', garlic: '1 clove', oil: '1 tablespoon', water: '¾ cup', salt: '¼ teaspoon' },
+    steps: [
+      'Finely chop the onion and mince the garlic.',
+      'Soften the onion in oil over medium heat for 5 minutes. Stir in garlic for 30 seconds.',
+      'Add tomatoes, water and salt. Simmer for 15 minutes, stirring occasionally. Mash any large pieces and ladle into bowls.'
+    ]
+  },
+  {
+    id: 'tuna-sandwich',
+    name: 'Tuna Cucumber Sandwich',
+    meal: 'Lunch',
+    minutes: 10,
+    servings: 2,
+    image: '/images/tuna-sandwich.jpg',
+    ingredients: { tuna: '1 can (5 oz) in water', cucumber: '½', yogurt: '2 tablespoons, plain', lemon: '¼', bread: '4 slices' },
+    steps: [
+      'Drain the tuna and flake it into a bowl. Finely dice the cucumber.',
+      'Mix the cucumber, yogurt and a squeeze of lemon juice into the tuna.',
+      'Divide between two bread slices, top with the remaining slices and cut diagonally.'
+    ]
+  },
+  {
+    id: 'bean-rice',
+    name: 'Black Bean Rice Bowls',
+    meal: 'Lunch',
+    minutes: 15,
+    servings: 2,
+    image: '/images/bean-rice.jpg',
+    ingredients: { rice: '2 cups, cooked', 'black beans': '1 can (15 oz)', corn: '½ cup frozen', tomato: '1', lime: '½', salt: '¼ teaspoon' },
+    steps: [
+      'Drain and rinse the beans. Dice the tomato.',
+      'Combine beans, corn and rice in a nonstick skillet. Cover and heat over medium-low for 6–8 minutes, stirring frequently until steaming throughout.',
+      'Divide between bowls. Add tomato, salt and fresh lime juice.'
+    ]
+  },
+  {
+    id: 'lentil-soup',
+    name: 'Red Lentil Soup',
+    meal: 'Dinner',
+    minutes: 35,
+    servings: 3,
+    image: '/images/lentil-soup.jpg',
+    ingredients: { 'red lentils': '1 cup', carrot: '1', onion: '1 small', oil: '1 tablespoon', cumin: '1 teaspoon', water: '4 cups', salt: '½ teaspoon' },
+    steps: [
+      'Rinse the lentils. Finely dice the carrot and onion.',
+      'Heat oil over medium heat. Soften the vegetables for 5 minutes and stir in cumin for 30 seconds.',
+      'Add lentils, water and salt. Bring to a boil, then simmer partially covered for 20–25 minutes until soft. Stir well to thicken.'
+    ]
+  },
+  {
+    id: 'tomato-pasta',
+    name: 'Garlic Tomato Spaghetti',
+    meal: 'Dinner',
+    minutes: 25,
+    servings: 2,
+    image: '/images/tomato-pasta.jpg',
+    ingredients: { pasta: '8 ounces spaghetti', tomato: '1 can (14 oz), crushed', garlic: '2 cloves', oil: '1 tablespoon', salt: '½ teaspoon' },
+    steps: [
+      'Boil the pasta according to package directions and drain.',
+      'Meanwhile, mince the garlic and cook in oil over medium heat for 30 seconds.',
+      'Add tomatoes and salt. Simmer for 12–15 minutes until slightly thickened, then toss with the pasta.'
+    ]
+  },
+  {
+    id: 'chickpea-curry',
+    name: 'Potato Chickpea Curry',
+    meal: 'Dinner',
+    minutes: 35,
+    servings: 3,
+    image: '/images/chickpea-curry.jpg',
+    ingredients: { potato: '2 medium', chickpeas: '1 can (15 oz)', onion: '1 small', 'curry powder': '1 tablespoon', oil: '1 tablespoon', water: '1½ cups', salt: '½ teaspoon' },
+    steps: [
+      'Dice the potatoes into half-inch cubes, chop the onion and drain the chickpeas.',
+      'Soften onion in oil over medium heat for 5 minutes. Stir in curry powder for 30 seconds.',
+      'Add potatoes, chickpeas, water and salt. Cover and simmer for 18–22 minutes until fork-tender.',
+      'Mash a few potatoes into the sauce and simmer uncovered for 2 minutes.'
+    ]
+  },
+  {
+    id: 'fried-rice',
+    name: 'Vegetable Egg Fried Rice',
+    meal: 'Dinner',
+    minutes: 15,
+    servings: 2,
+    image: '/images/fried-rice.jpg',
+    ingredients: { rice: '2 cups, cooked', eggs: '2', peas: '½ cup frozen', carrot: '1 small', oil: '1 tablespoon', salt: '¼ teaspoon' },
+    steps: [
+      'Finely dice the carrot and beat the eggs.',
+      'Heat oil in a large skillet over medium-high heat. Stir-fry carrot and peas for 5 minutes until tender.',
+      'Push vegetables aside. Add eggs and scramble until fully set.',
+      'Stir in rice and salt. Break up clumps and cook for 4–5 minutes until steaming throughout.'
+    ]
+  },
+  {
+    id: 'apple-dip',
+    name: 'Apple Wedges with Peanut Butter',
+    meal: 'Snacks',
+    minutes: 5,
+    servings: 1,
+    image: '/images/apple-dip.jpg',
+    ingredients: { apple: '1', 'peanut butter': '2 tablespoons', cinnamon: '1 pinch' },
+    steps: [
+      'Wash and quarter the apple. Remove the core and slice into wedges.',
+      'Spoon peanut butter into a small bowl, sprinkle with cinnamon and serve with the wedges.'
+    ]
+  },
+  {
+    id: 'roasted-chickpeas',
+    name: 'Crispy Paprika Chickpeas',
+    meal: 'Snacks',
+    minutes: 40,
+    servings: 3,
+    image: '/images/roasted-chickpeas.jpg',
+    ingredients: { chickpeas: '1 can (15 oz)', oil: '1 tablespoon', paprika: '1 teaspoon', salt: '¼ teaspoon' },
+    steps: [
+      'Heat oven to 400°F (200°C). Drain, rinse and pat the chickpeas completely dry.',
+      'Toss with oil and salt. Spread in a single layer on a baking sheet.',
+      'Roast for 25–30 minutes, shaking halfway through, until crisp. Toss with paprika and cool slightly.'
+    ]
+  },
+  {
+    id: 'banana-toast',
+    name: 'Peanut Butter Banana Toast',
+    meal: 'Snacks',
+    minutes: 5,
+    servings: 1,
+    image: '/images/banana-toast.jpg',
+    ingredients: { bread: '1 slice', 'peanut butter': '1 tablespoon', banana: '½', cinnamon: '1 pinch' },
+    steps: [
+      'Toast the bread until golden and spread with peanut butter.',
+      'Slice the banana into rounds, layer over the toast and dust with cinnamon.'
+    ]
+  },
+  {
+    id: 'cucumber-dip',
+    name: 'Cucumber Sticks with Yogurt Dip',
+    meal: 'Snacks',
+    minutes: 10,
+    servings: 2,
+    image: '/images/cucumber-dip.jpg',
+    ingredients: { cucumber: '1 large', yogurt: '½ cup, plain', garlic: '½ clove', lemon: '¼', salt: '1 pinch' },
+    steps: [
+      'Wash the cucumber, trim the ends and cut into sticks.',
+      'Grate the garlic into the yogurt. Stir in lemon juice and salt.',
+      'Let the dip stand for 5 minutes, then serve alongside the cucumber.'
+    ]
+  },
+  {
+    id: 'popcorn',
+    name: 'Stovetop Popcorn',
+    meal: 'Snacks',
+    minutes: 10,
+    servings: 2,
+    image: '/images/popcorn.jpg',
+    ingredients: { 'popcorn kernels': '¼ cup', oil: '1 tablespoon', salt: '¼ teaspoon' },
+    steps: [
+      'Heat the oil and two kernels in a covered heavy pot over medium heat.',
+      'When they pop, add the remaining kernels in a single layer and cover.',
+      'Shake the covered pot occasionally using oven mitts. Remove from heat when pops are 2–3 seconds apart.',
+      'Wait for popping to stop, open away from your face and toss with salt.'
+    ]
+  },
+  {
+    id: 'mug-cake',
+    name: 'Chocolate Mug Cake',
+    meal: 'Desserts',
+    minutes: 5,
+    servings: 1,
+    image: '/images/mug-cake.jpg',
+    ingredients: { flour: '4 tablespoons', sugar: '2 tablespoons', 'cocoa powder': '1 tablespoon', 'baking powder': '¼ teaspoon', milk: '3 tablespoons', oil: '1 tablespoon' },
+    steps: [
+      'Mix flour, sugar, cocoa and baking powder in a 12-ounce microwave-safe mug.',
+      'Stir in milk and oil, scraping the bottom until no dry pockets remain.',
+      'Microwave on high for 90 seconds, then in 10-second bursts until the center is cooked through and a toothpick comes out clean. Cool for 2 minutes.'
+    ]
+  },
+  {
+    id: 'baked-apples',
+    name: 'Cinnamon Baked Apples',
+    meal: 'Desserts',
+    minutes: 35,
+    servings: 2,
+    image: '/images/baked-apples.jpg',
+    ingredients: { apple: '2', butter: '1 tablespoon', sugar: '2 teaspoons', cinnamon: '½ teaspoon' },
+    steps: [
+      'Preheat oven to 375°F (190°C). Halve the apples and scoop out the cores.',
+      'Place cut-side up in a baking dish. Divide butter among the centers and sprinkle with sugar and cinnamon.',
+      'Bake for 25–30 minutes until fork-tender. Spoon the pan juices over the apples.'
+    ]
+  },
+  {
+    id: 'oat-cookies',
+    name: 'Banana Oat Cookies',
+    meal: 'Desserts',
+    minutes: 25,
+    servings: 3,
+    image: '/images/oat-cookies.jpg',
+    ingredients: { banana: '2 ripe', oats: '1 cup rolled', cinnamon: '½ teaspoon' },
+    steps: [
+      'Heat oven to 350°F (175°C) and line a baking sheet with parchment.',
+      'Mash bananas until smooth. Stir in oats and cinnamon.',
+      'Divide into nine mounds and flatten slightly. Bake for 15–18 minutes until edges are golden. Cool before lifting.'
+    ]
+  },
+  {
+    id: 'chocolate-pudding',
+    name: 'Chocolate Pudding',
+    meal: 'Desserts',
+    minutes: 15,
+    servings: 2,
+    image: '/images/chocolate-pudding.jpg',
+    ingredients: { milk: '1½ cups', 'cocoa powder': '2 tablespoons', sugar: '3 tablespoons', cornstarch: '2 tablespoons' },
+    steps: [
+      'Whisk cocoa, sugar and cornstarch in a small saucepan.',
+      'Gradually whisk in cold milk until smooth.',
+      'Cook over medium heat, stirring constantly until bubbling and thick. Reduce heat and stir for 1 minute more.',
+      'Divide between bowls and let cool slightly before serving warm.'
+    ]
+  },
+  {
+    id: 'rice-pudding',
+    name: 'Cinnamon Rice Pudding',
+    meal: 'Desserts',
+    minutes: 25,
+    servings: 2,
+    image: '/images/rice-pudding.jpg',
+    ingredients: { rice: '1 cup, cooked', milk: '1½ cups', sugar: '2 tablespoons', cinnamon: '½ teaspoon' },
+    steps: [
+      'Combine rice, milk and sugar in a saucepan over medium heat.',
+      'Bring to a gentle simmer. Reduce heat and stir frequently for 15–20 minutes until creamy.',
+      'Divide into bowls and sprinkle with cinnamon. Serve warm.'
     ]
   }
 ];
