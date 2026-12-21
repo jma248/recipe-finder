@@ -33,13 +33,14 @@ async function search(params) {
   return (await response.json()).recipes;
 }
 
-test('35 distinct recipes across five categories', async () => {
+test('41 distinct recipes across five categories', async () => {
   const all = await search({ browse: 1 });
-  assert.equal(all.length, 35);
-  assert.equal(new Set(all.map(r => r.id)).size, 35);
-  for (const meal of ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts']) {
+  assert.equal(all.length, 41);
+  assert.equal(new Set(all.map(r => r.id)).size, 41);
+  const counts = { Breakfast: 5, Lunch: 5, Dinner: 15, Snacks: 5, Desserts: 11 };
+  for (const [meal, count] of Object.entries(counts)) {
     const group = await search({ browse: 1, meal });
-    assert.equal(group.length, meal === 'Dinner' ? 15 : 5);
+    assert.equal(group.length, count);
     assert.ok(group.every(r => r.meal === meal));
   }
 });
@@ -119,5 +120,14 @@ test('servings preserve units, mixed numbers, package sizes and free text', () =
       assert.equal(scale(amount, recipe.servings, recipe.servings), amount);
       if (amount !== 'to taste') assert.notEqual(scale(amount, recipe.servings, 12), amount);
     }
+  }
+});
+
+test('new dinner and dessert aliases match the expected dishes', async () => {
+  for (const [ingredients, id] of [
+    ['cow leg', 'beef-shank'], ['ملوخية', 'molokhia'], ['drumsticks', 'drumsticks-potatoes'],
+    ['sweet potatoe', 'sweet-potato-mahalabia'], ['كنافة', 'kunafa'], ['filo', 'golash']
+  ]) {
+    assert.ok((await search({ ingredients })).some(recipe => recipe.id === id), ingredients);
   }
 });

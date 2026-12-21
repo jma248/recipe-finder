@@ -2,6 +2,8 @@
 
 **Deployment** [Recipe Finder](https://recipe-finder-7e6w.vercel.app) · [Explore](https://recipe-finder-7e6w.vercel.app/recipes.html)
 
+The current catalog has 41 recipes. For current counts and checks, see [catalog expansion](#catalog-expansion). Older tables preserve their original results.
+
 Previous deployment report before the interface updates — **35 passed · 0 failed · 2 pending** across 37 cases. The executed checks used the live deployment with 29 recipes. See [local results and release checks](#local-results-and-release-checks) for the current version.
 
 ## Express API
@@ -100,3 +102,11 @@ Open the [live application](https://recipe-finder-7e6w.vercel.app) in a fresh br
 | LIVE-02 | Search and API | Repeat LOCAL-03 through LOCAL-07 and the API table on the live URL. | Same counts, ordering, validation and HTTP statuses as local checks. | Awaiting deployment verification. | Pending |
 | LIVE-03 | Cooking and storage | Repeat LOCAL-08. Save pancakes, rate and review them, reload Home and open the saved card. | Scaled amounts and checkboxes work. Rating and review persist after reload. Cooking progress resets. | Awaiting deployment verification. | Pending |
 | LIVE-04 | Phone and keyboard access | Repeat PHONE-01 and PHONE-02. Tab through tags, filters, dialog and footer. Test reduced motion. | Visible focus, readable content, no overflow and static scenes with reduced motion. | Awaiting deployment verification. | Pending |
+
+## Catalog expansion
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| CAT-01 | Local API and scaling | Run `npm test` and inspect category and ingredient checks. | 41 unique recipes, 15 dinners and 11 desserts. All recipe images and serving calculations pass. | 9 tests passed, including new English and Arabic aliases. | Pass |
+| CAT-02 | Local Chrome | Open all 41 dishes on Explore, save favorites and submit ratings and reviews. Reopen each from Favorites and remove it. | Photos decode, steps match and saved values persist. | 41 dishes passed on Explore and Favorites. No saved cards remained after removal. | Pass |
+| CAT-03 | Vercel catalog | Open Explore and filter by Dinner and Desserts. Check each new photo and recipe. | 41 total, 15 dinners and 11 desserts, including all 12 additions. | Not verified on Vercel. | Pending |

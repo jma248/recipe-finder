@@ -14,6 +14,14 @@ app.get('/api/hello', (request, response) => {
 });
 
 const ingredientNames = {
+  'sweet potato': ['sweet potatoes', 'sweet potatoe', 'بطاطا'],
+  'phyllo dough': ['phyllo', 'filo', 'filo pastry', 'filo dough', 'golash', 'goulash', 'جلاش'],
+  'kunafa dough': ['kunafa', 'knafeh', 'konafa', 'kataifi', 'shredded phyllo', 'كنافة'],
+  'rose water': ['rosewater', 'ماء ورد'],
+  walnuts: ['walnut', 'عين الجمل'],
+  pistachios: ['pistachio', 'فستق'],
+  semolina: ['fine semolina', 'سميد'],
+  yeast: ['instant yeast', 'خميرة'],
   chicken: ['chicken thighs', 'chicken breast', 'halal chicken', 'فراخ', 'دجاج'],
   'chicken drumsticks': ['drumsticks', 'drumstick', 'chicken drumstick', 'chicken legs', 'دبابيس فراخ'],
   'chicken broth': ['chicken stock', 'مرقة فراخ'],

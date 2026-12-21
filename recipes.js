@@ -579,5 +579,145 @@ module.exports = [
       'Return beef to the pot. Cover and simmer gently for 2–2½ hours until fork-tender, adding hot water as needed to keep the meat mostly submerged.',
       'Uncover and simmer for 10 minutes to thicken the onion gravy. Spoon it over the beef.'
     ]
+  },
+  {
+    id: 'mahalabia',
+    name: 'Mahalabia (Milk Pudding)',
+    meal: 'Desserts',
+    minutes: 135,
+    servings: 4,
+    image: '/images/mahalabia.jpg',
+    ingredients: {
+      'milk': '3 cups',
+      'cornstarch': '¼ cup',
+      'sugar': '¼ cup',
+      'rose water': '1 teaspoon food-grade',
+      'cinnamon': '½ teaspoon'
+    },
+    steps: [
+      'Whisk the cornstarch with half a cup of cold milk until smooth.',
+      'Heat the remaining milk and sugar over medium heat until steaming. Whisk in the cornstarch mixture.',
+      'Stir continuously until the pudding bubbles and thickens, then simmer for 1 minute. Remove from heat and stir in rose water.',
+      'Divide among four small bowls. Refrigerate for at least 2 hours until set and dust with cinnamon.'
+    ]
+  },
+  {
+    id: 'golash',
+    name: 'Sweet Walnut Golash',
+    meal: 'Desserts',
+    minutes: 60,
+    servings: 8,
+    image: '/images/golash.jpg',
+    ingredients: {
+      'phyllo dough': '8 ounces thawed',
+      'walnuts': '1 cup finely chopped',
+      'cinnamon': '1 teaspoon',
+      'butter': '½ cup melted',
+      'sugar': '1 cup',
+      'water': '½ cup',
+      'lemon': '½'
+    },
+    steps: [
+      'Simmer sugar, water and a squeeze of lemon juice for 8 minutes. Set aside to cool. Heat oven to 350°F (175°C).',
+      'Cut phyllo to fit an 8-inch square pan. Keep unused sheets covered with a slightly damp towel. Mix walnuts with cinnamon.',
+      'Butter the pan. Layer half the phyllo, brushing each sheet with melted butter. Spread the walnuts evenly and repeat with remaining sheets and butter.',
+      'Cut through the layers into squares. Bake for 30–35 minutes until crisp and golden.',
+      'Pour the cooled syrup over the hot golash and allow it to soak for 10 minutes before serving.'
+    ]
+  },
+  {
+    id: 'kunafa',
+    name: 'Golden Kunafa',
+    meal: 'Desserts',
+    minutes: 55,
+    servings: 8,
+    image: '/images/kunafa.jpg',
+    ingredients: {
+      'kunafa dough': '1 pound thawed',
+      'butter': '¾ cup melted',
+      'sugar': '1½ cups',
+      'water': '¾ cup',
+      'lemon': '½',
+      'pistachios': '¼ cup chopped'
+    },
+    steps: [
+      'Combine sugar and water in a saucepan with a squeeze of lemon juice. Simmer for 8 minutes and cool while preparing the pastry.',
+      'Heat oven to 375°F (190°C). Brush a 9-inch round pan with a little melted butter.',
+      'Separate the kunafa strands and cut into short pieces. Rub in the remaining butter until evenly coated, then press firmly into the pan.',
+      'Bake for 30–35 minutes until deeply golden. Carefully invert onto a rimmed serving plate using oven mitts.',
+      'Drizzle the cool syrup over the hot kunafa. Rest for 10 minutes, sprinkle with pistachios and slice.'
+    ]
+  },
+  {
+    id: 'qatayef',
+    name: 'Walnut Qatayef',
+    meal: 'Desserts',
+    minutes: 80,
+    servings: 4,
+    image: '/images/qatayef.jpg',
+    ingredients: {
+      'flour': '1 cup',
+      'semolina': '½ cup fine',
+      'yeast': '1 teaspoon instant',
+      'baking powder': '½ teaspoon',
+      'water': '1¾ cups warm',
+      'walnuts': '¾ cup chopped',
+      'cinnamon': '1 teaspoon',
+      'butter': '2 tablespoons melted',
+      'honey': '¼ cup'
+    },
+    steps: [
+      'Whisk flour, semolina, yeast, baking powder and warm water into a smooth pourable batter. Cover and rest for 30 minutes.',
+      'Heat a dry nonstick skillet over medium heat. Pour small rounds of batter, about 3 tablespoons each. Cook only one side until the surface is covered with holes and no wet batter remains.',
+      'Transfer the rounds to a clean towel, bubbly side up. Cover to keep pliable. Preheat oven to 400°F (200°C).',
+      'Mix walnuts with cinnamon. Place a spoonful on the bubbly side of each round. Fold in half and pinch the edges tightly closed.',
+      'Brush both sides with butter. Bake on a lined tray for 15–20 minutes, turning halfway, until crisp and golden. Drizzle with honey while warm.'
+    ]
+  },
+  {
+    id: 'sponge-cake',
+    name: 'Classic Sponge Cake',
+    meal: 'Desserts',
+    minutes: 60,
+    servings: 8,
+    image: '/images/sponge-cake.jpg',
+    ingredients: {
+      'eggs': '4 large',
+      'sugar': '¾ cup',
+      'flour': '1 cup',
+      'baking powder': '1 teaspoon',
+      'milk': '¼ cup',
+      'oil': '¼ cup',
+      'salt': '1 pinch'
+    },
+    steps: [
+      'Preheat oven to 350°F (175°C). Line the bottom of an 8-inch round cake pan with parchment.',
+      'Beat eggs and sugar with an electric mixer for 6–8 minutes until pale, thick and fluffy.',
+      'Sift flour, baking powder and salt over the eggs in two batches, gently folding after each addition.',
+      'Whisk milk and oil with a scoop of batter. Fold this back into the bowl and pour into the pan.',
+      'Bake for 25–30 minutes until the top springs back and a toothpick comes out clean. Cool for 15 minutes, loosen the edges and turn out onto a rack before slicing.'
+    ]
+  },
+  {
+    id: 'sweet-potato-mahalabia',
+    name: 'Baked Sweet Potato with Mahalabia',
+    meal: 'Desserts',
+    minutes: 85,
+    servings: 4,
+    image: '/images/sweet-potato-mahalabia.jpg',
+    ingredients: {
+      'sweet potato': '2 large',
+      'milk': '2 cups',
+      'cornstarch': '3 tablespoons',
+      'sugar': '3 tablespoons',
+      'butter': '1 tablespoon',
+      'cinnamon': '½ teaspoon'
+    },
+    steps: [
+      'Heat oven to 400°F (200°C). Scrub sweet potatoes, prick with a fork and bake on a lined tray for 45–60 minutes until very soft.',
+      'Let cool enough to handle. Scoop out the flesh, mash with butter and half the cinnamon, and spread in a small baking dish.',
+      'Whisk cold milk, sugar and cornstarch in a saucepan until smooth. Cook over medium heat, stirring constantly until bubbling and thick. Simmer for 1 minute.',
+      'Spread the warm mahalabia over the sweet potatoes. Sprinkle with remaining cinnamon, let stand for 10 minutes and serve warm.'
+    ]
   }
 ];
