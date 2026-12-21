@@ -17,13 +17,13 @@ async function search(params) {
   return (await response.json()).recipes;
 }
 
-test('25 distinct recipes, five per category', async () => {
+test('27 distinct recipes across five categories', async () => {
   const all = await search({ browse: 1 });
-  assert.equal(all.length, 25);
-  assert.equal(new Set(all.map(r => r.id)).size, 25);
+  assert.equal(all.length, 27);
+  assert.equal(new Set(all.map(r => r.id)).size, 27);
   for (const meal of ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts']) {
     const group = await search({ browse: 1, meal });
-    assert.equal(group.length, 5);
+    assert.equal(group.length, meal === 'Dinner' ? 7 : 5);
     assert.ok(group.every(r => r.meal === meal));
   }
 });
@@ -64,4 +64,17 @@ test('invalid inputs and missing details', async () => {
     assert.equal((await fetch(base + '/api/recipes?' + query)).status, 400);
   }
   assert.equal((await fetch(base + '/api/recipes/unknown')).status, 404);
+});
+
+test('Egyptian dinner ingredients match English and Arabic variants', async () => {
+  for (const [id, terms] of [
+    ['mahshi', ['green bell peppers, Egyptian rice', 'فلفل رومي، رز']],
+    ['macarona-bechamel', ['macrona, minced beef', 'مكرونة، لحمة مفرومة']]
+  ]) {
+    for (const ingredients of terms) {
+      const results = await search({ ingredients, meal: 'Dinner' });
+      assert.equal(results[0].id, id);
+      assert.equal(results[0].missing.length, Object.keys(recipes.find(r => r.id === id).ingredients).length - 2);
+    }
+  }
 });

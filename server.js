@@ -14,12 +14,16 @@ app.get('/api/hello', (request, response) => {
 const ingredientNames = {
   eggs: ['egg'],
   flour: ['all purpose flour', 'plain flour'],
-  pasta: ['spaghetti', 'penne', 'macaroni', 'fusilli'],
+  pasta: ['spaghetti', 'penne', 'macaroni', 'fusilli', 'macrona', 'macarona', 'مكرونة', 'معكرونة'],
+  'ground beef': ['minced beef', 'beef mince', 'halal ground beef', 'لحمة مفرومة'],
+  'bell pepper': ['bell peppers', 'green peppers', 'green bell peppers', 'green bell pepper', 'capsicum', 'فلفل رومي'],
+  'vegetable broth': ['vegetable stock', 'veggie broth'],
+  cilantro: ['fresh coriander', 'coriander leaves'],
   parmesan: ['parmesan cheese', 'grated parmesan', 'parmesan style cheese'],
   cheddar: ['cheddar cheese', 'cheddar slices'],
   bread: ['toast', 'sliced bread', 'bread slices', 'white bread', 'whole wheat bread'],
   oats: ['oat', 'rolled oats', 'oatmeal', 'old fashioned oats'],
-  rice: ['cooked rice', 'white rice', 'brown rice', 'leftover rice'],
+  rice: ['cooked rice', 'white rice', 'brown rice', 'leftover rice', 'short grain rice', 'egyptian rice', 'أرز', 'رز'],
   garlic: ['garlic clove', 'garlic cloves', 'clove of garlic', 'cloves of garlic'],
   oil: ['olive oil', 'vegetable oil', 'canola oil', 'sunflower oil'],
   apple: ['apples'],
@@ -66,7 +70,7 @@ app.get('/api/recipes', (request, response) => {
       return response.status(400).json({ error: 'Enter up to 200 characters of ingredients.' });
     }
 
-    const terms = ingredients.toLowerCase().split(',').map(term => term.trim());
+    const terms = ingredients.toLowerCase().split(/[,،]/).map(term => term.trim());
     if (terms.length > 20 || terms.some(term => !/^\p{L}[\p{L}\p{M} '-]*$/u.test(term))) {
       return response.status(400).json({ error: 'Enter up to 20 ingredient names separated by commas.' });
     }

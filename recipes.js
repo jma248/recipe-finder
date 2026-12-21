@@ -351,5 +351,47 @@ module.exports = [
       'Bring to a gentle simmer. Reduce heat and stir frequently for 15–20 minutes until creamy.',
       'Divide into bowls and sprinkle with cinnamon. Serve warm.'
     ]
+  },
+  {
+    id: 'macarona-bechamel',
+    name: 'Egyptian Macarona Béchamel',
+    meal: 'Dinner',
+    minutes: 75,
+    servings: 4,
+    image: '/images/macarona-bechamel.jpg',
+    ingredients: {
+      pasta: '12 ounces penne', 'ground beef': '½ pound halal-certified',
+      onion: '1 small', butter: '4 tablespoons', flour: '3 tablespoons',
+      milk: '2½ cups', salt: '1 teaspoon', 'black pepper': '½ teaspoon',
+      cinnamon: '1 pinch'
+    },
+    steps: [
+      'Heat the oven to 400°F (200°C). Boil the penne for 2 minutes less than the package directs, then drain.',
+      'Finely dice the onion. Cook in 1 tablespoon of butter over medium heat for 5 minutes. Add the beef, cinnamon and half the salt and pepper. Break up the beef and cook until it reaches 160°F (71°C).',
+      'In a saucepan, melt the remaining butter over medium heat. Whisk in the flour for 2 minutes. Slowly whisk in the milk, then add the remaining salt and pepper. Stir for 5–8 minutes until the sauce coats a spoon.',
+      'Mix a third of the béchamel with the pasta. Layer half the pasta in an 8-inch square baking dish, spread the beef over it and add the rest of the pasta. Cover evenly with the remaining sauce.',
+      'Bake for 25–30 minutes until golden and bubbling. Rest for 10 minutes before cutting into squares.'
+    ]
+  },
+  {
+    id: 'mahshi',
+    name: 'Egyptian Mahshi (Stuffed Peppers)',
+    meal: 'Dinner',
+    minutes: 70,
+    servings: 3,
+    image: '/images/mahshi.jpg',
+    ingredients: {
+      'bell pepper': '6 small green', rice: '1 cup uncooked short-grain',
+      tomato: '1½ cups crushed', onion: '1 medium', oil: '2 tablespoons',
+      parsley: '¼ cup chopped', dill: '¼ cup chopped', cilantro: '¼ cup chopped',
+      cumin: '1 teaspoon', salt: '1 teaspoon', 'vegetable broth': '2 cups hot'
+    },
+    steps: [
+      'Rinse the rice and drain well. Cut the tops off the peppers and remove seeds and white ribs, keeping the bottoms intact.',
+      'Finely chop the onion. Soften in oil over medium heat for 5 minutes. Stir in the tomatoes, cumin and salt. Simmer for 10 minutes until thickened.',
+      'Take off the heat and stir in the uncooked rice, parsley, dill and cilantro. Spoon loosely into the peppers, leaving a finger-width of space for the rice to expand.',
+      'Stand the peppers snugly in a deep pot. Spoon 2 tablespoons of hot broth into each pepper and pour the rest around them.',
+      'Bring to a gentle boil, cover and cook on low for 35–40 minutes until the rice is tender. If the pot dries out before the rice softens, add a splash of hot water and cook another 5 minutes. Rest covered for 5 minutes.'
+    ]
   }
 ];
