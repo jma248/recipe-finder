@@ -263,3 +263,22 @@ textarea { resize: vertical; }
 #clear-all { background: none; border: none; text-decoration: underline; }
 .filters label { max-width: 100%; }
 #no-matches { line-height: 1.6; }
+
+.servings { display: flex; align-items: center; gap: .8rem; margin: 1rem 0; }
+.portion-note { font-size: .9rem; line-height: 1.5; }
+ul.checklist { padding: 0; list-style: none; }
+ol.checklist { padding-left: 1.5rem; }
+.checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: .5rem 0;
+  cursor: pointer;
+}
+.checklist input { flex: none; width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; accent-color: var(--wine); }
+.checklist input:checked + span { text-decoration: line-through; color: #75534b; }
+.checklist li { border-bottom: 1px solid var(--line); }
+#recipe-detail { overflow-wrap: anywhere; }

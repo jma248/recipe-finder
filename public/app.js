@@ -62,6 +62,9 @@ function recipeCard(recipe) {
       : 'You have all the ingredients.';
     body.append(element('span', missing, 'recipe-missing'));
   }
+  if (favoriteCards && reviews[recipe.id]?.rating) {
+    body.append(element('span', '★ Your rating · ' + reviews[recipe.id].rating + '/5', 'recipe-match'));
+  }
   open.append(recipeImage(recipe), body);
   open.addEventListener('click', () => openRecipe(recipe));
 
@@ -78,7 +81,15 @@ function recipeCard(recipe) {
       const { match, missing, ...summary } = recipe;
       favorites[recipe.id] = summary;
     }
-    localStorage.setItem('recipe-favorites', JSON.stringify(favorites));
+    try {
+      localStorage.setItem('recipe-favorites', JSON.stringify(favorites));
+    } catch {
+      const notice = document.querySelector('#storage-notice') || element('p');
+      notice.id = 'storage-notice';
+      notice.setAttribute('role', 'alert');
+      notice.textContent = 'Storage unavailable. Favorites will last only until you leave this page.';
+      card.parentElement.before(notice);
+    }
     const list = card.parentElement;
     renderCards();
     const replacement = [...list.querySelectorAll('[data-recipe]')]
@@ -169,8 +180,12 @@ function reviewForm(id) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     reviews[id] = { rating: rating.value, comment: comment.value.trim() };
-    localStorage.setItem('recipe-reviews', JSON.stringify(reviews));
-    status.textContent = 'Review saved on this device.';
+    try {
+      localStorage.setItem('recipe-reviews', JSON.stringify(reviews));
+      status.textContent = 'Review saved on this device.';
+    } catch {
+      status.textContent = 'Storage unavailable. Your review will last only until you leave this page.';
+    }
   });
   return form;
 }
@@ -181,21 +196,15 @@ async function openRecipe(summary) {
   detailRequest = controller;
   detail.replaceChildren(element('p', 'Loading recipe…'));
   dialog.showModal();
+  dialog.scrollTop = 0;
   try {
     const recipe = await getJSON(`/api/recipes/${encodeURIComponent(summary.id)}`, controller.signal);
     if (controller.signal.aborted) return;
     const title = element('h2', recipe.name);
-    const meta = element('p', `${recipe.minutes} min · ${recipe.meal} · Serves ${recipe.servings}`);
-    const list = element('ul');
-    const steps = element('ol');
-    for (const [name, amount] of Object.entries(recipe.ingredients)) {
-      const missing = summary.missing?.includes(name);
-      list.append(element('li', `${name} · ${amount}${missing ? ' (missing)' : ''}`));
-    }
-    steps.append(...recipe.steps.map(step => element('li', step)));
+    const meta = element('p', `${recipe.minutes} min · ${recipe.meal}`);
     detail.replaceChildren(title, meta);
     if (recipe.image) detail.append(recipeImage(recipe));
-    detail.append(element('h3', 'Ingredients'), list, element('h3', 'Instructions'), steps,
+    detail.append(...cookingGuide(recipe, summary.missing),
       element('h3', 'Your Review'), reviewForm(recipe.id));
   } catch (error) {
     if (!controller.signal.aborted) detail.replaceChildren(element('p', error.message));
@@ -279,7 +288,16 @@ if (resultsSection) {
   }
 }
 dialog.addEventListener('close', () => {
-  if (!dialog.open) detailRequest?.abort();
+  if (!dialog.open) {
+    detailRequest?.abort();
+    if (favoriteCards) {
+      const active = document.activeElement;
+      const id = active.closest('.card')?.querySelector('.favorite').dataset.recipe;
+      renderCards();
+      const saved = [...favoriteCards.querySelectorAll('.favorite')].find(button => button.dataset.recipe === id);
+      saved?.parentElement.querySelector('.open-recipe').focus({ preventScroll: true });
+    }
+  }
 });
 
 for (const button of document.querySelectorAll('[data-ingredient]')) {
@@ -296,3 +314,59 @@ for (const button of document.querySelectorAll('[data-ingredient]')) {
 }
 
 if (favoriteCards) renderCards();
+
+function checklistItem(text, checked, onChange) {
+  const item = element('li');
+  const label = element('label');
+  const box = element('input');
+  box.type = 'checkbox';
+  box.checked = checked;
+  box.addEventListener('change', () => onChange(box.checked));
+  label.append(box, element('span', text));
+  item.append(label);
+  return item;
+}
+
+// Keep progress while switching recipes in the current page.
+const cookingProgress = new Map();
+
+function cookingGuide(recipe, missing = []) {
+  if (!cookingProgress.has(recipe.id)) {
+    cookingProgress.set(recipe.id, { servings: recipe.servings, ingredients: {}, steps: [] });
+  }
+  const progress = cookingProgress.get(recipe.id);
+  const controls = element('div', '', 'servings');
+  const select = element('select');
+  select.id = 'servings';
+  for (let i = 1; i <= 12; i++) select.add(new Option(i, i));
+  select.value = progress.servings;
+  const label = element('label', 'Servings');
+  label.htmlFor = select.id;
+  controls.append(label, select);
+  const note = element('p', 'Amounts are scaled. The steps describe the original ' + recipe.servings + '-serving batch.', 'portion-note');
+  const list = element('ul', '', 'checklist');
+  const steps = element('ol', '', 'checklist');
+  const entries = Object.entries(recipe.ingredients);
+  for (const [name] of entries) {
+    list.append(checklistItem('', progress.ingredients[name], checked => {
+      progress.ingredients[name] = checked;
+    }));
+  }
+  function updateAmounts() {
+    progress.servings = Number(select.value);
+    note.hidden = progress.servings === recipe.servings;
+    entries.forEach(([name, amount], index) => {
+      const quantity = scaleAmount(amount, recipe.servings, progress.servings);
+      list.children[index].querySelector('span').textContent =
+        name + ' · ' + quantity + (missing.includes(name) ? ' (missing)' : '');
+    });
+  }
+  select.addEventListener('change', updateAmounts);
+  updateAmounts();
+  recipe.steps.forEach((step, index) => {
+    steps.append(checklistItem(step, progress.steps[index], checked => {
+      progress.steps[index] = checked;
+    }));
+  });
+  return [controls, note, element('h3', 'Ingredients'), list, element('h3', 'Instructions'), steps];
+}

@@ -105,3 +105,19 @@ test('ingredient validation accepts boundaries and rejects incomplete names', as
     assert.equal((await fetch(base + '/api/recipes?' + new URLSearchParams({ ingredients: bad }))).status, 400);
   }
 });
+
+test('servings preserve units, mixed numbers, package sizes and free text', () => {
+  const scale = require('../public/portions');
+  assert.equal(scale('¾ cup', 2, 1), '3/8 cup');
+  assert.equal(scale('1½ cups', 3, 4), '2 cups');
+  assert.equal(scale('1 can (15 oz)', 2, 4), '2 cans (15 oz)');
+  assert.equal(scale('¼ teaspoon', 3, 1), '1/12 teaspoon');
+  assert.equal(scale('1 pinch', 2, 4), '2 pinches');
+  assert.equal(scale('to taste', 2, 4), 'to taste');
+  for (const recipe of recipes) {
+    for (const amount of Object.values(recipe.ingredients)) {
+      assert.equal(scale(amount, recipe.servings, recipe.servings), amount);
+      if (amount !== 'to taste') assert.notEqual(scale(amount, recipe.servings, 6), amount);
+    }
+  }
+});
