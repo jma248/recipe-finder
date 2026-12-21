@@ -13,6 +13,18 @@ const backdrop = new Image();
 const ingredientStates = new Image();
 const pitcherGlass = new Image();
 let loaded = false;
+let inView = true;
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) requestCookingFrame();
+    else {
+      drawnPosition = null;
+      lastFrameTime = null;
+    }
+  }, { rootMargin: '150px' });
+  observer.observe(track);
+}
 let pendingFrame = null;
 let drawnPosition = null;
 let lastFrameTime = null;
@@ -600,7 +612,7 @@ function renderCooking(time) {
 }
 
 function requestCookingFrame() {
-  if (loaded && !motion.matches && pendingFrame === null) {
+  if (loaded && inView && !motion.matches && pendingFrame === null) {
     pendingFrame = requestAnimationFrame(renderCooking);
   }
 }
@@ -615,11 +627,13 @@ async function synchronizeMotion() {
     return;
   }
   if (panels.some(panel => !panel.context)) return;
+  // Reserve the scroll distance before the large artwork finishes decoding.
+  track.classList.add('is-animated');
   if (!loaded) {
-    artwork.src = '/images/cooking/falling-ingredients.png';
+    artwork.src = '/images/cooking/falling-ingredients.webp';
     backdrop.src = '/images/cooking/kitchen-backdrop.jpg';
-    ingredientStates.src = '/images/cooking/ingredient-states.png';
-    pitcherGlass.src = '/images/cooking/empty-pitcher.png';
+    ingredientStates.src = '/images/cooking/ingredient-states.webp';
+    pitcherGlass.src = '/images/cooking/empty-pitcher.webp';
     try {
       await Promise.all([artwork, backdrop, ingredientStates, pitcherGlass].map(asset => asset.decode()));
       try {
@@ -629,13 +643,11 @@ async function synchronizeMotion() {
       }
       loaded = true;
     } catch {
+      track.classList.remove('is-animated');
       return;
     }
   }
-  if (!motion.matches) {
-    track.classList.add('is-animated');
-    requestCookingFrame();
-  }
+  if (!motion.matches) requestCookingFrame();
 }
 
 addEventListener('scroll', requestCookingFrame, { passive: true });

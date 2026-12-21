@@ -282,3 +282,12 @@ ol.checklist { padding-left: 1.5rem; }
 .checklist input:checked + span { text-decoration: line-through; color: #75534b; }
 .checklist li { border-bottom: 1px solid var(--line); }
 #recipe-detail { overflow-wrap: anywhere; }
+
+/* Keep keyboard focus visible on burgundy controls and narrow screens. */
+.favorite[aria-pressed="true"]:focus-visible { outline-color: var(--ink); }
+.card .favorite { line-height: 1; }
+input[type="search"] { font-size: 1rem; }
+::placeholder { color: #75534b; opacity: 1; }
+@media (max-width: 600px) {
+  select, textarea { font-size: 1rem; }
+}

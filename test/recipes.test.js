@@ -16,9 +16,9 @@ test('homepage, Explore and browser assets load from the public root', async () 
     ['/', 'text/html'], ['/recipes.html', 'text/html'], ['/style.css', 'text/css'],
     ['/app.js', 'javascript'], ['/cooking.js', 'javascript'],
     ['/images/cooking/kitchen-backdrop.jpg', 'image/jpeg'],
-    ['/images/cooking/falling-ingredients.png', 'image/png'],
-    ['/images/cooking/ingredient-states.png', 'image/png'],
-    ['/images/cooking/empty-pitcher.png', 'image/png']
+    ['/images/cooking/falling-ingredients.webp', 'image/webp'],
+    ['/images/cooking/ingredient-states.webp', 'image/webp'],
+    ['/images/cooking/empty-pitcher.webp', 'image/webp']
   ]) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
