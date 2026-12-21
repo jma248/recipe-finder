@@ -105,20 +105,24 @@ async function runSearch({ focusResults = false, updateUrl = false } = {}) {
   searchRequest = controller;
   searchError.textContent = '';
   resultCount.textContent = 'Loading recipes…';
-  results = [];
-  renderCards();
+  document.querySelector('#no-matches').hidden = true;
   const params = new URLSearchParams();
   if (submittedIngredients !== null) params.set('ingredients', submittedIngredients);
   for (const filter of search.querySelectorAll('select')) {
     if (filter.value) params.set(filter.name, filter.value);
   }
   if (updateUrl) history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+  const sort = params.get('sort');
+  params.delete('sort');
   if (submittedIngredients === null) params.set('browse', '1');
 
   try {
     const data = await getJSON(`/api/recipes?${params}`, controller.signal);
     if (controller.signal.aborted) return;
     results = data.recipes;
+    if (sort === 'fastest') results.sort((a, b) => a.minutes - b.minutes);
+    if (sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    document.querySelector('#no-matches').hidden = results.length > 0;
     renderCards();
     resultsTitle.textContent = submittedIngredients === null ? 'All Recipes' : 'Recipes for You';
     resultCount.textContent = results.length
@@ -198,43 +202,81 @@ async function openRecipe(summary) {
   }
 }
 
-ingredients.addEventListener('invalid', event => {
-  if (ingredients.value.trim()) return;
-  event.preventDefault();
-  searchError.textContent = 'Enter at least one ingredient to find recipes.';
-  ingredients.focus();
-});
+const tags = document.querySelector('#tags');
+const pantry = document.querySelector('.pantry');
 
-function clearSearchError() {
-  searchError.textContent = '';
+function renderTags() {
+  const terms = ingredients.value.split(/[,،]/).map(term => term.trim());
+  pantry.hidden = !ingredients.value;
+  tags.replaceChildren();
+  if (terms.length > 20 || ingredients.value.length > 200) return;
+  terms.forEach((term, index) => {
+    if (!term) return;
+    const remove = element('button', term + ' ×');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Remove ' + term);
+    remove.addEventListener('click', () => {
+      terms.splice(index, 1);
+      setPantry(terms.filter(Boolean).join(','));
+    });
+    tags.append(remove);
+  });
 }
 
-ingredients.addEventListener('input', clearSearchError);
+function setPantry(value) {
+  ingredients.value = value;
+  renderTags();
+  ingredients.focus();
+  if (resultsSection) applySearch(false);
+  else searchError.textContent = value ? ingredientError(value) : '';
+}
+
+function applySearch(explicit) {
+  const value = ingredients.value;
+  const error = explicit || value ? ingredientError(value) : '';
+  if (error) {
+    searchRequest?.abort();
+    searchError.textContent = error;
+    if (resultsSection) resultsSection.hidden = true;
+    ingredients.focus();
+    return;
+  }
+  if (!resultsSection) {
+    location.assign('/recipes.html?' + new URLSearchParams({ ingredients: value.trim() }));
+    return;
+  }
+  submittedIngredients = value.trim() || null;
+  runSearch({ focusResults: explicit, updateUrl: true });
+}
+
+search.noValidate = true;
+search.addEventListener('submit', event => {
+  event.preventDefault();
+  applySearch(true);
+});
+document.querySelector('#clear-all').addEventListener('click', () => setPantry(''));
+ingredients.addEventListener('input', () => {
+  searchError.textContent = '';
+  renderTags();
+  if (!ingredients.value && resultsSection) applySearch(false);
+});
 
 if (resultsSection) {
   const pageParams = new URLSearchParams(location.search);
-  submittedIngredients = pageParams.get('ingredients');
-  ingredients.value = submittedIngredients ?? '';
+  ingredients.value = pageParams.get('ingredients') ?? '';
+  renderTags();
   for (const filter of search.querySelectorAll('select')) {
     const selected = pageParams.get(filter.name);
     if ([...filter.options].some(option => option.value === selected)) filter.value = selected;
-    filter.addEventListener('change', () => {
-      submittedIngredients = ingredients.value.trim() || null;
-      runSearch({ updateUrl: true });
-    });
+    filter.addEventListener('change', () => applySearch(false));
   }
-  ingredients.addEventListener('input', () => {
-    if (!ingredients.value && submittedIngredients !== null) {
-      submittedIngredients = null;
-      runSearch({ updateUrl: true });
-    }
-  });
-  search.addEventListener('submit', event => {
-    event.preventDefault();
-    submittedIngredients = ingredients.value.trim();
-    runSearch({ focusResults: true, updateUrl: true });
-  });
-  runSearch();
+  if (pageParams.has('ingredients') && ingredientError(ingredients.value)) {
+    searchError.textContent = ingredientError(ingredients.value);
+    resultsSection.hidden = true;
+  } else {
+    submittedIngredients = pageParams.get('ingredients');
+    runSearch();
+  }
 }
 dialog.addEventListener('close', () => {
   if (!dialog.open) detailRequest?.abort();
@@ -242,13 +284,12 @@ dialog.addEventListener('close', () => {
 
 for (const button of document.querySelectorAll('[data-ingredient]')) {
   button.addEventListener('click', () => {
-    const terms = ingredients.value.split(',').map(term => term.trim()).filter(Boolean);
+    const terms = ingredients.value.split(/[,،]/).map(term => term.trim()).filter(Boolean);
     if (!terms.some(term => term.toLowerCase() === button.dataset.ingredient)) {
       const nextValue = [...terms, button.dataset.ingredient].join(', ');
-      if (nextValue.length <= ingredients.maxLength) {
-        ingredients.value = nextValue;
-        clearSearchError();
-      }
+      const error = ingredientError(nextValue);
+      if (error) searchError.textContent = error;
+      else setPantry(nextValue);
     }
     ingredients.focus();
   });

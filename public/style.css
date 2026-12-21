@@ -247,3 +247,19 @@ textarea { resize: vertical; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .categories a:hover img, .card:hover { transform: translateY(-3px); }
 }
+
+.pantry:not([hidden]), #tags { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.pantry { margin: .5rem 0 1.5rem; }
+#tags { min-width: 0; }
+.pantry button {
+  background: #f4e3d4;
+  border: 1px solid var(--line);
+  color: var(--wine);
+  border-radius: 2rem;
+  padding: .5rem .8rem;
+  overflow-wrap: anywhere;
+}
+.pantry button:hover { background: #f0dac8; }
+#clear-all { background: none; border: none; text-decoration: underline; }
+.filters label { max-width: 100%; }
+#no-matches { line-height: 1.6; }

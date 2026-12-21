@@ -94,3 +94,14 @@ test('Egyptian dinner ingredients match English and Arabic variants', async () =
     }
   }
 });
+
+test('ingredient validation accepts boundaries and rejects incomplete names', async () => {
+  const validate = require('../public/validation');
+  for (const good of ['a'.repeat(200), Array(20).fill('egg').join(','), 'all-purpose flour, رز، milk']) {
+    assert.equal(validate(good), '');
+  }
+  for (const bad of ['  ', 'egg-', 'milk,,egg', 'rice،', 'egg--milk', 'a'.repeat(201)]) {
+    assert.ok(validate(bad));
+    assert.equal((await fetch(base + '/api/recipes?' + new URLSearchParams({ ingredients: bad }))).status, 400);
+  }
+});

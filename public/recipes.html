@@ -6,6 +6,7 @@
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <title>Explore Recipes | Recipe Finder</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/validation.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -22,8 +23,12 @@
     <form id="search" action="/recipes.html" method="get" role="search">
       <label for="ingredients">Ingredients you have</label>
       <div class="search-row">
-        <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="ingredient-help search-error" required pattern=".*\S.*" maxlength="200">
+        <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="ingredient-help search-error" required pattern=".*\S.*">
         <button class="button">Find Recipes</button>
+      </div>
+      <div class="pantry" hidden>
+        <div id="tags" role="group" aria-label="Remove ingredients"></div>
+        <button type="button" id="clear-all">Clear All</button>
       </div>
       <p id="ingredient-help">Separate ingredients with commas.</p>
       <div class="filters">
@@ -39,12 +44,20 @@
             <option>Desserts</option>
           </select>
         </label>
+        <label>Sort by
+          <select name="sort">
+            <option value="">Best Match</option>
+            <option value="fastest">Fastest Cooking Time</option>
+            <option value="name">Alphabetical Order</option>
+          </select>
+        </label>
       </div>
     </form>
     <p id="search-error" role="alert"></p>
     <section id="results" aria-labelledby="results-title">
       <h2 id="results-title" tabindex="-1">All Recipes</h2>
       <p id="result-count" role="status">Loading recipes…</p>
+      <p id="no-matches" hidden>Try a staple like eggs, rice or pasta, or <a href="/recipes.html">clear the filters and browse all recipes</a>.</p>
       <div class="cards" id="recipe-cards"></div>
     </section>
   </main>

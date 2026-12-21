@@ -6,6 +6,7 @@
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <title>Recipe Finder</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/validation.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/cooking.js" defer></script>
 </head>
@@ -61,8 +62,12 @@
       <form id="search" action="/recipes.html" method="get">
         <label for="ingredients">Ingredients</label>
         <div class="search-row">
-          <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="search-error" required pattern=".*\S.*" maxlength="200">
+          <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="search-error" required pattern=".*\S.*">
           <button class="button">Find Recipes</button>
+        </div>
+        <div class="pantry" hidden>
+          <div id="tags" role="group" aria-label="Remove ingredients"></div>
+          <button type="button" id="clear-all">Clear All</button>
         </div>
       </form>
       <p id="search-error" role="alert"></p>

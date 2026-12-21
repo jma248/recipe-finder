@@ -2,6 +2,8 @@ const express = require('express');
 const path = require('node:path');
 const recipes = require('./recipes');
 
+const ingredientError = require('./public/validation');
+
 const app = express();
 const port = process.env.PORT || 3000;
 
@@ -68,15 +70,9 @@ app.get('/api/recipes', (request, response) => {
   let pantry;
 
   if (!browsing) {
-    if (typeof ingredients !== 'string' || ingredients.length > 200) {
-      return response.status(400).json({ error: 'Enter up to 200 characters of ingredients.' });
-    }
-
+    const error = ingredientError(ingredients);
+    if (error) return response.status(400).json({ error });
     const terms = ingredients.toLowerCase().split(/[,،]/).map(term => term.trim());
-    if (terms.length > 20 || terms.some(term => !/^\p{L}[\p{L}\p{M} '-]*$/u.test(term))) {
-      return response.status(400).json({ error: 'Enter up to 20 ingredient names separated by commas.' });
-    }
-
     pantry = new Set(terms.map(normalizeIngredient));
   }
 
