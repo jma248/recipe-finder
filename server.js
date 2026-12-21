@@ -14,6 +14,13 @@ app.get('/api/hello', (request, response) => {
 });
 
 const ingredientNames = {
+  chicken: ['chicken thighs', 'chicken breast', 'halal chicken', 'فراخ', 'دجاج'],
+  'chicken drumsticks': ['drumsticks', 'drumstick', 'chicken drumstick', 'chicken legs', 'دبابيس فراخ'],
+  'chicken broth': ['chicken stock', 'مرقة فراخ'],
+  'ground coriander': ['coriander powder', 'كزبرة ناشفة'],
+  molokhia: ['molokheya', 'mulukhiyah', 'jute leaves', 'ملوخية'],
+  steak: ['halal steak', 'sirloin', 'beef steak', 'ستيك'],
+  'beef shank': ['cow leg', 'beef leg', 'beef shin', 'chunky meat', 'موزة بقري'],
   cream: ['heavy cream', 'whipping cream', 'heavy whipping cream', 'cooking cream'],
   'grape leaves': ['grape leaf', 'vine leaves', 'vine leaf', 'warak enab', 'ورق عنب'],
   eggs: ['egg'],

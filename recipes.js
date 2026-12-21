@@ -434,5 +434,150 @@ module.exports = [
       'Place a small heatproof plate on top to hold the rolls down. Bring to a gentle simmer, cover and cook on low for 45–55 minutes until both rice and leaves are tender. Add a splash of hot water if the pot dries out.',
       'Rest covered off the heat for 10 minutes. Carefully remove the hot plate with oven mitts and serve with wedges of the remaining lemon.'
     ]
+  },
+  {
+    id: 'chicken-rice',
+    name: 'Chicken Over Rice',
+    meal: 'Dinner',
+    minutes: 40,
+    servings: 3,
+    image: '/images/chicken-rice.jpg',
+    ingredients: {
+      'chicken': '1 pound halal boneless thighs',
+      'rice': '1 cup long-grain',
+      'water': '1½ cups',
+      'turmeric': '½ teaspoon',
+      'cumin': '1 teaspoon',
+      'paprika': '1 teaspoon',
+      'oil': '2 tablespoons',
+      'salt': '¾ teaspoon',
+      'yogurt': '½ cup plain',
+      'lemon': '1',
+      'garlic': '1 clove'
+    },
+    steps: [
+      'Rinse and drain the rice. Heat half the oil in a saucepan and stir in the rice, turmeric and a third of the salt for 1 minute.',
+      'Add water, bring to a boil, cover and cook on low for 15 minutes. Rest covered off heat for 10 minutes.',
+      'Mix the yogurt with grated garlic and half the lemon juice. Set aside. Cut chicken into bite-sized pieces and season with remaining lemon juice, salt, cumin and paprika.',
+      'Heat remaining oil in a skillet over medium-high heat. Sauté chicken for 8–12 minutes, turning until browned and the thickest pieces reach 165°F (74°C).',
+      'Fluff rice with a fork, top with chicken and drizzle with yogurt sauce.'
+    ]
+  },
+  {
+    id: 'molokhia',
+    name: 'Egyptian Molokhia',
+    meal: 'Dinner',
+    minutes: 20,
+    servings: 4,
+    image: '/images/molokhia.jpg',
+    ingredients: {
+      'molokhia': '14 ounces frozen minced leaves',
+      'chicken broth': '3 cups halal-certified',
+      'garlic': '5 cloves',
+      'ground coriander': '2 teaspoons',
+      'butter': '2 tablespoons',
+      'salt': '1 pinch'
+    },
+    steps: [
+      'Heat the broth to a simmer in a saucepan. Add the frozen molokhia and stir over medium heat until completely thawed.',
+      'Cook gently according to the package directions until steaming hot throughout, stirring frequently. Avoid a rolling boil.',
+      'Crush the garlic with the salt. Melt butter in a small skillet, add garlic and coriander and stir over medium heat until fragrant and lightly golden, about 1 minute.',
+      'Immediately pour the sizzling garlic mixture into the greens, stir and serve hot.'
+    ]
+  },
+  {
+    id: 'drumsticks-potatoes',
+    name: 'Chicken Drumsticks with Potatoes',
+    meal: 'Dinner',
+    minutes: 75,
+    servings: 4,
+    image: '/images/drumsticks-potatoes.jpg',
+    ingredients: {
+      'chicken drumsticks': '8 halal-certified',
+      'potato': '4 medium',
+      'onion': '1 large',
+      'tomato': '2 cups crushed',
+      'garlic': '3 cloves',
+      'oil': '2 tablespoons',
+      'paprika': '1 teaspoon',
+      'salt': '1 teaspoon',
+      'black pepper': '½ teaspoon'
+    },
+    steps: [
+      'Preheat oven to 400°F (200°C). Slice potatoes and onion into thin rounds and spread in a large baking dish.',
+      'Combine tomatoes, crushed garlic, oil, paprika, salt and pepper. Toss half with the vegetables. Arrange drumsticks on top and coat with remaining sauce.',
+      'Cover with foil and bake for 35 minutes. Uncover and bake another 20–25 minutes until potatoes are tender and chicken reaches at least 165°F (74°C) away from the bone.',
+      'Spoon the tomato sauce over the chicken and potatoes before serving.'
+    ]
+  },
+  {
+    id: 'halal-steak',
+    name: 'Halal Garlic Butter Steak',
+    meal: 'Dinner',
+    minutes: 25,
+    servings: 2,
+    image: '/images/halal-steak.jpg',
+    ingredients: {
+      'steak': '1 pound halal sirloin, 1 inch thick',
+      'salt': '½ teaspoon',
+      'black pepper': '½ teaspoon',
+      'oil': '1 tablespoon',
+      'butter': '1 tablespoon',
+      'garlic': '2 cloves'
+    },
+    steps: [
+      'Pat the steak dry and season both sides with salt and pepper. Lightly crush the garlic.',
+      'Heat oil in a heavy skillet over medium-high heat. Sear the steak for 3–4 minutes on each side.',
+      'Lower heat to medium, add butter and garlic and spoon the melted butter over the steak. Continue cooking until the center reaches at least 145°F (63°C).',
+      'Rest for at least 3 minutes, then slice across the grain and spoon over the garlic butter.'
+    ]
+  },
+  {
+    id: 'kofta',
+    name: 'Egyptian Beef Kofta',
+    meal: 'Dinner',
+    minutes: 35,
+    servings: 4,
+    image: '/images/kofta.jpg',
+    ingredients: {
+      'ground beef': '1 pound halal-certified',
+      'onion': '1 small',
+      'parsley': '¼ cup chopped',
+      'cumin': '1 teaspoon',
+      'ground coriander': '1 teaspoon',
+      'salt': '¾ teaspoon',
+      'black pepper': '½ teaspoon',
+      'oil': '1 tablespoon'
+    },
+    steps: [
+      'Grate the onion and squeeze out excess liquid. Combine with ground beef, parsley, cumin, coriander, salt and pepper.',
+      'Shape into eight short logs of even thickness. Chill for 10 minutes.',
+      'Brush a grill pan with oil and heat over medium-high heat. Cook kofta for 10–14 minutes, turning regularly, until the centers reach 160°F (71°C). Serve hot.'
+    ]
+  },
+  {
+    id: 'beef-shank',
+    name: 'Chunky Beef Shank (Cow Leg)',
+    meal: 'Dinner',
+    minutes: 180,
+    servings: 4,
+    image: '/images/beef-shank.jpg',
+    ingredients: {
+      'beef shank': '2 pounds boneless halal beef',
+      'onion': '2 large',
+      'garlic': '3 cloves',
+      'oil': '2 tablespoons',
+      'water': '3 cups hot',
+      'salt': '1 teaspoon',
+      'black pepper': '½ teaspoon',
+      'cumin': '1 teaspoon'
+    },
+    steps: [
+      'Cut beef into 2-inch chunks. Pat dry and season with salt, pepper and cumin. Slice onions and mince garlic.',
+      'Heat oil in a heavy pot over medium-high heat. Brown beef in batches on all sides and transfer to a plate.',
+      'Reduce heat to medium. Cook onions for 8 minutes until golden. Stir in garlic for 30 seconds, then add hot water and scrape up the browned bits.',
+      'Return beef to the pot. Cover and simmer gently for 2–2½ hours until fork-tender, adding hot water as needed to keep the meat mostly submerged.',
+      'Uncover and simmer for 10 minutes to thicken the onion gravy. Spoon it over the beef.'
+    ]
   }
 ];

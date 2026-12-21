@@ -33,13 +33,13 @@ async function search(params) {
   return (await response.json()).recipes;
 }
 
-test('29 distinct recipes across five categories', async () => {
+test('35 distinct recipes across five categories', async () => {
   const all = await search({ browse: 1 });
-  assert.equal(all.length, 29);
-  assert.equal(new Set(all.map(r => r.id)).size, 29);
+  assert.equal(all.length, 35);
+  assert.equal(new Set(all.map(r => r.id)).size, 35);
   for (const meal of ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts']) {
     const group = await search({ browse: 1, meal });
-    assert.equal(group.length, meal === 'Dinner' ? 9 : 5);
+    assert.equal(group.length, meal === 'Dinner' ? 15 : 5);
     assert.ok(group.every(r => r.meal === meal));
   }
 });
@@ -117,7 +117,7 @@ test('servings preserve units, mixed numbers, package sizes and free text', () =
   for (const recipe of recipes) {
     for (const amount of Object.values(recipe.ingredients)) {
       assert.equal(scale(amount, recipe.servings, recipe.servings), amount);
-      if (amount !== 'to taste') assert.notEqual(scale(amount, recipe.servings, 6), amount);
+      if (amount !== 'to taste') assert.notEqual(scale(amount, recipe.servings, 12), amount);
     }
   }
 });
