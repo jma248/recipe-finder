@@ -17,13 +17,13 @@ async function search(params) {
   return (await response.json()).recipes;
 }
 
-test('27 distinct recipes across five categories', async () => {
+test('29 distinct recipes across five categories', async () => {
   const all = await search({ browse: 1 });
-  assert.equal(all.length, 27);
-  assert.equal(new Set(all.map(r => r.id)).size, 27);
+  assert.equal(all.length, 29);
+  assert.equal(new Set(all.map(r => r.id)).size, 29);
   for (const meal of ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts']) {
     const group = await search({ browse: 1, meal });
-    assert.equal(group.length, meal === 'Dinner' ? 7 : 5);
+    assert.equal(group.length, meal === 'Dinner' ? 9 : 5);
     assert.ok(group.every(r => r.meal === meal));
   }
 });

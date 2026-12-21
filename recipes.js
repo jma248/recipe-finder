@@ -393,5 +393,46 @@ module.exports = [
       'Stand the peppers snugly in a deep pot. Spoon 2 tablespoons of hot broth into each pepper and pour the rest around them.',
       'Bring to a gentle boil, cover and cook on low for 35–40 minutes until the rice is tender. If the pot dries out before the rice softens, add a splash of hot water and cook another 5 minutes. Rest covered for 5 minutes.'
     ]
+  },
+  {
+    id: 'alfredo',
+    name: 'Fettuccine Alfredo',
+    meal: 'Dinner',
+    minutes: 20,
+    servings: 2,
+    image: '/images/alfredo.jpg',
+    ingredients: {
+      pasta: '8 ounces fettuccine', butter: '2 tablespoons', cream: '½ cup heavy cream',
+      parmesan: '½ cup finely grated halal-certified Parmesan-style cheese',
+      'black pepper': '¼ teaspoon', salt: '1 teaspoon'
+    },
+    steps: [
+      'Bring a pot of water to a boil, add the salt and cook the fettuccine according to the package directions until just tender. Reserve half a cup of pasta water before draining.',
+      'Meanwhile, melt the butter in a large skillet over medium-low heat. Stir in the cream and simmer gently for 3–4 minutes until slightly thickened.',
+      'Remove from the heat. Toss in the hot pasta and sprinkle in the cheese a little at a time, tossing until smooth.',
+      'Add reserved pasta water a tablespoon at a time until the sauce coats the noodles. Finish with black pepper and serve immediately.'
+    ]
+  },
+  {
+    id: 'warak-enab',
+    name: 'Mahshi Warak Enab (Stuffed Grape Leaves)',
+    meal: 'Dinner',
+    minutes: 105,
+    servings: 4,
+    image: '/images/warak-enab.jpg',
+    ingredients: {
+      'grape leaves': '40 medium, brined', rice: '¾ cup uncooked short-grain',
+      tomato: '1 cup crushed', onion: '1 small', oil: '2 tablespoons',
+      parsley: '¼ cup chopped', dill: '¼ cup chopped', cilantro: '¼ cup chopped',
+      cumin: '½ teaspoon', lemon: '1', 'vegetable broth': '2 cups hot, low sodium'
+    },
+    steps: [
+      'Rinse the leaves well, trim off stems and set aside four leaves to line a snug saucepan. Rinse and drain the rice.',
+      'Finely dice the onion and soften in oil over medium heat for 5 minutes. Stir in tomatoes and cumin and simmer for 8 minutes until thick. Remove from heat and mix in the uncooked rice and chopped herbs.',
+      'Lay each leaf vein-side up with the stem end toward you. Place about 2 teaspoons of filling near the base. Fold the bottom over it, tuck in both sides and roll toward the tip, leaving room for the rice to swell.',
+      'Line the saucepan with the reserved leaves. Pack the rolls seam-side down in snug layers. Pour over the juice of half the lemon and enough hot broth to barely cover the rolls.',
+      'Place a small heatproof plate on top to hold the rolls down. Bring to a gentle simmer, cover and cook on low for 45–55 minutes until both rice and leaves are tender. Add a splash of hot water if the pot dries out.',
+      'Rest covered off the heat for 10 minutes. Carefully remove the hot plate with oven mitts and serve with wedges of the remaining lemon.'
+    ]
   }
 ];

@@ -12,9 +12,11 @@ app.get('/api/hello', (request, response) => {
 });
 
 const ingredientNames = {
+  cream: ['heavy cream', 'whipping cream', 'heavy whipping cream', 'cooking cream'],
+  'grape leaves': ['grape leaf', 'vine leaves', 'vine leaf', 'warak enab', 'ورق عنب'],
   eggs: ['egg'],
   flour: ['all purpose flour', 'plain flour'],
-  pasta: ['spaghetti', 'penne', 'macaroni', 'fusilli', 'macrona', 'macarona', 'مكرونة', 'معكرونة'],
+  pasta: ['spaghetti', 'penne', 'macaroni', 'fusilli', 'fettuccine', 'fettucine', 'macrona', 'macarona', 'مكرونة', 'معكرونة'],
   'ground beef': ['minced beef', 'beef mince', 'halal ground beef', 'لحمة مفرومة'],
   'bell pepper': ['bell peppers', 'green peppers', 'green bell peppers', 'green bell pepper', 'capsicum', 'فلفل رومي'],
   'vegetable broth': ['vegetable stock', 'veggie broth'],
