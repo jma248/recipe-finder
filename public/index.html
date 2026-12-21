@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <title>Recipe Finder</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
@@ -10,7 +11,7 @@
 </head>
 <body>
   <header class="site-header" id="home">
-    <a class="brand" href="#home">Recipe Finder</a>
+    <a class="brand" href="#home"><img src="/mark.svg" alt="" width="36" height="36">Recipe Finder</a>
     <nav aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="/recipes.html">Explore</a>
@@ -73,12 +74,34 @@
         <button type="button" data-ingredient="bread">Bread</button>
       </div>
     </section>
+    <section class="collection" aria-labelledby="categories-title">
+      <h2 id="categories-title">Browse by Meal</h2>
+      <div class="categories">
+        <a href="/recipes.html?meal=Breakfast"><img loading="lazy" width="160" height="160" alt="" src="/images/french-toast.jpg">Breakfast</a>
+        <a href="/recipes.html?meal=Lunch"><img loading="lazy" width="160" height="160" alt="" src="/images/chickpea-salad.jpg">Lunch</a>
+        <a href="/recipes.html?meal=Dinner"><img loading="lazy" width="160" height="160" alt="" src="/images/macarona-bechamel.jpg">Dinner</a>
+        <a href="/recipes.html?meal=Snacks"><img loading="lazy" width="160" height="160" alt="" src="/images/roasted-chickpeas.jpg">Snacks</a>
+        <a href="/recipes.html?meal=Desserts"><img loading="lazy" width="160" height="160" alt="" src="/images/chocolate-pudding.jpg">Desserts</a>
+      </div>
+    </section>
     <section class="collection" id="favorites" aria-labelledby="favorites-title">
       <h2 id="favorites-title" tabindex="-1">Your Favorites</h2>
-      <p id="favorite-message">You haven’t saved any recipes yet.</p>
+      <p id="favorite-message">Tap the heart on a recipe to save it here on this device. <a href="/recipes.html">Explore recipes</a></p>
       <div class="cards" id="favorite-cards"></div>
     </section>
   </main>
+  <footer class="site-footer">
+    <div>
+      <a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32">Recipe Finder</a>
+      <p>By Jana Abo Shoueeb · SDET 103 Final Project</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/recipes.html">Explore</a>
+      <a href="/#favorites">Favorites</a>
+      <a href="https://github.com/jma248/recipe-finder">GitHub ↗</a>
+    </nav>
+  </footer>
   <dialog id="recipe" aria-label="Recipe details">
     <form method="dialog"><button class="close" aria-label="Close recipe">×</button></form>
     <div id="recipe-detail"></div>

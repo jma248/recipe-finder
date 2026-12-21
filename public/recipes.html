@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <title>Explore Recipes | Recipe Finder</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">Recipe Finder</a>
+    <a class="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36">Recipe Finder</a>
     <nav aria-label="Main navigation">
       <a href="/">Home</a>
       <a href="/recipes.html" aria-current="page">Explore</a>
@@ -47,6 +48,18 @@
       <div class="cards" id="recipe-cards"></div>
     </section>
   </main>
+  <footer class="site-footer">
+    <div>
+      <a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32">Recipe Finder</a>
+      <p>By Jana Abo Shoueeb · SDET 103 Final Project</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/recipes.html">Explore</a>
+      <a href="/#favorites">Favorites</a>
+      <a href="https://github.com/jma248/recipe-finder">GitHub ↗</a>
+    </nav>
+  </footer>
   <dialog id="recipe" aria-label="Recipe details">
     <form method="dialog"><button class="close" aria-label="Close recipe">×</button></form>
     <div id="recipe-detail"></div>
