@@ -2,7 +2,7 @@
 
 **Deployment** [Recipe Finder](https://recipe-finder-7e6w.vercel.app) · [Explore](https://recipe-finder-7e6w.vercel.app/recipes.html)
 
-**35 passed · 0 failed · 2 pending** across 37 cases. The executed checks used the live deployment with 29 recipes.
+Previous deployment report before the interface updates — **35 passed · 0 failed · 2 pending** across 37 cases. The executed checks used the live deployment with 29 recipes. See [local results and release checks](#local-results-and-release-checks) for the current version.
 
 ## Express API
 
@@ -69,3 +69,34 @@ No failures were observed in the executed cases. No fixes or retests were requir
 | Test ID | Failure and reproduction details | Fix and commit | Retest date and environment | Observed retest result | Retest status |
 |---|---|---|---|---|---|
 | — | — | — | — | — | — |
+
+## Local results and release checks
+
+The earlier API and browser tables describe the previous deployment. The following checks used a local Express server, Node.js and isolated Chrome sessions. Browser automation used viewport sizes in CSS pixels. These results do not confirm the new production build.
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| LOCAL-01 | Regression suite | Run `npm test` in the project root. | All route, recipe, validation, asset and quantity tests pass. | 8 of 8 passed. | Pass |
+| LOCAL-02 | Layout and images | Open Home and Explore at 320, 390, 768 and 1366 px. Compare document and viewport widths. Decode the images, including lazy images. | No horizontal overflow or broken images. | Widths matched at all four sizes. Images decoded without errors. | Pass |
+| LOCAL-03 | Meal links | Open each homepage category in menu order. | Each opens the matching meal on Explore. | Breakfast 5, Lunch 5, Dinner 9, Snacks 5, Desserts 5. | Pass |
+| LOCAL-04 | Invalid searches | On both pages press Enter with blank input, spaces, egg,,milk, egg-, 201 letters and 21 names. | An inline error appears for each invalid search. | Both forms showed an error for every case. | Pass |
+| LOCAL-05 | Keyboard tags | On both pages enter eggs,milk. Press Enter on Remove milk, then click Clear All. | Only eggs remain, then the field empties. | Both fields followed this sequence. Explore returned to 29 cards. | Pass |
+| LOCAL-06 | Sorting and filters | Search banana, edit to egg, select Breakfast and 15 minutes, then alphabetical order. Reload and switch to fastest. | Two recipes remain. The saved sort and the updated ingredients apply. | French Toast led alphabetically. Sort survived reload. Scrambled Egg Toast led by time. | Pass |
+| LOCAL-07 | Empty results and match | Search dragonfruit, follow the recovery link and search egg,milk,flour. | Recovery restores browsing and best match ranks the results. | 0 results, then 29 cards, then a leading 60% match. | Pass |
+| LOCAL-08 | Serving controls and checklists | Search flour. Open pancakes with Enter. Set servings to 1, check an ingredient and a step with Space, change to 4, close with Escape and reopen. | Milk scales, stays marked missing and progress is retained. | Milk changed from 3/8 cup to 1 1/2 cups. Two checks and four servings remained. | Pass |
+| LOCAL-09 | Favorites and reviews | Save each recipe and submit a rating and review. Open Favorites and verify each saved review, then remove all favorites. | All 29 recipes retain their values and can be removed. | All 29 ratings and reviews matched. No cards remained after removal. | Pass |
+| LOCAL-10 | Scrolling and reduced motion | Scroll through three scenes at 390 and 1366 px. Observe canvas sizes and layout shifts. Enable reduced motion. | Canvases render without unexpected shifts and reduced motion disables animation. | All canvases initialized. Chrome reported no unexpected shifts in these runs. The animated class was removed. | Pass |
+| LOCAL-11 | Contrast samples | Calculate relative luminance ratios for ink on paper, wine on card, button text on wine and muted text on paper. | Each pair reaches at least 4.5 to 1. | Ratios were 15.13, 8.32, 9.95 and 6.44 to 1. | Pass |
+
+The first image check waited on offscreen lazy images. The repeat check explicitly loaded those images before decoding them. No application change was needed for that test.
+
+### Production checks after the GitHub deployment
+
+Open the [live application](https://recipe-finder-7e6w.vercel.app) in a fresh browser profile once Vercel shows the latest main commit as Ready. Record the commit and browser when updating results.
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| LIVE-01 | Branding and assets | Hard refresh both pages. Check the favicon, header, footer links, category photos and all three cooking scenes with DevTools open. | Correct branding, working links and no failed requests or console errors. | Awaiting deployment verification. | Pending |
+| LIVE-02 | Search and API | Repeat LOCAL-03 through LOCAL-07 and the API table on the live URL. | Same counts, ordering, validation and HTTP statuses as local checks. | Awaiting deployment verification. | Pending |
+| LIVE-03 | Cooking and storage | Repeat LOCAL-08. Save pancakes, rate and review them, reload Home and open the saved card. | Scaled amounts and checkboxes work. Rating and review persist after reload. Cooking progress resets. | Awaiting deployment verification. | Pending |
+| LIVE-04 | Phone and keyboard access | Repeat PHONE-01 and PHONE-02. Tab through tags, filters, dialog and footer. Test reduced motion. | Visible focus, readable content, no overflow and static scenes with reduced motion. | Awaiting deployment verification. | Pending |

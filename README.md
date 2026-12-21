@@ -10,10 +10,12 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ## Application features
 
-- Browse 29 recipes across Breakfast, Lunch, Dinner, Snacks and Desserts.
+- Choose a photo under **Browse by Meal** on the homepage or browse 29 recipes across Breakfast, Lunch, Dinner, Snacks and Desserts.
 - Enter ingredients or choose ingredient suggestions on the homepage.
 - See which ingredients are missing and how closely each recipe matches.
 - Open a recipe to view its photo, cooking time, serving size, ingredient quantities and step-by-step instructions.
+- Adjust servings from 1 to 12. Ingredient amounts scale with the serving count, including fractions. The written steps keep the original batch quantities.
+- Check off ingredients and instructions. Serving choices and checkmarks last while you switch recipes on the same page and reset on reload.
 - Save favorites, rate recipes from 1 to 5 and write or edit personal reviews.
 - Use the site on phones and laptops. The homepage includes scroll-based cooking animations and supports reduced motion.
 
@@ -23,11 +25,13 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 Enter ingredients separated by commas, such as `eggs, milk, flour`, and select **Find Recipes**. The server recognizes common alternatives such as `egg` and `eggs`. It returns recipes that match at least one ingredient and ranks them by the percentage of required ingredients available. Faster recipes appear first when percentages are equal.
 
-On the Explore page, filter by meal type and a maximum cooking time of 15, 25 or 35 minutes. Select **Explore** to browse all recipes without entering ingredients.
+Select a tag to remove that ingredient or **Clear All** to empty the ingredient field. On Explore, these controls refresh the results and keep the selected filters. An explicit empty search shows an error. Both pages and the API check the 20-name and 200-character limits.
+
+On the Explore page, filter by meal type and a maximum cooking time of 15, 25 or 35 minutes. Choose **Best Match**, **Fastest Cooking Time** or **Alphabetical Order**. Sorting runs in the browser after filtering. If there are no matches, try a suggested ingredient or follow the link to reset the search. Select **Explore** to browse all recipes without entering ingredients.
 
 ### Browser Storage
 
-The browser saves favorites in `recipe-favorites` and ratings and reviews in `recipe-reviews` using `localStorage`. Saved items remain after a page reload in the same browser profile on the same site. They do not sync across devices. Clearing site data removes them.
+The browser saves favorites in `recipe-favorites` and ratings and reviews in `recipe-reviews` using `localStorage`. Favorite cards show your rating when available. Saved items remain after a page reload in the same browser profile on the same site. They do not sync across devices. Clearing site data removes them.
 
 ## Technologies
 
@@ -91,6 +95,9 @@ recipe-finder/
 │   ├── recipes.html      Explore page and search filters
 │   ├── style.css         Layout and responsive styles
 │   ├── app.js            Search, recipe details and browser storage
+│   ├── mark.svg          Logo and favicon
+│   ├── validation.js     Shared browser and Express ingredient checks
+│   ├── portions.js       Serving and fraction calculations
 │   ├── cooking.js        Homepage animations
 │   └── images/           Recipe photos and animation assets
 ├── test/
@@ -109,4 +116,4 @@ After installing dependencies, run the following command from the project folder
 npm test
 ```
 
-The tests start a temporary server and check the API, input validation, recipe data and public assets. See [TESTING.md](TESTING.md) for browser checks, expected and actual results, pending device tests and the retesting log.
+The tests start a temporary server and check the API, input validation, recipe data, serving calculations and public assets. See [TESTING.md](TESTING.md) for browser checks, expected and actual results, pending device tests and the retesting log.
