@@ -21,7 +21,7 @@
     <form id="search" action="/recipes.html" method="get" role="search">
       <label for="ingredients">Ingredients you have</label>
       <div class="search-row">
-        <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="ingredient-help search-error" required maxlength="200">
+        <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="ingredient-help search-error" required pattern=".*\S.*" maxlength="200">
         <button class="button">Find Recipes</button>
       </div>
       <p id="ingredient-help">Separate ingredients with commas.</p>

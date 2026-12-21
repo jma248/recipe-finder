@@ -60,10 +60,11 @@
       <form id="search" action="/recipes.html" method="get">
         <label for="ingredients">Ingredients</label>
         <div class="search-row">
-          <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" required maxlength="200">
+          <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="search-error" required pattern=".*\S.*" maxlength="200">
           <button class="button">Find Recipes</button>
         </div>
       </form>
+      <p id="search-error" role="alert"></p>
       <div class="suggestions" aria-label="Suggested ingredients">
         <button type="button" data-ingredient="eggs">Eggs</button>
         <button type="button" data-ingredient="milk">Milk</button>

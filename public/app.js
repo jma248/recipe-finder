@@ -198,6 +198,19 @@ async function openRecipe(summary) {
   }
 }
 
+ingredients.addEventListener('invalid', event => {
+  if (ingredients.value.trim()) return;
+  event.preventDefault();
+  searchError.textContent = 'Enter at least one ingredient to find recipes.';
+  ingredients.focus();
+});
+
+function clearSearchError() {
+  searchError.textContent = '';
+}
+
+ingredients.addEventListener('input', clearSearchError);
+
 if (resultsSection) {
   const pageParams = new URLSearchParams(location.search);
   submittedIngredients = pageParams.get('ingredients');
@@ -232,7 +245,10 @@ for (const button of document.querySelectorAll('[data-ingredient]')) {
     const terms = ingredients.value.split(',').map(term => term.trim()).filter(Boolean);
     if (!terms.some(term => term.toLowerCase() === button.dataset.ingredient)) {
       const nextValue = [...terms, button.dataset.ingredient].join(', ');
-      if (nextValue.length <= ingredients.maxLength) ingredients.value = nextValue;
+      if (nextValue.length <= ingredients.maxLength) {
+        ingredients.value = nextValue;
+        clearSearchError();
+      }
     }
     ingredients.focus();
   });
