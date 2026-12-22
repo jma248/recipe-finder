@@ -143,3 +143,15 @@ test('curated substitutions are scoped to recipe ingredients and missing items',
     }
   }
 });
+
+test('cuisines apply to browsing and combined searches', async () => {
+  for (const cuisine of new Set(recipes.map(recipe => recipe.cuisine))) {
+    assert.ok(cuisine);
+    const items = await search({ browse: 1, cuisine });
+    assert.equal(items.length, recipes.filter(r => r.cuisine === cuisine).length);
+    assert.ok(items.every(r => r.cuisine === cuisine));
+  }
+  const matches = await search({ ingredients: 'garlic', meal: 'Dinner', time: 25, cuisine: 'Egyptian' });
+  assert.deepEqual(matches.map(r => r.id), ['molokhia']);
+  assert.equal((await fetch(base + '/api/recipes?browse=1&cuisine=unknown')).status, 400);
+});

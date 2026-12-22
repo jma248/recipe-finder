@@ -1,6 +1,7 @@
 module.exports = [
   {
     id: 'pancakes',
+    cuisine: 'American',
     name: 'Fluffy Pancakes',
     meal: 'Breakfast',
     minutes: 20,
@@ -16,6 +17,7 @@ module.exports = [
   },
   {
     id: 'french-toast',
+    cuisine: 'French',
     image: '/images/french-toast.jpg',
     name: 'French Toast',
     meal: 'Breakfast',
@@ -30,6 +32,7 @@ module.exports = [
   },
   {
     id: 'crepes',
+    cuisine: 'French',
     image: '/images/crepes.jpg',
     name: 'Classic Crepes',
     meal: 'Breakfast',
@@ -44,6 +47,7 @@ module.exports = [
   },
   {
     id: 'garlic-pasta',
+    cuisine: 'Italian',
     image: '/images/garlic-pasta.jpg',
     name: 'Garlic Butter Pasta',
     meal: 'Dinner',
@@ -58,6 +62,7 @@ module.exports = [
   },
   {
     id: 'banana-oats',
+    cuisine: 'International',
     name: 'Banana Cinnamon Oatmeal',
     meal: 'Breakfast',
     minutes: 10,
@@ -72,6 +77,7 @@ module.exports = [
   },
   {
     id: 'egg-toast',
+    cuisine: 'International',
     name: 'Scrambled Egg Toast',
     meal: 'Breakfast',
     minutes: 10,
@@ -86,6 +92,7 @@ module.exports = [
   },
   {
     id: 'chickpea-salad',
+    cuisine: 'Mediterranean',
     name: 'Lemon Chickpea Salad',
     meal: 'Lunch',
     minutes: 10,
@@ -100,6 +107,7 @@ module.exports = [
   },
   {
     id: 'grilled-cheese',
+    cuisine: 'American',
     name: 'Golden Grilled Cheese',
     meal: 'Lunch',
     minutes: 10,
@@ -114,6 +122,7 @@ module.exports = [
   },
   {
     id: 'tomato-soup',
+    cuisine: 'International',
     name: 'Simple Tomato Soup',
     meal: 'Lunch',
     minutes: 25,
@@ -128,6 +137,7 @@ module.exports = [
   },
   {
     id: 'tuna-sandwich',
+    cuisine: 'American',
     name: 'Tuna Cucumber Sandwich',
     meal: 'Lunch',
     minutes: 10,
@@ -142,6 +152,7 @@ module.exports = [
   },
   {
     id: 'bean-rice',
+    cuisine: 'International',
     name: 'Black Bean Rice Bowls',
     meal: 'Lunch',
     minutes: 15,
@@ -156,6 +167,7 @@ module.exports = [
   },
   {
     id: 'lentil-soup',
+    cuisine: 'Middle Eastern',
     name: 'Red Lentil Soup',
     meal: 'Dinner',
     minutes: 35,
@@ -170,6 +182,7 @@ module.exports = [
   },
   {
     id: 'tomato-pasta',
+    cuisine: 'Italian',
     name: 'Garlic Tomato Spaghetti',
     meal: 'Dinner',
     minutes: 25,
@@ -184,6 +197,7 @@ module.exports = [
   },
   {
     id: 'chickpea-curry',
+    cuisine: 'South Asian',
     name: 'Potato Chickpea Curry',
     meal: 'Dinner',
     minutes: 35,
@@ -199,6 +213,7 @@ module.exports = [
   },
   {
     id: 'fried-rice',
+    cuisine: 'East Asian',
     name: 'Vegetable Egg Fried Rice',
     meal: 'Dinner',
     minutes: 15,
@@ -214,6 +229,7 @@ module.exports = [
   },
   {
     id: 'apple-dip',
+    cuisine: 'American',
     name: 'Apple Wedges with Peanut Butter',
     meal: 'Snacks',
     minutes: 5,
@@ -227,6 +243,7 @@ module.exports = [
   },
   {
     id: 'roasted-chickpeas',
+    cuisine: 'Middle Eastern',
     name: 'Crispy Paprika Chickpeas',
     meal: 'Snacks',
     minutes: 40,
@@ -241,6 +258,7 @@ module.exports = [
   },
   {
     id: 'banana-toast',
+    cuisine: 'American',
     name: 'Peanut Butter Banana Toast',
     meal: 'Snacks',
     minutes: 5,
@@ -254,6 +272,7 @@ module.exports = [
   },
   {
     id: 'cucumber-dip',
+    cuisine: 'Middle Eastern',
     name: 'Cucumber Sticks with Yogurt Dip',
     meal: 'Snacks',
     minutes: 10,
@@ -268,6 +287,7 @@ module.exports = [
   },
   {
     id: 'popcorn',
+    cuisine: 'American',
     name: 'Stovetop Popcorn',
     meal: 'Snacks',
     minutes: 10,
@@ -283,6 +303,7 @@ module.exports = [
   },
   {
     id: 'mug-cake',
+    cuisine: 'American',
     name: 'Chocolate Mug Cake',
     meal: 'Desserts',
     minutes: 5,
@@ -297,6 +318,7 @@ module.exports = [
   },
   {
     id: 'baked-apples',
+    cuisine: 'International',
     name: 'Cinnamon Baked Apples',
     meal: 'Desserts',
     minutes: 35,
@@ -311,6 +333,7 @@ module.exports = [
   },
   {
     id: 'oat-cookies',
+    cuisine: 'International',
     name: 'Banana Oat Cookies',
     meal: 'Desserts',
     minutes: 25,
@@ -325,6 +348,7 @@ module.exports = [
   },
   {
     id: 'chocolate-pudding',
+    cuisine: 'International',
     name: 'Chocolate Pudding',
     meal: 'Desserts',
     minutes: 15,
@@ -340,6 +364,7 @@ module.exports = [
   },
   {
     id: 'rice-pudding',
+    cuisine: 'International',
     name: 'Cinnamon Rice Pudding',
     meal: 'Desserts',
     minutes: 25,
@@ -354,6 +379,7 @@ module.exports = [
   },
   {
     id: 'macarona-bechamel',
+    cuisine: 'Egyptian',
     name: 'Egyptian Macarona Béchamel',
     meal: 'Dinner',
     minutes: 75,
@@ -375,6 +401,7 @@ module.exports = [
   },
   {
     id: 'mahshi',
+    cuisine: 'Egyptian',
     name: 'Egyptian Mahshi (Stuffed Peppers)',
     meal: 'Dinner',
     minutes: 70,
@@ -396,6 +423,7 @@ module.exports = [
   },
   {
     id: 'alfredo',
+    cuisine: 'Italian',
     name: 'Fettuccine Alfredo',
     meal: 'Dinner',
     minutes: 20,
@@ -415,6 +443,7 @@ module.exports = [
   },
   {
     id: 'warak-enab',
+    cuisine: 'Egyptian',
     name: 'Mahshi Warak Enab (Stuffed Grape Leaves)',
     meal: 'Dinner',
     minutes: 105,
@@ -437,6 +466,7 @@ module.exports = [
   },
   {
     id: 'chicken-rice',
+    cuisine: 'American',
     name: 'Chicken Over Rice',
     meal: 'Dinner',
     minutes: 40,
@@ -465,6 +495,7 @@ module.exports = [
   },
   {
     id: 'molokhia',
+    cuisine: 'Egyptian',
     name: 'Egyptian Molokhia',
     meal: 'Dinner',
     minutes: 20,
@@ -487,6 +518,7 @@ module.exports = [
   },
   {
     id: 'drumsticks-potatoes',
+    cuisine: 'Egyptian',
     name: 'Chicken Drumsticks with Potatoes',
     meal: 'Dinner',
     minutes: 75,
@@ -512,6 +544,7 @@ module.exports = [
   },
   {
     id: 'halal-steak',
+    cuisine: 'International',
     name: 'Halal Garlic Butter Steak',
     meal: 'Dinner',
     minutes: 25,
@@ -534,6 +567,7 @@ module.exports = [
   },
   {
     id: 'kofta',
+    cuisine: 'Egyptian',
     name: 'Egyptian Beef Kofta',
     meal: 'Dinner',
     minutes: 35,
@@ -557,6 +591,7 @@ module.exports = [
   },
   {
     id: 'beef-shank',
+    cuisine: 'International',
     name: 'Chunky Beef Shank (Cow Leg)',
     meal: 'Dinner',
     minutes: 180,
@@ -582,6 +617,7 @@ module.exports = [
   },
   {
     id: 'mahalabia',
+    cuisine: 'Egyptian',
     name: 'Mahalabia (Milk Pudding)',
     meal: 'Desserts',
     minutes: 135,
@@ -603,6 +639,7 @@ module.exports = [
   },
   {
     id: 'golash',
+    cuisine: 'Egyptian',
     name: 'Sweet Walnut Golash',
     meal: 'Desserts',
     minutes: 60,
@@ -627,6 +664,7 @@ module.exports = [
   },
   {
     id: 'kunafa',
+    cuisine: 'Middle Eastern',
     name: 'Golden Kunafa',
     meal: 'Desserts',
     minutes: 55,
@@ -650,6 +688,7 @@ module.exports = [
   },
   {
     id: 'qatayef',
+    cuisine: 'Middle Eastern',
     name: 'Walnut Qatayef',
     meal: 'Desserts',
     minutes: 80,
@@ -676,6 +715,7 @@ module.exports = [
   },
   {
     id: 'sponge-cake',
+    cuisine: 'International',
     name: 'Classic Sponge Cake',
     meal: 'Desserts',
     minutes: 60,
@@ -700,6 +740,7 @@ module.exports = [
   },
   {
     id: 'sweet-potato-mahalabia',
+    cuisine: 'Egyptian',
     name: 'Baked Sweet Potato with Mahalabia',
     meal: 'Desserts',
     minutes: 85,

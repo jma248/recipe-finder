@@ -16,7 +16,7 @@ app.get('/api/hello', (request, response) => {
 const normalizeIngredient = require('./public/ingredients');
 
 app.get('/api/recipes', (request, response) => {
-  const { ingredients, time, meal, browse } = request.query;
+  const { ingredients, time, meal, cuisine, browse } = request.query;
   const browsing = browse === '1' && ingredients === undefined;
   let pantry;
 
@@ -32,7 +32,12 @@ app.get('/api/recipes', (request, response) => {
     return response.status(400).json({ error: 'Choose a valid cooking time and meal type.' });
   }
 
+  if (cuisine !== undefined && !recipes.some(recipe => recipe.cuisine === cuisine)) {
+    return response.status(400).json({ error: 'Choose a valid cuisine.' });
+  }
+
   const results = recipes
+    .filter(recipe => !cuisine || recipe.cuisine === cuisine)
     .filter(recipe => (!time || recipe.minutes <= Number(time)) && (!meal || recipe.meal === meal))
     .map(({ ingredients, steps, ...recipe }) => {
       if (!pantry) return recipe;

@@ -135,7 +135,8 @@ async function runSearch({ focusResults = false, updateUrl = false } = {}) {
     if (sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name, 'en'));
     document.querySelector('#no-matches').hidden = results.length > 0;
     renderCards();
-    resultsTitle.textContent = submittedIngredients === null ? 'All Recipes' : 'Recipes for You';
+    resultsTitle.textContent = params.get('cuisine') ? params.get('cuisine') + ' Recipes'
+      : submittedIngredients === null ? 'All Recipes' : 'Recipes for You';
     resultCount.textContent = results.length
       ? `${results.length} ${results.length === 1 ? 'recipe' : 'recipes'} found`
       : submittedIngredients === null
@@ -201,7 +202,7 @@ async function openRecipe(summary) {
     const recipe = await getJSON(`/api/recipes/${encodeURIComponent(summary.id)}`, controller.signal);
     if (controller.signal.aborted) return;
     const title = element('h2', recipe.name);
-    const meta = element('p', `${recipe.minutes} min · ${recipe.meal}`);
+    const meta = element('p', `${recipe.minutes} min · ${recipe.meal} · ${recipe.cuisine}`);
     detail.replaceChildren(title, meta);
     if (recipe.image) detail.append(recipeImage(recipe));
     detail.append(...cookingGuide(recipe, summary.missing),

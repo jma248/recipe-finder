@@ -360,3 +360,21 @@ input[type="search"] { font-size: 1rem; }
 .swaps summary { cursor: pointer; font-weight: 650; color: var(--wine); }
 .swaps p { margin: .75rem 0 0; }
 .swaps small { display: block; margin-top: .75rem; }
+
+.world-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.25rem; }
+.world-grid a { display: flex; flex-direction: column; gap: .65rem; font: bold 1.35rem Georgia, serif; text-decoration: none; }
+.world-grid a:hover > span { text-decoration: underline; text-underline-offset: .2em; }
+.world-grid img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 1rem; }
+.world-grid .egypt { grid-row: span 2; font: normal clamp(2rem,4vw,3.5rem) Georgia, serif; }
+.egypt img { flex: 1; min-height: 0; }
+.egypt small { display: block; font: 650 .75rem system-ui; text-transform: uppercase; letter-spacing: .12em; color: var(--wine); }
+.egypt span span { display: block; font: 1rem/1.45 system-ui; }
+.all-cuisines { display: inline-block; margin-top: 1.75rem; color: var(--wine); text-underline-offset: .25rem; }
+.explore #search { max-width: 50rem; }
+.filters label { flex: 1 1 9rem; min-width: 0; }
+.filters select { width: 100%; }
+@media (max-width: 740px) {
+  .world-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; }
+  .world-grid .egypt { grid-column: span 2; grid-row: auto; }
+  .world-grid a:not(.egypt) { font-size: 1.1rem; }
+}
