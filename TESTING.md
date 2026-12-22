@@ -168,3 +168,10 @@ The following local Chrome checks replace the earlier milk, egg and whisk animat
 | FIRE-08 | Live build a7da0ce | In desktop Chrome at 1280 × 800, open the Vercel homepage, scroll to the end, jump to the kitchen, select Eggs, submit, start cooking the first match and check the browse API. | The new reveal loads, search opens working results and the catalog contains 51 recipes. | Chapter 05 displayed The Final Reveal. Eggs returned five matches. The first recipe opened at step 1 of 3. Browse returned 51. | Pass |
 
 The first automated run looked for a button as the first child of the search row. The input comes first. The corrected button locator completed the test without a code change.
+
+## Pancake recipe animation
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| PAN-01 | Fluffy Pancakes | Open at 320 and 1280 px. Pause, seek through pouring, cracking and whisking, then replay. Enter cooking mode and return. | Animation fits the dialog, finishes on pancakes and hides during cooking mode. | Local Chrome passed at both widths. After adjusting the camera, the milk pour showed both pitcher and bowl. | Pass |
+| PAN-02 | Scope and motion | Open French Toast and then pancakes with reduced motion enabled. Check Home. | French Toast and reduced-motion pancakes use stills. Home keeps shawarma. | Local Chrome showed no pancake player for these two cases and the homepage spit remained visible. | Pass |

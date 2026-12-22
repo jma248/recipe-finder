@@ -428,3 +428,27 @@ html:has(.story) { scroll-behavior: auto; }
   .story .roast img { display: block; }
   .story .roast { transform: translate(-50%, -50%) !important; opacity: 1 !important; }
 }
+
+.pancake-movie {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: .75rem;
+  overflow: hidden;
+}
+.pancake-movie > img, .pancake-stage { grid-area: 1 / 1; }
+.pancake-stage {
+  position: relative;
+  overflow: hidden;
+  background: #d8b594 url('/images/cooking/kitchen-backdrop.jpg') center 65% / cover;
+}
+.pancake-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pancake-controls {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .35rem .6rem;
+  font-size: .85rem;
+  background: #24201c;
+}
+.pancake-controls input { min-width: 0; padding: 0; accent-color: var(--amber); }
+.pancake-controls button { color: var(--amber); background: transparent; border: 0; min-height: 44px; min-width: 4rem; }

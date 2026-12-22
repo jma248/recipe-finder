@@ -241,7 +241,17 @@ async function openRecipe(summary) {
     const title = element('h2', recipe.name);
     const meta = element('p', `${recipe.minutes} min · ${recipe.meal} · ${recipe.cuisine}`);
     detail.replaceChildren(title, meta);
-    if (recipe.image) detail.append(recipeImage(recipe));
+    const photo = recipeImage(recipe);
+    if (recipe.id === 'pancakes' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const movie = element('div', '', 'pancake-movie');
+      movie.append(photo);
+      detail.append(movie);
+      import('./pancakes.js')
+        .then(({ playPancakes }) => playPancakes(movie, controller.signal))
+        .catch(() => movie.replaceChildren(photo));
+    } else if (recipe.image) {
+      detail.append(photo);
+    }
     detail.append(...cookingGuide(recipe, summary.missing),
       element('h3', 'Your Review'), reviewForm(recipe.id));
     attachCookingMode(recipe, detail, dialog);

@@ -48,6 +48,8 @@ Start with the featured Egyptian collection on Home or choose another cuisine on
 
 ### Substitutions and cooking mode
 
+Open **Fluffy Pancakes** to watch the original milk, egg and whisk animation. Pause, drag the slider or replay it. Reduced motion keeps the pancake photo instead.
+
 **What Can I Use Instead?** shows curated alternatives with quantities and flavor or texture notes. In search results, it appears only when a missing ingredient has an alternative for that dish. When browsing without ingredients, it shows all available alternatives for that recipe. Changing servings updates quantities. Check ingredient labels and allergy information independently.
 
 Use **Start Cooking** to see one instruction at a time. **Next** marks a step complete. **Previous** revisits an earlier step. Optional timers show an on-page reminder and stop when you leave the step or close the dialog. For a time range, the reminder uses the earliest suggested check. **Finish** opens the completion screen. **Back to recipe** restores the original instructions, checklist and review form.
@@ -131,6 +133,7 @@ recipe-finder/
 │   ├── cook-mode.js     Step navigation and optional timers
 │   ├── portions.js       Serving and fraction calculations
 │   ├── cooking.js        Scroll sequence and Canvas effects
+│   ├── pancakes.js       On-demand Fluffy Pancakes animation
 │   ├── spit.js           Optional WebGL rotisserie
 │   └── images/           Recipe photos and animation assets
 ├── test/
