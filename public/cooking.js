@@ -256,11 +256,10 @@
   // Each entry follows a pour from the crown to the lower edge of the
   // curved bread, in the same 500-unit coordinates as the other food layers.
   const ribbons = [
-    [66, 8, 4, 61], [98, 10, 5, 102], [140, 14, 18, 121],
-    [179, 18, 39, 136], [210, 20, 59, 148], [254, 21, 88, 161],
-    [293, 24, 127, 173], [335, 25, 160, 187], [365, 28, 191, 193],
-    [398, 36, 214, 204], [435, 49, 246, 212], [458, 71, 292, 222],
-    [478, 97, 332, 234], [492, 119, 373, 236], [493, 154, 411, 235]
+    [72, 5, 14, 89], [118, 9, 37, 133], [164, 15, 68, 146],
+    [218, 20, 117, 169], [274, 23, 158, 187], [326, 27, 203, 196],
+    [377, 30, 257, 209], [417, 43, 318, 174], [426, 109, 361, 179],
+    [439, 149, 467, 202]
   ];
   const runoff = document.createElement('canvas');
   runoff.width = layerWidth;
@@ -282,12 +281,12 @@
     wet.shadowBlur = layerWidth * .009;
     const head = travel * (ribbons.length - 1);
     for (const [i, [ax, ay, bx, by]] of ribbons.entries()) {
-      const age = head - i + .12 + 3.6 * ease(t, .905, .99);
+      const age = head - i + .12 + 2.7 * ease(t, .905, .99);
       if (age <= 0) break;
-      const run = range(age, 0, 2.1 + .32 * Math.sin(i * 5));
+      const run = range(age, 0, 1.45 + .23 * Math.sin(i * 5));
       const length = 1 - (1 - run) ** 1.45;
       wet.globalAlpha = ease(age, 0, .31);
-      wet.lineWidth = 13 + 42 * ease(age, .22, 3.4);
+      wet.lineWidth = 15 + 49 * ease(age, .22, 2.6);
       wet.beginPath();
       wet.moveTo(ax, ay);
       for (let j = 1; j <= 12; j++) {
@@ -296,6 +295,10 @@
       }
       wet.stroke();
     }
+    // Soften the last few edges without a sudden texture change.
+    wet.globalAlpha = ease(t, .944, .99);
+    wet.fillStyle = '#fff';
+    wet.fillRect(0, 0, 500, 250);
     wet.restore();
     c.globalCompositeOperation = 'destination-in';
     c.drawImage(runoff, -.5, -.25, 1, .5);
@@ -322,8 +325,7 @@
       if (wrapped) {
         coatWrap(u, t);
       } else {
-        c.drawImage(sources.drizzle, -.451, -.122, .902, .266);
-        c.drawImage(sources.drizzle, -.39, -.065, .78, .21);
+        c.drawImage(sources.drizzle, -.451, -.135, .902, .301);
         const edge = across + .57 * along + .013 + ease(t, .82, .99) * .38;
         const mask = c.createLinearGradient(edge - .047, 0, edge, .027);
         mask.addColorStop(0, '#000');
