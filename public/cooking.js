@@ -485,68 +485,67 @@
     }
   }
 
-  // Each cross-section starts at the near rim and winds away from the
-  // viewer. Lead with the right side, keeping the long axis level.
+  // Wind the dressed sheet from its near edge. Rows still on the
+  // counter stay put until the moving tangent reaches them.
   function rollBread(p, span) {
     const phase = range(p, .584, .729);
-    // Spend more of the motion on the turn over the filling.
-    const progress = phase + .075 * Math.sin(2 * Math.PI * phase);
-    const outside = sources.wrap;
-    const bands = light.matches ? 56 : 96;
-    const width = span * mix(1 / .88, 1, ease(progress, 0, .72));
-    const radius = span * .25;
-    const arc = Math.PI * progress;
-    const curl = Math.sin(arc);
-    const bottom = radius * (1 - .53 * curl);
-    const tilt = -.15 * curl;
-    const overlap = .55;
-
-    // Carry the food away from the viewer as the front lip rises.
-    // The back half is progressively drawn under the rotating core.
-    if (progress < 1) {
-      const gather = ease(progress, .39, .94);
-      const h = width * .5 * (1 - gather);
-      if (h > 0) {
-        ctx.save();
-        ctx.translate(0, -radius * .04 * curl);
-        ctx.transform(1, tilt * .42, 0, 1, 0, 0);
-        const w = width * (1 - .36 * gather);
-        ctx.drawImage(dressed, -w / 2, -h / 2, w, h);
-        ctx.restore();
-      }
-    }
-    // Roll the surface over a circular cross-section. Texture coordinates
-    // advance with the angle: a toast mark moves from the underside,
-    // over the front and out of view at the crown.
-    if (!progress) return;
+    const width = span / .88;
+    const bands = light.matches ? 64 : 112;
+    const turn = .65 * phase + .35 * ease(phase, 0, 1);
+    const arc = Math.PI * turn;
+    const radius = span * (.211 + .039 * ease(phase, .28, 1));
+    const bottom = span * (.212 - .106 * Math.sin(arc) + .038 * turn);
+    const tilt = -.155 * Math.sin(arc);
+    const tangent = .25 - .5 * ease(phase, .09, 1);
+    const pad = .55;
     ctx.save();
     ctx.transform(1, tilt, 0, 1, 0, 0);
-    const project = angle => bottom - radius * (1 - Math.cos(angle));
-    const row = angle => outside.height * (1 + Math.cos(Math.PI - arc + angle)) / 2;
-    for (let i = 0; i < bands; i++) {
-      const a = arc * i / bands;
-      const b = arc * (i + 1) / bands;
-      const src = row(b);
-      const rows = row(a) - src;
-      const y0 = project(b);
-      const dy = project(a) - y0;
-      if (rows < .002 || dy < .002) continue;
-      const w = span * (1 - .25 * curl * Math.cos(a));
-      ctx.drawImage(outside, 0, src, outside.width, rows,
-        -w / 2, y0, w, dy + overlap);
+    // Bend each successive strip around the filling. An onion or a
+    // streak of sauce follows its own row up and over the rim.
+    const bend = v => {
+      const angle = Math.max(0, v - tangent) * 12;
+      const feed = ease(phase, .32, .785);
+      const position = Math.min(v, tangent) + .061 * Math.sin(angle) - .095 * (1 - Math.cos(angle));
+      return width * mix(position, .035, feed);
+    };
+    for (let i = 0; i < bands && tangent > -.25; i++) {
+      const v = i / (2 * bands) - .25;
+      if (v - tangent > .236) break;
+      const y0 = bend(v);
+      const dy = bend(v + .5 / bands) - y0;
+      // The right corner goes under first. Keep the far edge
+      // behind the shoulder of the cylinder as the end closes.
+      const tuck = ease(phase, .2, .57);
+      const w = width * (1 - .36 * tuck);
+      if (Math.abs(dy) < .01) continue;
+      ctx.drawImage(dressed, 0, i * dressed.height / bands, dressed.width, dressed.height / bands,
+        -w / 2 - width * .053 * tuck, Math.min(y0, y0 + dy), w, Math.abs(dy) + pad);
     }
-    // Carry the actual toasted rim over the meat. Its curved edge
-    // casts a contact shadow, then disappears behind the crown.
-    const rim = ease(progress, .09, .29) * (1 - ease(progress, .47, .595));
-    if (rim > 0) {
-      const y = project(arc * .66) + radius * .14 * curl;
-      const w = width * (.74 + .05 * curl);
-      ctx.shadowColor = '#301000bc';
-      ctx.shadowOffsetY = -span * .008;
-      ctx.shadowBlur = span * .012;
-      const height = span * .116 * rim;
-      ctx.drawImage(dressed, 0, layerWidth * .34, layerWidth, layerWidth * .145,
-        -w / 2, y - height * .53, w, height);
+
+    // The visible outer arc grows from the underside. Roll the toasted
+    // markings past the viewer, then tuck the trailing edge underneath.
+    if (arc > 0) {
+      const img = sources.wrap;
+      const spin = Math.PI - arc;
+      const project = a => bottom - radius * (1 - Math.cos(a));
+      const row = a => img.height * (.5 + .5 * Math.cos(a + spin));
+      for (let i = 0; i < bands; i++) {
+        const a = arc * i / bands;
+        const b = arc * (i + 1) / bands;
+        const mid = (a + b) / 2;
+        const start = row(a);
+        const end = row(b);
+        const src = Math.min(start, end);
+        const rows = Math.abs(end - start);
+        const top = project(b);
+        const h = project(a) - top;
+        if (rows < .001 || h < .001) continue;
+        const curl = Math.sin(arc);
+        const tip = 1 - ease(phase, .33, .64);
+        const w = span * (1 - .19 * curl * Math.cos(mid) - .21 * tip);
+        ctx.drawImage(img, 0, src, img.width, rows,
+          -w / 2 - span * .04 * tip, top, w, h + pad);
+      }
     }
     ctx.restore();
   }
