@@ -1,4 +1,4 @@
-// Shared by the rotisserie and the steak recipe. Coordinates use the width
+// Shared by the homepage and steak recipe. Coordinates use the width
 // of the original photographic sheet as 500 units.
 const fireEffects = (() => {
   const tools = new Image();
@@ -89,7 +89,7 @@ const fireEffects = (() => {
 
   // The falling ribbon lags the pour point. Its footprint stays attached
   // to the turning plate. Pool more sauce as the hand changes direction.
-  function pour(ctx, progress, width, golden = false) {
+  function pour(ctx, progress, width, golden = false, angle = 0) {
     if (progress <= 0) return;
     ctx.save();
     ctx.scale(width, width);
@@ -141,7 +141,10 @@ const fireEffects = (() => {
       for (let i = 1; i <= 32; i++) {
         const t = i / 32 * (1 - tail);
         const above = point(Math.min(1, end + .078 * t));
-        stream.lineTo(above.x + t * .17 + .004 * Math.sin(t * 13 + end * 42), tip.y - 1.65 * t);
+        const swirl = golden ? t * .17 : .098 * Math.sin(12 * t + end * 17) * Math.sin(t * Math.PI);
+        const rise = t * (golden ? 1.65 : 2.5);
+        stream.lineTo(above.x + swirl * Math.cos(angle) - rise * Math.sin(angle),
+          tip.y - rise * Math.cos(angle) - swirl * Math.sin(angle));
       }
       for (let i = 1; i <= 3; i++) {
         ctx.strokeStyle = cream[i];
