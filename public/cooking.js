@@ -29,7 +29,7 @@
     salt: [29, 128, 110, 114], pepper: [195, 130, 115, 108], chili: [358, 132, 112, 112],
     ring0: [0, 0, 163, 163], ring1: [165, 0, 164, 163], ring2: [331, 0, 169, 163],
     mint: [22, 16, 137, 136], parsley: [172, 7, 145, 150], curly: [330, 12, 160, 148],
-    plate: [0, 0, 500, 201],
+    wrap: [0, 0, 500, 250], plate: [0, 0, 500, 201],
     fire: [0, 260, 500, 240], smoke: [0, 0, 500, 216]
   };
   const sources = {};
@@ -267,21 +267,63 @@
   coating.height = layerWidth / 2;
   let lastPour = '';
 
-  // Only sauce is composited over the bread. Rotate the original
-  // spoon drizzle across the barrel and clip to its curved shoulders.
-  function coatWrap(u) {
+  // Cubic paths in the texture's 500-unit coordinate system. The first
+  // point is at the crown, the last curls under the shaded side.
+  const ribbons = [
+    [95, 6, 57, 4, -17, 86, 15, 122],
+    [141, 11, 94, 6, 4, 106, 49, 142],
+    [181, 15, 121, 20, 51, 125, 91, 160],
+    [232, 19, 172, 23, 88, 124, 139, 178],
+    [277, 23, 224, 24, 119, 143, 191, 194],
+    [330, 26, 275, 25, 157, 160, 243, 209],
+    [389, 32, 325, 15, 219, 160, 302, 228]
+  ];
+
+  function curvePoint(path, t, axis) {
+    const s = 1 - t;
+    return s ** 3 * path[axis] + 3 * s * s * t * path[axis + 2]
+      + 3 * s * t * t * path[axis + 4] + t ** 3 * path[axis + 6];
+  }
+
+  const runoff = document.createElement('canvas');
+  runoff.width = layerWidth;
+  runoff.height = layerWidth / 2;
+  const wet = runoff.getContext('2d');
+
+  function coatWrap(travel, t) {
     const c = paintSauce;
-    c.save();
-    c.transform(1, .12, 0, 1, 0, 0);
-    c.beginPath();
-    c.roundRect(-.422, -.154, .744, .296, .1);
-    c.clip();
-    c.beginPath();
-    c.rect(-.5, -.25, .1 + .76 * u, .5);
-    c.clip();
-    c.transform(.32, -.31, .71, .02, -.045, 0);
-    c.drawImage(sources.drizzle, -.5, -.5, 1, 1);
-    c.restore();
+    c.drawImage(sources.coated, -.5, -.25, 1, .5);
+
+    // Overlapping soft strokes expose only the areas reached by the liquid.
+    // Compute from absolute progress so the flow also works in reverse.
+    wet.save();
+    wet.clearRect(0, 0, runoff.width, runoff.height);
+    wet.scale(layerWidth / 500, layerWidth / 500);
+    wet.lineCap = 'round';
+    wet.strokeStyle = '#fff';
+    wet.shadowColor = '#fff';
+    wet.shadowBlur = layerWidth * .009;
+    const head = travel * (ribbons.length - 1);
+    for (const [i, path] of ribbons.entries()) {
+      const age = head - i + .08 + 2.1 * ease(t, .905, .996);
+      if (age <= 0) break;
+      // Accelerate over the crest, then taper off at the underside.
+      const length = ease(age, 0, 1.32 + .11 * i);
+      wet.globalAlpha = ease(age, 0, .21);
+      wet.lineWidth = 17 + 14 * ease(age, 0, 1);
+      wet.beginPath();
+      wet.moveTo(path[0], path[1]);
+      for (let j = 1; j <= 28; j++) {
+        const v = length * j / 28;
+        wet.lineTo(curvePoint(path, v, 0), curvePoint(path, v, 1));
+      }
+      wet.stroke();
+    }
+    wet.restore();
+    c.globalCompositeOperation = 'destination-in';
+    c.drawImage(runoff, -.5, -.25, 1, .5);
+    // Only the original bread silhouette can receive the finishing pour.
+    c.drawImage(sources.wrap, -.5, -.25, 1, .5);
   }
 
   function garlic(t, span, tilt = 0, wrapped = false) {
@@ -289,8 +331,11 @@
     const travel = range(t, .21, .905);
     const u = mix(travel, ease(travel, 0, 1), .32);
     const key = wrapped + '/' + t;
-    const across = wrapped ? -.4 + .76 * u : -.387 + .774 * u;
-    const along = wrapped ? -.104 + .12 * across + .034 * Math.sin(28 * u)
+    const head = u * (ribbons.length - 1);
+    const i = Math.min(Math.floor(head), ribbons.length - 2);
+    const lip = axis => mix(ribbons[i][axis], ribbons[i + 1][axis], head - i) / 500;
+    const across = wrapped ? lip(0) - .528 : -.387 + .774 * u;
+    const along = wrapped ? lip(1) - .227 + .005 * Math.sin(23 * u)
       : -.015 + .063 * Math.sin(19 * u + .5);
 
     if (u > 0 && lastPour !== key) {
@@ -300,7 +345,7 @@
       c.setTransform(layerWidth, 0, 0, layerWidth, layerWidth / 2, layerWidth / 4);
       c.clearRect(-.5, -.25, 1, .5);
       if (wrapped) {
-        coatWrap(u);
+        coatWrap(u, t);
       } else {
         c.beginPath();
         c.ellipse(0, .025, .447, .144, 0, 0, 2 * Math.PI);
@@ -440,82 +485,68 @@
     }
   }
 
-  // The rolled surface is the same pita sheet used in fillBread.
-  // A material point travels from the bottom tangent, over the front
-  // of the cylinder, then out of sight behind the filling.
+  // Each cross-section starts at the near rim and winds away from the
+  // viewer. Lead with the right side, keeping the long axis level.
   function rollBread(p, span) {
-    const t = range(p, .584, .729);
-    const width = span / .88;
-    const curl = Math.sin(Math.PI * t);
-    const wind = ease(t, 0, .94);
-    const radius = .164 * span;
-    const base = span * (.22 - .056 * wind - .043 * curl);
-    const arc = Math.min(Math.PI, t * Math.PI * 1.55);
-    const tilt = .12 * wind - .2 * curl;
-    const bands = light.matches ? 64 : 110;
-    const skin = sources.bread;
-    const unit = skin.naturalWidth / 500;
+    const phase = range(p, .584, .729);
+    // Spend more of the motion on the turn over the filling.
+    const progress = phase + .075 * Math.sin(2 * Math.PI * phase);
+    const outside = sources.wrap;
+    const bands = light.matches ? 56 : 96;
+    const width = span * mix(1 / .88, 1, ease(progress, 0, .72));
+    const radius = span * .25;
+    const arc = Math.PI * progress;
+    const curl = Math.sin(arc);
+    const bottom = radius * (1 - .53 * curl);
+    const tilt = -.15 * curl;
+    const overlap = .55;
+
+    // Carry the food away from the viewer as the front lip rises.
+    // The back half is progressively drawn under the rotating core.
+    if (progress < 1) {
+      const gather = ease(progress, .39, .94);
+      const h = width * .5 * (1 - gather);
+      if (h > 0) {
+        ctx.save();
+        ctx.translate(0, -radius * .04 * curl);
+        ctx.transform(1, tilt * .42, 0, 1, 0, 0);
+        const w = width * (1 - .36 * gather);
+        ctx.drawImage(dressed, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+    }
+    // Roll the surface over a circular cross-section. Texture coordinates
+    // advance with the angle: a toast mark moves from the underside,
+    // over the front and out of view at the crown.
+    if (!progress) return;
     ctx.save();
     ctx.transform(1, tilt, 0, 1, 0, 0);
-
-    // The far side remains flat until the advancing roll takes it up.
-    const gather = ease(t, .12, .71);
-    if (gather < 1) {
-      const w = width * (1 - .38 * gather);
-      const h = width * .5 * (1 - gather);
-      ctx.drawImage(dressed, -w / 2, -h / 2 - .032 * span * curl, w, h);
-    }
-
-    // The cross section at the open end comes from the dressed center.
-    // Let the same filling turn with the bread inside the curved rim.
-    const end = ease(t, .36, .72);
-    const endRadius = radius * (1 - Math.cos(arc)) / 2;
-    const edge = span * (.34 + .082 * (1 - end));
-    const opening = span * .102 * end;
-    if (end > 0) {
-      ctx.save();
-      ctx.translate(edge, base - endRadius);
-      ctx.scale(opening, endRadius);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 1, 1, 0, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.rotate((t - 1) * 3.4);
-      ctx.drawImage(skin, 94 * unit, 165 * unit, 310 * unit, 104 * unit, -1, -1, 2, 2);
-      ctx.beginPath();
-      ctx.arc(0, 0, .84, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(dressed, layerWidth * .415, layerWidth * .123,
-        layerWidth * .287, layerWidth * .216, -1, -1, 2, 2);
-      const shade = ctx.createRadialGradient(.24, -.1, .32, 0, 0, .88);
-      shade.addColorStop(0, '#26090000');
-      shade.addColorStop(1, '#210900bc');
-      ctx.fillStyle = shade;
-      ctx.fillRect(-1, -1, 2, 2);
-      ctx.restore();
-    }
-
-    // Resample the toasted underside in thin strips. Its front rim
-    // leads the turn, and the rest follows at the same angular speed.
-    const project = a => base - radius * (1 - Math.cos(a));
-    const row = a => (279 - 113 * (t - a / (1.55 * Math.PI))) * unit;
-    for (let i = 0; i < bands && arc > 0; i++) {
+    const project = angle => bottom - radius * (1 - Math.cos(angle));
+    const row = angle => outside.height * (1 + Math.cos(Math.PI - arc + angle)) / 2;
+    for (let i = 0; i < bands; i++) {
       const a = arc * i / bands;
       const b = arc * (i + 1) / bands;
-      const mid = (a + b) / 2;
-      const top = project(b);
-      const h = project(a) - top + .52;
-      const src = row(a);
-      const v = (src / unit - 220) / 70;
-      const crop = 204 * Math.sqrt(1 - v * v);
-      const left = -span * (.351 + .082 * Math.sin(mid));
-      const right = edge - opening * Math.sin(Math.PI * mid / arc);
-      ctx.drawImage(skin, (250 - crop) * unit, src, 2 * crop * unit, row(b) - src,
-        left, top, right - left, h);
-      const shadow = .46 * Math.max(0, Math.cos(mid)) ** 2;
-      if (shadow) {
-        ctx.fillStyle = 'rgba(42,12,0,' + shadow + ')';
-        ctx.fillRect(left, top, right - left, h);
-      }
+      const src = row(b);
+      const rows = row(a) - src;
+      const y0 = project(b);
+      const dy = project(a) - y0;
+      if (rows < .002 || dy < .002) continue;
+      const w = span * (1 - .25 * curl * Math.cos(a));
+      ctx.drawImage(outside, 0, src, outside.width, rows,
+        -w / 2, y0, w, dy + overlap);
+    }
+    // Carry the actual toasted rim over the meat. Its curved edge
+    // casts a contact shadow, then disappears behind the crown.
+    const rim = ease(progress, .09, .29) * (1 - ease(progress, .47, .595));
+    if (rim > 0) {
+      const y = project(arc * .66) + radius * .14 * curl;
+      const w = width * (.74 + .05 * curl);
+      ctx.shadowColor = '#301000bc';
+      ctx.shadowOffsetY = -span * .008;
+      ctx.shadowBlur = span * .012;
+      const height = span * .116 * rim;
+      ctx.drawImage(dressed, 0, layerWidth * .34, layerWidth, layerWidth * .145,
+        -w / 2, y - height * .53, w, height);
     }
     ctx.restore();
   }
@@ -523,7 +554,7 @@
   function assemble(p, top) {
     if (p < .1) return;
     if (p < .584) fillBread(p, top);
-    else prepareBread(top);
+    else if (p < .729) prepareBread(top);
   }
 
   function fillBread(p, top) {
@@ -672,14 +703,10 @@
     ctx.rotate(tilt);
 
     const span = size * (.88 - .115 * land) * (1 - .28 * land * (1 - Math.cos(turn)));
-    ctx.save();
-    ctx.shadowColor = '#110700cc';
-    ctx.shadowBlur = .036 * span;
-    ctx.fillStyle = 'rgba(0,0,0,' + .54 * ease(drop, .77, 1) + ')';
+    ctx.fillStyle = 'rgba(0,0,0,' + .8 * ease(drop, .77, 1) + ')';
     ctx.beginPath();
-    ctx.ellipse(0, span * .157, span * .402, span * .037, .12, 0, Math.PI * 2);
+    ctx.ellipse(0, span * .145, span * .49, span * .073, .08, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
     rollBread(p, span);
     garlic(range(p, .862, .994), span, tilt, true);
     ctx.translate(-span * .055, -span * .103);
@@ -798,7 +825,9 @@
           loadSheet('pita', ['bread', 'lamb']),
           loadSheet('rings', ['ring0', 'ring1', 'ring2']),
           loadSheet('herbs', ['parsley', 'mint', 'curly']),
+          loadSheet('garlic-wrap', ['coated']),
           loadSheet('garlic-drizzle', ['drizzle']),
+          loadSheet('rolled', ['wrap']),
           loadSheet('ceramic', ['plate']),
           loadSheet('atmos', ['smoke', 'fire'])
         ]);
