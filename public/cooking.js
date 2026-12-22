@@ -19,7 +19,8 @@
     return t * t * (3 - 2 * t);
   };
   const frames = {
-    bread: [0, 149, 500, 142], knife: [0, 0, 500, 44], lamb: [0, 0, 500, 147],
+    bread: [0, 149, 500, 142], knife: [0, 14, 500, 95], lamb: [0, 0, 500, 147],
+    salt: [29, 128, 110, 114], pepper: [195, 130, 115, 108], chili: [358, 132, 112, 112],
     ring0: [0, 0, 163, 163], ring1: [165, 0, 164, 163], ring2: [331, 0, 169, 163],
     mint: [22, 16, 137, 136], parsley: [172, 7, 145, 150], curly: [330, 12, 160, 148],
     wrap: [0, 0, 500, 250], dressed: [0, 0, 500, 250], plate: [0, 0, 500, 201],
@@ -90,16 +91,31 @@
     ctx.restore();
   }
 
-  // Three pulls on the same cut. Downward travel slows as the hand
-  // changes direction, keeping the knife and exposed meat synchronized.
-  function saw(p) {
-    const t = range(p, .088, .23);
-    return Math.sin(6 * Math.PI * t) * Math.sin(Math.PI * t);
+  // Each stroke cuts deeper. The last draw lifts the blade clear.
+  function stroke(p) {
+    return .31 * ease(p, .088, .128) + .38 * ease(p, .131, .178)
+      + .31 * ease(p, .181, .23);
   }
 
-  function stroke(p) {
-    const t = range(p, .088, .23);
-    return ease(t - .88 * Math.sin(12 * Math.PI * t) / (12 * Math.PI), 0, 1);
+  function pull(p) {
+    return ease(p, .081, .123) - ease(p, .128, .172) + ease(p, .177, .224);
+  }
+
+  // The cut face stays on the skewer as the carved portion peels away.
+  function cutFace(p, lift) {
+    const cut = stroke(p);
+    if (!cut || p > .39) return;
+    const {left, level} = bladeContact(0);
+    const length = roastHeight * .469;
+    ctx.save();
+    ctx.translate(left, level - lift);
+    ctx.rotate(1.69);
+    ctx.globalAlpha = .87 * (1 - ease(p, .315, .39));
+    ctx.beginPath();
+    ctx.rect(0, -length * .16, length * cut, length * .32);
+    ctx.clip();
+    draw('lamb', length / 2, 0, length, 0, 1, .79);
+    ctx.restore();
   }
 
   function bladeContact(cut) {
@@ -115,15 +131,16 @@
     const cut = stroke(p);
     const approach = 1 - ease(p, .035, .091);
     const exit = ease(p, .23, .294);
-    const w = Math.min(size * .77, width * .71);
+    const w = Math.min(size * .82, width * .8);
     const { left: contact, level } = bladeContact(cut);
     const lift = Math.sin(Math.PI * approach);
-    const angle = -.22 - .18 * lift + .31 * cut - .28 * exit + .044 * saw(p);
+    const sweep = pull(p);
+    const angle = -.31 - .18 * lift + .37 * sweep - .63 * exit - .09 * cut;
     ctx.save();
-    ctx.translate(contact + w * (.4 * approach + .43 * exit), level + size * (.075 * exit - .11 * lift));
+    ctx.translate(contact + w * (.4 * approach + .43 * exit), level - size * (.4 * exit + .11 * lift));
     ctx.rotate(angle);
     ctx.globalAlpha = (1 - approach) * (1 - exit);
-    const pull = .15 - .115 * cut + .105 * saw(p);
+    const handle = .236 - .239 * sweep;
     // Contact shadow is strongest at the heel of the cut.
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, w * .21);
     shade.addColorStop(0, '#1e0900ca');
@@ -135,9 +152,11 @@
     ctx.shadowColor = '#150a01b0';
     ctx.shadowBlur = w * .014;
     ctx.shadowOffsetY = w * .015;
-    draw('knife', w * pull, -w * .024, w);
+    // Pitch the broad face into the meat without moving the cutting edge.
+    const pitch = .69 + .27 * Math.sin(Math.PI * sweep) + .22 * exit;
+    draw('knife', w * handle, -w * .074 * pitch, w, 0, 1, pitch);
     ctx.shadowColor = 'transparent';
-    const glow = .54 * Math.sin(Math.PI * cut) * (1 - .52 * Math.abs(saw(p)));
+    const glow = .84 * Math.sin(Math.PI * sweep) * (1 - exit);
     ctx.globalCompositeOperation = 'lighter';
     const gold = ctx.createLinearGradient(-w * .52, 0, w * .42, 0);
     gold.addColorStop(0, '#ff760000');
@@ -190,12 +209,12 @@
     const fall = range(p, .23, .43);
     const turn = ease(fall, 0, 1);
     const length = mix(roastHeight * .47, size * .58, turn);
-    const angle = mix(-1.49 + .45 * cut + .044 * saw(p), -.045, turn);
+    const angle = mix(-1.55 + .62 * cut + .038 * pull(p), -.045, turn);
     const { left: contact, level: edge } = bladeContact(cut);
     const left = mix(contact + Math.cos(angle) * length * cut / 2, x, turn);
     const start = edge + Math.sin(angle) * length * cut / 2;
-    const bounce = Math.sin(Math.PI * range(p, .43, .464));
-    const level = mix(start, y - size * .043, fall * fall)
+    const bounce = Math.sin(Math.PI * range(p, .441, .466));
+    const level = mix(start, (fall === 1 ? top : y) - size * .043, fall * fall)
       + size * (-.095 * Math.sin(Math.PI * fall) - .028 * bounce);
     ctx.save();
     ctx.globalAlpha = ease(fall, .78, 1);
@@ -207,6 +226,9 @@
     ctx.save();
     ctx.translate(left, level);
     ctx.rotate(angle);
+    ctx.shadowColor = '#260c00c4';
+    ctx.shadowBlur = length * .035;
+    ctx.shadowOffsetX = -length * .025;
     ctx.beginPath();
     ctx.rect(-length * cut / 2, -length / 2, length * cut, length);
     ctx.clip();
@@ -219,8 +241,10 @@
     if (!t) return;
     const end = ease(t, .16, .91);
     const point = u => {
-      const a = u * 18 + .62 * Math.sin(u * 13);
-      return [.86 * (u - .5) + .026 * Math.sin(a * .71), -.047 * Math.cos(a) + .016 * Math.sin(11 * u)];
+      const a = 14 * u + 1.15 * Math.sin(10 * u) - .38 * Math.cos(25 * u);
+      const sweep = .84 * (u - .5) + .05 * Math.sin(17 * u) - .018 * Math.sin(31 * u);
+      const wobble = .064 * Math.sin(a) - .029 * Math.cos(25 * u) + .012 * Math.sin(51 * u);
+      return [sweep, wobble + .046 * (2 * u - 1) ** 2];
     };
     ctx.save();
     ctx.scale(span, span);
@@ -243,11 +267,11 @@
         ctx.restore();
       }
     }
-    for (const u of [.19, .54, .83]) {
+    for (const u of [.16, .46, .72]) {
       const drip = ease(end, u, u + .32);
       if (!drip) continue;
       const [dx, dy] = point(u);
-      const bottom = dy + drip * (u === .54 ? .132 : .077);
+      const bottom = dy + drip * (u === .46 ? .116 : .069);
       const tail = new Path2D();
       tail.moveTo(dx, dy);
       tail.quadraticCurveTo(dx + .024, dy + .04 * drip, dx + .014, bottom);
@@ -257,7 +281,22 @@
       ctx.fillStyle = '#fff3d1';
       ctx.fill();
     }
-    if (end) coat(ribbon, .051);
+    if (end) coat(ribbon, .042);
+    for (const u of [.07, .13, .34, .44, .61, .8, .93]) {
+      const spread = ease(end, u, u + .08);
+      if (!spread) continue;
+      const [dx, dy] = point(u);
+      ctx.fillStyle = '#fff3d4';
+      ctx.beginPath();
+      ctx.ellipse(dx, dy, .041 * spread, (.027 + .009 * Math.sin(u * 32)) * spread,
+        Math.sin(u * 19), 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    // Specks stay fixed to the sauce as the ribbon is laid.
+    for (let i = 0; i < 46 * end; i++) {
+      const [dx, dy] = point(i / 46);
+      draw(i % 2 ? 'pepper' : 'chili', dx, dy + .014 * Math.sin(i * 31), .008, i);
+    }
     ctx.translate(...point(end));
     pour(t, 1, tilt, height / span);
     ctx.restore();
@@ -306,7 +345,7 @@
   // spreads downward behind the stream and stays on the turning sandwich.
   function dressWrap(t, span, tilt) {
     const u = ease(t, .16, .91);
-    const tip = -.36 + .64 * u;
+    const tip = -.42 + .81 * u;
     if (u < 1) draw('wrap', 0, 0, span);
     if (u > 0) {
       ctx.save();
@@ -369,19 +408,16 @@
   }
 
   function seasoning(p, top) {
-    if (p < .4) return;
+    if (p < .336) return;
     ctx.save();
-    for (let i = 0; i < 55; i++) {
-      const grain = toss(i, p, .405 + .044 * (i % 13) / 13, .089);
+    for (let i = 0; i < 72; i++) {
+      const grain = toss(i, p, .346 + .084 * (i % 13) / 13, .139);
       if (!grain.opacity) continue;
-      ctx.globalAlpha = grain.opacity;
-      ctx.fillStyle = ['#63351b', '#e6bd75', '#411907', '#a44616'][i % 4];
-      const dx = .26 * Math.sin(i * 39) + grain.drift;
-      const dy = .088 + .039 * Math.sin(i * 7) + grain.rise;
-      const r = size * (.0016 + .0006 * (i % 4));
-      ctx.beginPath();
-      ctx.ellipse(x + dx * size, top - dy * size, r, 1.6 * r, grain.angle + i, 0, 2 * Math.PI);
-      ctx.fill();
+      const dx = .32 * Math.sin(i * 39) + grain.drift;
+      const dy = .063 + .058 * Math.sin(i * 7) + grain.rise;
+      const radius = size * (.009 + .003 * (i % 4)) * (1 + grain.rise);
+      draw(['salt', 'pepper', 'salt', 'chili', 'pepper'][i % 5],
+        x + dx * size, top - dy * size, radius, grain.angle + i, grain.opacity);
     }
     ctx.restore();
   }
@@ -396,8 +432,8 @@
     ctx.rotate(.14 * fold);
     ctx.scale(1 - .44 * fold, 1 - .68 * fold);
     ctx.translate(-x, -top);
-    const lower = ease(p, .565, .67);
-    const upper = ease(p, .61, .725);
+    const lower = ease(p, .6, .67);
+    const upper = ease(p, .616, .704);
     const depth = 1.18 + .34 * ease(p, .5, .685);
     // Rotate the bread in its own plane, then project it at the same
     // foreshortening as the plate. Stop the spin as the flaps lift.
@@ -424,6 +460,27 @@
       pita(0, -side * hinge);
       ctx.restore();
     }
+    // Lift both ends about vertical creases, then tuck them over the filling.
+    const left = ease(p, .556, .63);
+    const right = ease(p, .574, .646);
+    const crease = size * .316;
+    function tuck(side, amount) {
+      const angle = amount * Math.PI;
+      ctx.save();
+      ctx.translate(x + side * crease, top);
+      ctx.transform(Math.cos(angle), -.68 * side * Math.sin(angle), 0, 1, 0, 0);
+      ctx.beginPath();
+      ctx.rect(0, -size / 2, side * size * .17, size);
+      ctx.clip();
+      pita(-side * crease, 0);
+      ctx.restore();
+    }
+    if (left) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x - crease - .5, top - size / 2, 2 * crease + 1, size);
+      ctx.clip();
+    }
     if (!lower && !upper) {
       pita(x, top);
     } else {
@@ -436,9 +493,14 @@
       if (lower < .5) flap(1, lower);
       if (upper < .5) flap(-1, upper);
     }
+    if (left) {
+      ctx.restore();
+      if (left < .5) tuck(-1, left);
+      if (right < .5) tuck(1, right);
+    }
     slice(p, top);
     for (let i = 0; i < 8; i++) {
-      const ring = toss(i, p, .35 + i * .012, .103);
+      const ring = toss(i, p, .311 + i * .012, .154);
       const dx = .233 * Math.sin(i * 2.42) + ring.drift;
       const dy = .092 + .029 * Math.cos(i * 2.42) + ring.rise;
       draw('ring' + i % 3, x + size * dx, top - size * dy,
@@ -448,17 +510,19 @@
     seasoning(p, top);
     // Drizzle the filling before tucking in the near edge.
     ctx.save();
-    ctx.translate(x, top - size * .079);
-    garlic(range(p, .455, .582), size * .52);
+    ctx.translate(x, top - size * .044);
+    garlic(range(p, .455, .582), size * .77);
     ctx.restore();
     for (let i = 0; i < 11; i++) {
-      const leaf = toss(i + 9, p, .381 + i * .009, .102);
+      const leaf = toss(i + 9, p, .338 + i * .009, .142);
       const flutter = .04 * Math.sin(leaf.angle * 3) * leaf.rise;
       const left = x + size * (.246 * Math.cos(i * 11) + leaf.drift + flutter);
       const level = top - size * (.099 + leaf.rise + .035 * Math.cos(i * 7));
       draw(['parsley', 'mint', 'curly'][i % 3], left, level, size * (.043 + i % 4 * .012),
         leaf.angle + i * 2.3, leaf.opacity, .78 + .21 * Math.cos(leaf.angle * 2 + i));
     }
+    if (left >= .5) tuck(-1, left);
+    if (right >= .5) tuck(1, right);
     if (lower >= .5) flap(1, lower);
     if (upper >= .5) flap(-1, upper);
     ctx.restore();
@@ -472,7 +536,7 @@
     const toss = ease(p, .23, .32) * (1 - ease(p, .424, .51));
     const fold = ease(p, .555, .635) * (1 - ease(p, .704, .79));
     const landing = ease(p, .71, .8) * (1 - ease(p, .86, .917));
-    const strength = Math.min(1, carving + .78 * toss + .73 * fold + landing);
+    const strength = Math.min(1, carving + toss + fold + landing);
     if (!strength) return;
     const radius = Math.min(width - x - size * .037, size * (.53 - .122 * carving));
     const angle = Math.PI * (.5 + 9 * (p - .16) + .64 * (cut - .5));
@@ -491,7 +555,7 @@
       const dx = radius * Math.cos(phase) * (.93 + .07 * u);
       const dy = radius * (.34 * (z - carving) + .22 * (1 - u)) + pitch * dx;
       if (i && (z >= 0) === front) {
-        const intensity = strength * u * u * (front ? 1 : .56);
+        const intensity = strength * u * (front ? 1 : .78);
         ctx.beginPath();
         ctx.moveTo(lastX, lastY);
         ctx.lineTo(dx, dy);
@@ -502,7 +566,7 @@
           ctx.stroke();
         }
         if (i === count) {
-          const r = size * .066;
+          const r = size * .087;
           const glow = ctx.createRadialGradient(dx, dy, 0, dx, dy, r);
           glow.addColorStop(0, '#fffcec');
           glow.addColorStop(.12, '#ffcb56');
@@ -520,8 +584,8 @@
   }
 
   const trailLayers = [
-    [.036, .08, '#ff6707'], [.016, .19, '#ff8a10'],
-    [.006, .57, '#ffb731'], [.0026, .96, '#fff2b1']
+    [.054, .125, '#ff6707'], [.023, .29, '#ff8a10'],
+    [.009, .8, '#ffb731'], [.004, 1, '#fff2b1']
   ];
 
   function descent(p, top) {
@@ -530,7 +594,7 @@
     const drop = range(p, .729, .864);
     const land = ease(drop, 0, 1);
     const travel = Math.min(height * .82, size * 1.38);
-    const lead = width < height ? .58 : .85;
+    const lead = width < height ? .45 : .63;
     const camera = travel * mix(drop * drop, ease(drop, 0, .94), lead);
     const rebound = Math.sin(Math.PI * range(p, .864, .893));
     const center = top + travel * drop * drop - camera - size * (.018 * land + .025 * rebound);
@@ -557,7 +621,10 @@
     ctx.restore();
     ctx.save();
     ctx.translate(x, center);
-    ctx.rotate(tilt + .16 * Math.sin(Math.PI * drop));
+    const flip = ease(drop, .01, .98);
+    const lift = Math.sin(Math.PI * flip);
+    ctx.rotate(tilt - 2 * Math.PI * flip);
+    ctx.scale(1 - .19 * lift, 1 - .34 * lift);
 
     const span = size * (.88 - .115 * land) * (1 - .28 * land * (1 - Math.cos(turn)));
     ctx.fillStyle = 'rgba(0,0,0,' + .8 * ease(drop, .77, 1) + ')';
@@ -573,7 +640,7 @@
     ctx.translate(-span * .055, -span * .103);
 
     for (let i = 0; i < 9; i++) {
-      const leaf = toss(i + 27, p, .829 + i * .009, .077);
+      const leaf = toss(i + 27, p, .865 + i * .006, .064);
       const dx = (i - 4) * .061 + leaf.drift;
       const dy = .041 * Math.cos(i * 2.6) - leaf.rise;
       draw('parsley', span * dx, span * dy, span * .044, leaf.angle + i, leaf.opacity);
@@ -600,7 +667,9 @@
     }
     const p = progress;
     const lift = roastHeight * 1.28 * ease(p, .23, .395);
-    const top = y + size * 1.05 * (1 - ease(p, .22, .43));
+    const impact = range(p, .43, .507);
+    const spring = Math.sin(impact * 3 * Math.PI) * (1 - impact) ** 2;
+    const top = y + size * (1.05 * (1 - ease(p, .22, .43)) + .082 * spring);
     roast.style.transform = 'translate(-50%, calc(-50% - ' + lift + 'px))';
     roast.style.opacity = 1 - ease(p, .315, .39);
     // Stop the skewer before the blade bites, then let it turn again.
@@ -616,8 +685,9 @@
     const motion = descent(p, top);
     const focus = mix(y, motion.center, ease(p, .34, .44));
     goldTrail(p, focus, false);
-    assemble(p, top);
+    cutFace(p, lift);
     carve(p);
+    assemble(p, top);
     serve(p, motion);
     goldTrail(p, focus, true);
     audio?.mix(p);
@@ -656,12 +726,12 @@
         await Promise.all([
           fireEffects.load(),
           poster.decode(),
-          loadSheet('blade', ['knife']),
+          loadSheet('steel', ['knife', 'salt', 'pepper', 'chili']),
           loadSheet('pita', ['bread', 'lamb']),
           loadSheet('rings', ['ring0', 'ring1', 'ring2']),
           loadSheet('herbs', ['parsley', 'mint', 'curly']),
           loadSheet('rolled', ['wrap']),
-          loadSheet('toum', ['dressed']),
+          loadSheet('drenched', ['dressed']),
           loadSheet('ceramic', ['plate']),
           loadSheet('atmos', ['smoke', 'fire'])
         ]);
