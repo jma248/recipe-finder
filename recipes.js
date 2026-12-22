@@ -1062,5 +1062,31 @@ module.exports = [
       'Stand them snugly in a pot, openings up. Pour hot broth around them to about two-thirds of their height. Bring to a simmer.',
       'Cover and cook over low heat for 40–50 minutes until the rice and eggplant are tender. Add hot water if needed. Rest covered for 5 minutes before serving.'
     ]
+  },
+  {
+    id: 'msa3a',
+    cuisine: 'Egyptian',
+    name: 'Msa3a (مسقعة) with Fries',
+    meal: 'Dinner',
+    minutes: 50,
+    servings: 3,
+    image: '/images/msa3a.jpg',
+    ingredients: {
+      eggplant: '2 medium',
+      potato: '3 medium',
+      tomato: '2 cups crushed',
+      garlic: '4 cloves',
+      oil: '6 tablespoons',
+      cumin: '1 teaspoon',
+      vinegar: '1 tablespoon white vinegar',
+      salt: '1 teaspoon'
+    },
+    steps: [
+      'Heat the oven to 425°F (220°C). Cut the potatoes into thin fries, rinse and pat dry. Toss with a third of the oil and a quarter of the salt.',
+      'Spread the fries in a single layer on a large baking sheet. Bake for 30–35 minutes, turning halfway, until crisp and golden.',
+      'Meanwhile, slice the eggplants into half-inch rounds. Reserve a spoonful of oil for the sauce. Heat the rest in batches in a wide skillet over medium heat. Fry the rounds for 3–4 minutes per side until tender and browned. Drain on paper towels.',
+      'Mince the garlic. Heat the reserved oil in the skillet and stir in the garlic and cumin for 30 seconds. Add the crushed tomatoes, vinegar and remaining salt. Simmer for 10 minutes until slightly thickened.',
+      'Nestle the eggplant into the tomato sauce and spoon sauce over the rounds. Simmer gently for 5 minutes. Serve with the hot fries alongside so they stay crisp.'
+    ]
   }
 ];

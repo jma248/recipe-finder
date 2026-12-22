@@ -10,7 +10,7 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ## Application features
 
-- Choose a photo under **Browse by Meal** on the homepage or browse 50 recipes across Breakfast, Lunch, Dinner, Snacks, Desserts and Drinks.
+- Choose a photo under **Browse by Meal** on the homepage or browse 51 recipes across Breakfast, Lunch, Dinner, Snacks, Desserts and Drinks.
 - Explore and Favorites keep Food, Desserts and Drinks in separate sections. Use the count links to jump between groups. Sorting applies within each section.
 - Enter ingredients or choose ingredient suggestions on the homepage.
 - See which ingredients are missing and how closely each recipe matches.
@@ -46,7 +46,7 @@ Start with the featured Egyptian collection on Home or choose another cuisine on
 
 Use **Start Cooking** to see one instruction at a time. **Next** marks a step complete. **Previous** revisits an earlier step. Optional timers show an on-page reminder and stop when you leave the step or close the dialog. For a time range, the reminder uses the earliest suggested check. **Finish** opens the completion screen. **Back to recipe** restores the original instructions, checklist and review form.
 
-Try `eggplant` to find fried, pickled, mashed and stuffed versions. You can also search for `n3n3` (mint), `sh3reya` (vermicelli) or `fool beans` (fava beans).
+Try `eggplant` to find Msa3a with fries alongside fried, pickled, mashed and stuffed versions. You can also search for `n3n3` (mint), `sh3reya` (vermicelli) or `fool beans` (fava beans).
 
 ### Browser Storage
 

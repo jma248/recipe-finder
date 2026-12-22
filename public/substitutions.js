@@ -11,7 +11,7 @@ const swaps = [
   ['water', 'unsalted vegetable broth', 'The broth adds a deeper savory flavor.', 'beef-shank chicken-rice'],
   ['vegetable broth', 'hot water', 'The rice will taste milder. Check seasoning after cooking.', 'mahshi warak-enab eggplant-mahshi'],
   ['chicken broth', 'vegetable broth', 'The soup will taste lighter and more herbal.', 'molokhia'],
-  ['oil', 'sunflower oil', 'A neutral flavor lets the seasoning stand out.', 'kofta popcorn drumsticks-potatoes halal-steak tomato-pasta pizza koshari falafel hawawshi'],
+  ['oil', 'sunflower oil', 'A neutral flavor lets the seasoning stand out.', 'kofta popcorn drumsticks-potatoes halal-steak tomato-pasta pizza koshari falafel hawawshi msa3a'],
   ['black pepper', 'white pepper', 'The sauce will have a more earthy pepper flavor.', 'alfredo macarona-bechamel'],
   ['walnuts', 'chopped almonds', 'The filling will be firmer and crunchier.', 'golash qatayef'],
   ['pistachios', 'chopped walnuts', 'The topping will be darker and slightly bitter.', 'kunafa'],

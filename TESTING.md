@@ -2,7 +2,7 @@
 
 **Deployment** [Recipe Finder](https://recipe-finder-7e6w.vercel.app) · [Explore](https://recipe-finder-7e6w.vercel.app/recipes.html)
 
-The current catalog has 50 recipes. See [current menu checks](#current-menu-checks) for the latest results. Older tables preserve their original results.
+The current catalog has 51 recipes. See [current menu checks](#current-menu-checks) for the latest results. Older tables preserve their original results.
 
 Previous deployment report before the interface updates — **35 passed · 0 failed · 2 pending** across 37 cases. The executed checks used the live deployment with 29 recipes. See [local results and release checks](#local-results-and-release-checks) for the current version.
 
@@ -138,3 +138,4 @@ The following results cover the local 41-recipe application. Node.js ran the aut
 | MENU-04 | Production | On the live site repeat MENU-02 and open the new recipes. | Updated categories, photos and details load. | Not verified on Vercel. | Pending |
 | MENU-05 | Separate recipe groups | At 320 and 1366 px open Explore, jump to Desserts, search milk, sort alphabetically and filter to Desserts. Save Salad, Kahk and Sahlab, then remove Kahk in Favorites. | Groups stay separate and empty sections disappear. | Local Chrome showed 37 Food, 11 Desserts and 2 Drinks. Jump focus, group sorting, filtering and favorite removal passed. | Pass |
 | MENU-06 | Deployed grouping | Repeat MENU-05 on Vercel. | Explore and Favorites keep the three groups separate. | Not verified on Vercel. | Pending |
+| MENU-07 | Msa3a | Search for eggplant, potatoes and tomatoes under Egyptian Dinner. Save the dish, double servings, finish cooking and check Favorites. | Photo loads, potatoes double and the recipe stays saved. | Local Chrome showed 6 potatoes, completed five steps and retained the favorite. All 13 Node tests passed for 51 recipes. | Pass |

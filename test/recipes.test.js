@@ -33,11 +33,11 @@ async function search(params) {
   return (await response.json()).recipes;
 }
 
-test('50 distinct recipes across six categories', async () => {
+test('51 distinct recipes across six categories', async () => {
   const all = await search({ browse: 1 });
-  assert.equal(all.length, 50);
-  assert.equal(new Set(all.map(r => r.id)).size, 50);
-  const counts = { Breakfast: 7, Lunch: 6, Dinner: 18, Snacks: 6, Desserts: 11, Drinks: 2 };
+  assert.equal(all.length, 51);
+  assert.equal(new Set(all.map(r => r.id)).size, 51);
+  const counts = { Breakfast: 7, Lunch: 6, Dinner: 19, Snacks: 6, Desserts: 11, Drinks: 2 };
   for (const [meal, count] of Object.entries(counts)) {
     const group = await search({ browse: 1, meal });
     assert.equal(group.length, count);
@@ -165,7 +165,7 @@ test('cooking reminders recognize durations and skip pasta time offsets', () => 
 
 test('new ingredients, drinks and retired dishes', async () => {
   for (const [ingredients, ids] of [
-    ['aubergines', ['baba-ghanoush', 'eggplant-mahshi', 'fried-eggplant', 'pickled-eggplant']],
+    ['aubergines', ['baba-ghanoush', 'eggplant-mahshi', 'fried-eggplant', 'msa3a', 'pickled-eggplant']],
     ['n3n3', ['mint-lemonade']], ['SH3REYA', ['vermicelli-milk']],
     ['fool beans', ['falafel', 'foul']], ['crabs', ['crabs']], ['prawns', ['shrimp']]
   ]) {
