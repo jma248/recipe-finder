@@ -355,3 +355,8 @@ input[type="search"] { font-size: 1rem; }
   .shelf span { transition: background-color .18s, transform .18s; }
   .shelf button:hover span { transform: translateY(25%) scale(1.04); }
 }
+
+.swaps { padding: 1rem; background: #f4e3d4; border-radius: 1rem; line-height: 1.5; }
+.swaps summary { cursor: pointer; font-weight: 650; color: var(--wine); }
+.swaps p { margin: .75rem 0 0; }
+.swaps small { display: block; margin-top: .75rem; }

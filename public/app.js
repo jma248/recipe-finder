@@ -331,7 +331,7 @@ function checklistItem(text, checked, onChange) {
 // Keep progress while switching recipes in the current page.
 const cookingProgress = new Map();
 
-function cookingGuide(recipe, missing = []) {
+function cookingGuide(recipe, missing) {
   if (!cookingProgress.has(recipe.id)) {
     cookingProgress.set(recipe.id, { servings: recipe.servings, ingredients: {}, steps: [] });
   }
@@ -348,6 +348,12 @@ function cookingGuide(recipe, missing = []) {
   const list = element('ul', '', 'checklist');
   const steps = element('ol', '', 'checklist');
   const entries = Object.entries(recipe.ingredients);
+  const alternatives = recipeSwaps(recipe, missing);
+  const swapsPanel = element('details', '', 'swaps');
+  const suggestions = element('div');
+  swapsPanel.hidden = !alternatives.length;
+  swapsPanel.append(element('summary', 'What Can I Use Instead?'), suggestions,
+    element('small', 'Check labels for allergens and dietary needs. Substitutions are not guaranteed allergy-safe.'));
   for (const [name] of entries) {
     list.append(checklistItem('', progress.ingredients[name], checked => {
       progress.ingredients[name] = checked;
@@ -359,8 +365,15 @@ function cookingGuide(recipe, missing = []) {
     entries.forEach(([name, amount], index) => {
       const quantity = scaleAmount(amount, recipe.servings, progress.servings);
       list.children[index].querySelector('span').textContent =
-        name + ' · ' + quantity + (missing.includes(name) ? ' (missing)' : '');
+        name + ' · ' + quantity + (missing?.includes(name) ? ' (missing)' : '');
     });
+    suggestions.replaceChildren(...alternatives.map(([key, replacement, tip]) => {
+      const amount = scaleAmount(recipe.ingredients[key], recipe.servings, progress.servings)
+        .replace(/,.*$/, '').replace(/ (?:plain|food-grade|halal-certified|hot|frozen|chopped|finely chopped)$/, '');
+      const row = element('p');
+      row.append(element('strong', key + ' → ' + replacement), ' · ' + amount + '. ' + tip);
+      return row;
+    }));
   }
   select.addEventListener('change', updateAmounts);
   updateAmounts();
@@ -369,7 +382,7 @@ function cookingGuide(recipe, missing = []) {
       progress.steps[index] = checked;
     }));
   });
-  return [controls, note, element('h3', 'Ingredients'), list, element('h3', 'Instructions'), steps];
+  return [controls, note, element('h3', 'Ingredients'), list, swapsPanel, element('h3', 'Instructions'), steps];
 }
 
 const surprise = document.querySelector('#surprise');

@@ -131,3 +131,15 @@ test('new dinner and dessert aliases match the expected dishes', async () => {
     assert.ok((await search({ ingredients })).some(recipe => recipe.id === id), ingredients);
   }
 });
+
+test('curated substitutions are scoped to recipe ingredients and missing items', () => {
+  const options = require('../public/substitutions');
+  for (const recipe of recipes) {
+    assert.ok(options(recipe).length, recipe.id);
+    assert.deepEqual(options(recipe, []), []);
+    for (const [key] of options(recipe)) {
+      assert.ok(Object.hasOwn(recipe.ingredients, key));
+      assert.equal(options(recipe, [key]).length, 1);
+    }
+  }
+});
