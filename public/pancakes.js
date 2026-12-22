@@ -1,3 +1,5 @@
+import { attachPlayer } from './movie-player.js';
+
 const mixingFinish = 2.98;
 const mixingSweep = Math.PI * 4;
 const artwork = new Image();
@@ -559,7 +561,7 @@ export async function playPancakes(movie, signal) {
   batter ??= prepareBatter();
 
   const stage = document.createElement('div');
-  stage.className = 'pancake-stage';
+  stage.className = 'movie-stage pancake-stage';
   stage.setAttribute('aria-hidden', 'true');
   const panels = Array.from({ length: 3 }, () => {
     const canvas = document.createElement('canvas');
@@ -567,29 +569,8 @@ export async function playPancakes(movie, signal) {
     return { canvas, context: canvas.getContext('2d') };
   });
   if (panels.some(panel => !panel.context)) return;
-  const controls = document.createElement('div');
-  controls.className = 'pancake-controls';
-  const play = document.createElement('button');
-  play.type = 'button';
-  const slider = document.createElement('input');
-  slider.type = 'range';
-  slider.min = 0;
-  slider.max = 12000;
-  slider.step = 100;
-  slider.setAttribute('aria-label', 'Pancake animation position');
-  const caption = document.createElement('span');
-  controls.append(play, slider, caption);
-  movie.append(stage, controls);
-
-  let elapsed = 0;
-  let frame = 0;
-  let last = 0;
-  let playing = true;
-  let visible = false;
-  const duration = Number(slider.max);
-
-  function render() {
-    const cursor = .38 + elapsed / duration * 3;
+  attachPlayer(movie, stage, signal, 'Pancake', progress => {
+    const cursor = .38 + progress * 3;
     // Pull back during the pour so both the spout and the bowl fit.
     const zoomOut = ease(between(cursor, .44, .89)) * (1 - ease(between(cursor, 1.2, 1.55)));
     const scale = 1 - .39 * zoomOut;
@@ -602,56 +583,7 @@ export async function playPancakes(movie, signal) {
       if (offset < 1 && offset + scale > 0) drawPanel(panel, index, cursor);
     });
     stage.style.opacity = 1 - ease(between(cursor, 3.1, 3.35));
-    slider.value = elapsed;
-    const text = cursor < 1.46 ? 'Pour milk' : cursor < 2.34 ? 'Crack the egg'
+    return cursor < 1.46 ? 'Pour milk' : cursor < 2.34 ? 'Crack the egg'
       : cursor < 2.59 ? 'Add flour' : cursor < 3.2 ? 'Whisk' : 'Pancakes';
-    if (caption.textContent !== text) caption.textContent = text;
-    slider.setAttribute('aria-valuetext', text + ', ' + Math.round(elapsed / duration * 100) + '%');
-    const label = elapsed >= duration ? 'Replay' : playing ? 'Pause' : 'Play';
-    if (play.textContent !== label) play.textContent = label;
-  }
-
-  function tick(now) {
-    frame = 0;
-    if (!visible || !playing || signal.aborted || motion.matches) return;
-    if (!last || now - last >= 32) {
-      if (last) elapsed = Math.min(duration, elapsed + Math.min(now - last, 100));
-      last = now;
-      if (elapsed >= duration) playing = false;
-      render();
-    }
-    if (playing) frame = requestAnimationFrame(tick);
-  }
-
-  function update() {
-    cancelAnimationFrame(frame);
-    last = 0;
-    stage.hidden = controls.hidden = motion.matches;
-    if (visible && !motion.matches && !signal.aborted) {
-      render();
-      if (playing) frame = requestAnimationFrame(tick);
-    }
-  }
-
-  play.onclick = () => {
-    if (elapsed === duration) elapsed = 0;
-    playing = !playing;
-    update();
-  };
-  slider.oninput = () => {
-    elapsed = Number(slider.value);
-    playing = false;
-    update();
-  };
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio > 0;
-    update();
-  }, { threshold: .01 });
-  signal.addEventListener('abort', () => {
-    observer.disconnect();
-    cancelAnimationFrame(frame);
-  }, { once: true });
-  motion.addEventListener('change', update, { signal });
-  window.addEventListener('resize', update, { signal });
-  observer.observe(movie);
+  });
 }

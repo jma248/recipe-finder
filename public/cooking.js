@@ -45,7 +45,7 @@
   }
   for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
     window.addEventListener(event, e => {
-      if (controls.contains(e.target) && event !== 'wheel' && event !== 'touchstart') return;
+      if (controls.contains(e.target) && event !== 'wheel') return;
       if (automatic) manual();
     }, { passive: true });
   }
@@ -218,7 +218,10 @@
     if (automatic && !paused) {
       playhead = Math.min(1, playhead + delta / duration);
       window.scrollTo({ top: Math.round(playhead * distance), behavior: 'instant' });
-      if (playhead === 1) manual();
+      if (playhead === 1) {
+        manual();
+        paused = true;
+      }
     }
     last = now;
     const p = clamp(-story.getBoundingClientRect().top / distance);

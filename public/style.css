@@ -429,20 +429,22 @@ html:has(.story) { scroll-behavior: auto; }
   .story .roast { transform: translate(-50%, -50%) !important; opacity: 1 !important; }
 }
 
-.pancake-movie {
+.recipe-movie {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   border-radius: .75rem;
   overflow: hidden;
 }
-.pancake-movie > img, .pancake-stage { grid-area: 1 / 1; }
-.pancake-stage {
+.recipe-movie > img, .movie-stage { grid-area: 1 / 1; }
+.movie-stage {
   position: relative;
   overflow: hidden;
+}
+.pancake-stage {
   background: #d8b594 url('/images/cooking/kitchen-backdrop.jpg') center 65% / cover;
 }
-.pancake-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pancake-controls {
+.movie-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.movie-controls {
   display: flex;
   align-items: center;
   gap: .65rem;
@@ -450,5 +452,7 @@ html:has(.story) { scroll-behavior: auto; }
   font-size: .85rem;
   background: #24201c;
 }
-.pancake-controls input { min-width: 0; padding: 0; accent-color: var(--amber); }
-.pancake-controls button { color: var(--amber); background: transparent; border: 0; min-height: 44px; min-width: 4rem; }
+.movie-controls input { min-width: 0; padding: 0; accent-color: var(--amber); }
+.movie-controls button { color: var(--amber); background: transparent; border: 0; min-height: 44px; min-width: 4rem; }
+.steak-stage { background: #0c0805 url('/images/cooking/fire.webp') center 58% / cover; }
+.steak-stage canvas { background: #0b060363; }

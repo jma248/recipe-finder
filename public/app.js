@@ -242,12 +242,14 @@ async function openRecipe(summary) {
     const meta = element('p', `${recipe.minutes} min · ${recipe.meal} · ${recipe.cuisine}`);
     detail.replaceChildren(title, meta);
     const photo = recipeImage(recipe);
-    if (recipe.id === 'pancakes' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const movie = element('div', '', 'pancake-movie');
+    if (['pancakes', 'halal-steak'].includes(recipe.id) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const movie = element('div', '', 'recipe-movie');
       movie.append(photo);
       detail.append(movie);
-      import('./pancakes.js')
-        .then(({ playPancakes }) => playPancakes(movie, controller.signal))
+      const player = recipe.id === 'pancakes'
+        ? import('./pancakes.js').then(module => module.playPancakes)
+        : import('./steak.js').then(module => module.playSteak);
+      player.then(play => play(movie, controller.signal))
         .catch(() => movie.replaceChildren(photo));
     } else if (recipe.image) {
       detail.append(photo);

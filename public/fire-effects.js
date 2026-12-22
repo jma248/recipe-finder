@@ -65,7 +65,10 @@ const fireEffects = (() => {
     if (!strength) return;
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    const n = width < 460 ? 32 : 56;
+    // Align the joins to actual device pixels so adjacent bands never
+    // brighten each other under screen blending.
+    const scale = ctx.getTransform().a;
+    const n = width < 460 ? 52 : 88;
     const u = mist.naturalWidth;
     for (let j = 0; j < 3; j++) {
       const age = (time * .19 + j / 3) % 1;
@@ -74,10 +77,11 @@ const fireEffects = (() => {
       const center = x + width * ((j - 1) * .13 + .032 * Math.sin(6 * age + j));
       for (let i = 0; i < n; i++) {
         const a = i / n;
+        const row = k => Math.round((base - span * .49 * (1 - k / n)) * scale) / scale;
         const curl = .027 * Math.sin(9 * a + time * 1.9 + j) + .014 * Math.sin(17 * a + time * 2.4);
         ctx.globalAlpha = strength * Math.sin(age * Math.PI) * Math.sin(a * Math.PI);
         ctx.drawImage(mist, 0, u * .416 * a, u, u * .416 / n,
-          center - span / 2 + span * curl, base - span * .49 * (1 - a), span, span * .49 / n + .4);
+          center - span / 2 + span * curl, row(i), span, row(i + 1) - row(i));
       }
     }
     ctx.restore();
@@ -89,14 +93,14 @@ const fireEffects = (() => {
     if (progress <= 0) return;
     ctx.save();
     ctx.scale(width, width);
-    const cream = golden ? ['#70300588', '#b65b08', '#ffb331', '#ffdf79'] :
+    const cream = golden ? ['#833104', '#b66612', '#ffa92c', '#ffeda5'] :
       ['#32180199', '#c3a071', '#f4e4bf', '#fffbea'];
     const point = t => {
-      const phase = 30 * t + .34 * Math.sin(11 * t);
+      const phase = (golden ? 22 : 30) * t + .44 * Math.sin(11 * t);
       return {
         x: -.398 + (golden ? .79 : .675) * t + .042 * Math.sin(phase + .4),
         y: .01 + (golden ? .126 : .083) * Math.sin(phase) + .01 * Math.sin(19 * t),
-        r: (.007 + .006 * Math.pow(Math.sin(phase), 6) + .0018 * Math.sin(70 * t)) * (golden ? 1.4 : 1)
+        r: (.007 + .006 * Math.pow(Math.sin(phase), 6) + .0018 * Math.sin(70 * t)) * (golden ? 1.06 + .31 * Math.sin(34 * t) : 1)
       };
     };
     const end = Math.min(1, progress / .94);
@@ -107,15 +111,22 @@ const fireEffects = (() => {
     for (let k = 0; k < 4; k++) {
       ctx.strokeStyle = cream[k];
       const offset = [.007, .003, 0, -.0025][k];
+      if (golden) {
+        ctx.globalCompositeOperation = k ? 'screen' : 'multiply';
+        ctx.globalAlpha = [.45, .33, .36, .55][k];
+      }
       for (let i = 1; i < path.length; i++) {
         const prev = path[i - 1], curr = path[i];
-        ctx.lineWidth = curr.r * [2.7, 2.25, 2, .76][k];
+        if (golden && k === 3) ctx.globalAlpha = .12 + .67 * Math.pow(Math.cos(i * .19), 6);
+        ctx.lineWidth = curr.r * (golden ? [3, 2.8, 1.8, .32] : [2.7, 2.25, 2, .76])[k];
         ctx.beginPath();
         ctx.moveTo(prev.x, prev.y + offset);
         ctx.lineTo(curr.x, curr.y + offset);
         ctx.stroke();
       }
     }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
     for (let i = 0; i < 25 * end; i++) {
       const p = point(i / 25);
       ctx.fillStyle = i % 2 ? '#8a612d88' : '#526121a6';
@@ -137,7 +148,7 @@ const fireEffects = (() => {
         ctx.lineWidth = [.0, .017, .014, .006][i] * (1 - tail);
         ctx.stroke(stream);
       }
-      ctx.fillStyle = cream[2];
+      ctx.fillStyle = golden ? "#fca92799" : cream[2];
       ctx.beginPath();
       ctx.ellipse(tip.x, tip.y, .019, .012, 0, 0, 2 * Math.PI);
       ctx.fill();

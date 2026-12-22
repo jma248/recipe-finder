@@ -24,7 +24,7 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ### Shawarma opening
 
-Scroll in either direction to follow the grill, slicing, assembly, folding and plated reveal. **Find My Recipe** jumps directly to the kitchen. The pause button stops the ambient rotation, fire and smoke while you retain control of the sequence by scrolling.
+Opening the homepage at the top plays the 18-second shawarma sequence automatically. The camera follows each cut from the spit to the flatbread and plate. Scrolling, touching the page or using the keyboard hands control back to you. Scroll in either direction, pause, resume or replay the sequence. **Find My Recipe** jumps directly to the kitchen.
 
 The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a still spit with the scroll sequence. Browsers without WebGL use the still spit too. Reduced motion skips the sequence and loads a static hero.
 
@@ -48,7 +48,7 @@ Start with the featured Egyptian collection on Home or choose another cuisine on
 
 ### Substitutions and cooking mode
 
-Open **Fluffy Pancakes** to watch the original milk, egg and whisk animation. Pause, drag the slider or replay it. Reduced motion keeps the pancake photo instead.
+Open **Halal Garlic Butter Steak** to watch the steak separate into slices and land on a plate with garlic butter. **Fluffy Pancakes** keeps the original milk, egg and whisk animation. Pause, drag the slider or replay it. Reduced motion keeps the recipe photos instead.
 
 **What Can I Use Instead?** shows curated alternatives with quantities and flavor or texture notes. In search results, it appears only when a missing ingredient has an alternative for that dish. When browsing without ingredients, it shows all available alternatives for that recipe. Changing servings updates quantities. Check ingredient labels and allergy information independently.
 
@@ -133,6 +133,9 @@ recipe-finder/
 │   ├── cook-mode.js     Step navigation and optional timers
 │   ├── portions.js       Serving and fraction calculations
 │   ├── cooking.js        Scroll sequence and Canvas effects
+│   ├── fire-effects.js   Knife, gold streaks, steam and sauce
+│   ├── movie-player.js   Recipe playback controls
+│   ├── steak.js          On-demand steak animation
 │   ├── pancakes.js       On-demand Fluffy Pancakes animation
 │   ├── spit.js           Optional WebGL rotisserie
 │   └── images/           Recipe photos and animation assets

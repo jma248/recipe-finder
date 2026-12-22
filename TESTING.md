@@ -175,3 +175,14 @@ The first automated run looked for a button as the first child of the search row
 |---|---|---|---|---|---|
 | PAN-01 | Fluffy Pancakes | Open at 320 and 1280 px. Pause, seek through pouring, cracking and whisking, then replay. Enter cooking mode and return. | Animation fits the dialog, finishes on pancakes and hides during cooking mode. | Local Chrome passed at both widths. After adjusting the camera, the milk pour showed both pitcher and bowl. | Pass |
 | PAN-02 | Scope and motion | Open French Toast and then pancakes with reduced motion enabled. Check Home. | French Toast and reduced-motion pancakes use stills. Home keeps shawarma. | Local Chrome showed no pancake player for these two cases and the homepage spit remained visible. | Pass |
+
+## Automatic scroll and steak animation
+
+These checks cover the automatic homepage sequence and the shared recipe player. Earlier checks for a manual-only homepage describe the previous version.
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| AUTO-01 | Automatic descent | Open Home at the top in a fresh Chrome session at 390 × 844. Wait without scrolling. Replay, then load with reduced motion. | All five chapters play in order and stop at the plate. Reduced motion stays at the top. | All five appeared, replay returned to the beginning and reduced motion stayed at scroll position zero. | Pass |
+| AUTO-02 | Manual takeover | At 1180 × 720 pause, scroll through the cuts and sauce, replay, use the mouse wheel and skip to search. Tap pause and resume in a 390 × 844 touch simulation. | Scroll stops on pause and manual takeover. Resume advances. Skip reaches the kitchen. | Local Chrome passed the mouse and simulated touch checks. | Pass |
+| AUTO-03 | Steak and pancakes | In both recipes at 320 and 1280 px pause, seek to several positions, replay, enter cooking mode and return. Repeat with reduced motion. | Both players fit, hide during cooking and keep still photos when motion is reduced. | Both passed. Screenshots showed gold knife trails, separated steak slices, the plated garlic butter finish and the original pancake sequence. | Pass |
+| AUTO-04 | Device check | On a physical phone open the live site and check autoplay, touch interruption, replay and cooking mode. | Touch input takes control and the page stays responsive. | Not run on a physical phone. | Pending |
