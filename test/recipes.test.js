@@ -33,11 +33,11 @@ async function search(params) {
   return (await response.json()).recipes;
 }
 
-test('31 distinct recipes across five categories', async () => {
+test('50 distinct recipes across six categories', async () => {
   const all = await search({ browse: 1 });
-  assert.equal(all.length, 31);
-  assert.equal(new Set(all.map(r => r.id)).size, 31);
-  const counts = { Breakfast: 5, Lunch: 3, Dinner: 12, Snacks: 3, Desserts: 8 };
+  assert.equal(all.length, 50);
+  assert.equal(new Set(all.map(r => r.id)).size, 50);
+  const counts = { Breakfast: 7, Lunch: 6, Dinner: 18, Snacks: 6, Desserts: 11, Drinks: 2 };
   for (const [meal, count] of Object.entries(counts)) {
     const group = await search({ browse: 1, meal });
     assert.equal(group.length, count);
@@ -161,4 +161,19 @@ test('cooking reminders recognize durations and skip pasta time offsets', () => 
   assert.deepEqual(timers('Simmer for 5–8 minutes and stir for 30 seconds.'), [300, 30]);
   assert.deepEqual(timers('Boil for 2 minutes less than directed.'), []);
   assert.deepEqual(timers('Cook to 165°F.'), []);
+});
+
+test('new ingredients, drinks and retired dishes', async () => {
+  for (const [ingredients, ids] of [
+    ['aubergines', ['baba-ghanoush', 'eggplant-mahshi', 'fried-eggplant', 'pickled-eggplant']],
+    ['n3n3', ['mint-lemonade']], ['SH3REYA', ['vermicelli-milk']],
+    ['fool beans', ['falafel', 'foul']], ['crabs', ['crabs']], ['prawns', ['shrimp']]
+  ]) {
+    assert.deepEqual((await search({ ingredients })).map(r => r.id).sort(), ids);
+  }
+  assert.deepEqual((await search({ meal: 'Drinks', ingredients: 'milk' })).map(r => r.id), ['sahlab']);
+  for (const id of ['chickpea-salad', 'tomato-soup', 'bean-rice', 'lentil-soup', 'chickpea-curry',
+    'fried-rice', 'apple-dip', 'roasted-chickpeas', 'baked-apples', 'oat-cookies', 'chocolate-pudding']) {
+    assert.equal((await fetch(base + '/api/recipes/' + id)).status, 404);
+  }
 });

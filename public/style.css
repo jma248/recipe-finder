@@ -220,7 +220,7 @@ textarea { resize: vertical; }
 }
 .site-footer p { margin: .65rem 0 0; font-size: .875rem; }
 .site-footer nav { flex-wrap: wrap; text-underline-offset: .3em; }
-.categories { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(.75rem, 2vw, 2rem); }
+.categories { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 2rem); }
 .categories a {
   display: grid;
   justify-items: center;
@@ -392,3 +392,7 @@ input[type="search"] { font-size: 1rem; }
 .timer-controls button { border: 1px solid var(--line); border-radius: 2rem; background: #f4e3d4; color: var(--wine); padding: .65rem 1rem; }
 .timer-controls small { width: 100%; }
 .timer-controls span { font-variant-numeric: tabular-nums; font-size: 1.5rem; }
+
+@media (min-width: 601px) and (max-width: 850px) {
+  .categories { grid-template-columns: repeat(3, 1fr); }
+}

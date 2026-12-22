@@ -15,7 +15,7 @@ function scaleAmount(amount, original, servings) {
     quantity = whole ? whole + ' ' + fraction : fraction;
   }
 
-  const units = ['cup', 'teaspoon', 'tablespoon', 'ounce', 'pound', 'slice', 'clove', 'can', 'pinch'];
+  const units = ['cup', 'teaspoon', 'tablespoon', 'ounce', 'pound', 'slice', 'clove', 'can', 'pinch', 'pocket'];
   const suffix = amount.slice(match[0].length).replace(/\b[a-z]+\b/g, word => {
     const unit = units.find(name => word === name || word === plural(name));
     return unit ? (numerator > denominator ? plural(unit) : unit) : word;

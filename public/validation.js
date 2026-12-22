@@ -3,7 +3,7 @@ function ingredientError(value) {
   if (value.length > 200) return 'Enter up to 200 characters of ingredients.';
   const terms = value.split(/[,،]/);
   const name = /^[\p{L}][\p{L}\p{M}]*(?:[ '-]+[\p{L}][\p{L}\p{M}]*)*$/u;
-  if (terms.length > 20 || terms.some(term => !name.test(term.trim()) || /['-]{2}/.test(term))) {
+  if (terms.length > 20 || terms.some(term => (!name.test(term.trim()) && !/^(n3n3|sh3reya)$/i.test(term.trim())) || /['-]{2}/.test(term))) {
     return 'Enter up to 20 ingredient names separated by commas. Use letters, spaces, hyphens or apostrophes.';
   }
   return '';

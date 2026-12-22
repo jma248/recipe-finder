@@ -2,7 +2,7 @@
 
 **Deployment** [Recipe Finder](https://recipe-finder-7e6w.vercel.app) · [Explore](https://recipe-finder-7e6w.vercel.app/recipes.html)
 
-The current catalog has 41 recipes. For current counts and checks, see [catalog expansion](#catalog-expansion). Older tables preserve their original results.
+The current catalog has 50 recipes. See [current menu checks](#current-menu-checks) for the latest results. Older tables preserve their original results.
 
 Previous deployment report before the interface updates — **35 passed · 0 failed · 2 pending** across 37 cases. The executed checks used the live deployment with 29 recipes. See [local results and release checks](#local-results-and-release-checks) for the current version.
 
@@ -127,3 +127,12 @@ The following results cover the local 41-recipe application. Node.js ran the aut
 | REG-01 | Integrated regression | Run the Node suite. Open both pages at 320, 390, 768 and 1366 px, check image decoding, animation and reduced motion, then save and reopen all favorites and reviews. | No broken assets, console errors or horizontal overflow. Saved data remains available. | 12 Node tests passed. Chrome checks passed at all four widths. All 41 reviews and ratings matched. | Pass |
 | LIVE-05 | Updated Vercel build | Confirm the latest main commit is Ready and repeat PICK-01, SHELF-01, SWAP-01, WORLD-01 and COOK-01 on the deployed URL. | Live assets, routes, filters and controls behave as in local tests. | Not run on this deployment. | Pending |
 | LIVE-06 | Physical phones | On iPhone and Android repeat the shelf and cooking checks in both orientations. Let a timer run in real time with the page open. | Touch targets line up, controls remain readable and the reminder appears. | Not run on physical phones. | Pending |
+
+## Current menu checks
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| MENU-01 | Local catalog | Run the Node test suite. Check removed IDs, ingredient aliases, scaling, substitutions, photos and filters. | 50 distinct recipes, 11 retired IDs return 404 and four eggplant recipes match aubergines. | All 13 tests passed, including n3n3, sh3reya and fool beans. | Pass |
+| MENU-02 | Browse by Meal | Open all category links and search Drinks for n3n3 in Chrome. | 7 breakfasts, 6 lunches, 18 dinners, 6 snacks, 11 desserts and 2 drinks. | Counts matched and only lemon mint remained after searching. | Pass |
+| MENU-03 | Local browser regression | Save and reopen each recipe with ratings and reviews. Walk through every cooking step at 320 px. Load a saved list containing a retired dish and pancakes. | All 50 open, saved values persist and retired cards stay hidden. | All 50 passed. Only the active favorite appeared. | Pass |
+| MENU-04 | Production | On the live site repeat MENU-02 and open the new recipes. | Updated categories, photos and details load. | Not verified on Vercel. | Pending |

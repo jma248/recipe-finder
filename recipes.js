@@ -607,5 +607,460 @@ module.exports = [
       'Whisk cold milk, sugar and cornstarch in a saucepan until smooth. Cook over medium heat, stirring constantly until bubbling and thick. Simmer for 1 minute.',
       'Spread the warm mahalabia over the sweet potatoes. Sprinkle with remaining cinnamon, let stand for 10 minutes and serve warm.'
     ]
+  },
+  {
+    id: 'crabs',
+    cuisine: 'Mediterranean',
+    name: 'Steamed Crabs',
+    meal: 'Dinner',
+    minutes: 35,
+    servings: 2,
+    image: '/images/crabs.jpg',
+    ingredients: {
+      crab: '2 pounds cleaned raw blue crabs',
+      water: '2 cups',
+      lemon: '1',
+      garlic: '3 cloves',
+      cumin: '1 teaspoon',
+      salt: '½ teaspoon'
+    },
+    steps: [
+      'Bring the water to a boil in a large covered pot with a steamer basket above the water.',
+      'Mix minced garlic, cumin, salt and half the lemon juice. Rub over the cleaned crabs and place them in the basket.',
+      'Cover and steam for 15–20 minutes until the shells turn bright red and the meat is firm, pearly and opaque. Lift out with tongs and serve with the remaining lemon.'
+    ]
+  },
+  {
+    id: 'shrimp',
+    cuisine: 'Mediterranean',
+    name: 'Garlic Butter Shrimp',
+    meal: 'Dinner',
+    minutes: 20,
+    servings: 2,
+    image: '/images/shrimp.jpg',
+    ingredients: {
+      shrimp: '1 pound peeled and deveined',
+      butter: '2 tablespoons',
+      garlic: '3 cloves',
+      lemon: '½',
+      paprika: '½ teaspoon',
+      salt: '¼ teaspoon',
+      parsley: '1 tablespoon chopped'
+    },
+    steps: [
+      'Pat shrimp dry and toss with salt and paprika. Mince the garlic.',
+      'Melt butter over medium heat in a skillet. Stir in garlic for 30 seconds. Add shrimp in a single layer.',
+      'Cook for 2–3 minutes per side until firm and opaque throughout. Toss with lemon juice and parsley.'
+    ]
+  },
+  {
+    id: 'kahk',
+    cuisine: 'Egyptian',
+    name: 'Eid Cookies (Kahk)',
+    meal: 'Desserts',
+    minutes: 105,
+    servings: 8,
+    image: '/images/kahk.jpg',
+    ingredients: {
+      flour: '2 cups',
+      ghee: '¾ cup melted and warm',
+      'sesame seeds': '2 tablespoons toasted',
+      yeast: '1 teaspoon instant',
+      sugar: '1 teaspoon',
+      milk: '¼ cup warm',
+      'powdered sugar': '½ cup',
+      salt: '1 pinch'
+    },
+    steps: [
+      'Mix flour, sesame seeds and salt. Rub in the warm ghee until the mixture resembles damp sand.',
+      'Stir yeast and sugar into the warm milk. Work into the flour mixture until a soft dough forms. Cover and rest for 45 minutes.',
+      'Heat oven to 350°F (175°C). Shape into 16 small balls, flatten slightly on a lined tray and press a pattern into each with a fork.',
+      'Bake for 15–20 minutes until the bottoms are pale gold. Cool completely before dusting generously with powdered sugar.'
+    ]
+  },
+  {
+    id: 'pizza',
+    cuisine: 'Italian',
+    name: 'Margherita Pizza',
+    meal: 'Dinner',
+    minutes: 35,
+    servings: 3,
+    image: '/images/pizza.jpg',
+    ingredients: {
+      'pizza dough': '1 pound prepared',
+      tomato: '½ cup crushed',
+      mozzarella: '6 ounces halal-certified',
+      basil: '¼ cup fresh leaves',
+      oil: '1 tablespoon',
+      salt: '1 pinch'
+    },
+    steps: [
+      'Heat oven to 475°F (245°C). Lightly oil a baking sheet. Drain and slice the mozzarella.',
+      'Stretch room-temperature dough into a thin round on the sheet. Mix tomatoes with salt and spread over the dough, leaving a narrow rim.',
+      'Add mozzarella and drizzle with the remaining oil. Bake for 12–16 minutes until the crust is golden and cooked through. Top with basil and slice.'
+    ]
+  },
+  {
+    id: 'mashed-potatoes',
+    cuisine: 'International',
+    name: 'Creamy Mashed Potatoes',
+    meal: 'Lunch',
+    minutes: 30,
+    servings: 4,
+    image: '/images/mashed-potatoes.jpg',
+    ingredients: {
+      potato: '2 pounds',
+      milk: '½ cup',
+      butter: '3 tablespoons',
+      salt: '½ teaspoon',
+      'black pepper': '¼ teaspoon'
+    },
+    steps: [
+      'Peel potatoes and cut into even 1-inch cubes. Cover with cold water in a pot and bring to a boil.',
+      'Simmer for 15–20 minutes until fork-tender. Drain thoroughly and return to the warm pot.',
+      'Warm milk and butter together until melted. Mash potatoes by hand, gradually mixing in the warm milk mixture. Season with salt and pepper.'
+    ]
+  },
+  {
+    id: 'fried-eggplant',
+    cuisine: 'Egyptian',
+    name: 'Fried Eggplant',
+    meal: 'Snacks',
+    minutes: 30,
+    servings: 3,
+    image: '/images/fried-eggplant.jpg',
+    ingredients: {
+      eggplant: '1 large',
+      oil: '¼ cup',
+      salt: '½ teaspoon',
+      cumin: '½ teaspoon',
+      lemon: '½'
+    },
+    steps: [
+      'Slice eggplant into quarter-inch rounds. Sprinkle with salt, rest for 10 minutes and pat completely dry.',
+      'Heat a thin layer of oil in a skillet over medium heat. Cook in batches for 3–4 minutes per side until golden and tender, adding oil as needed.',
+      'Drain on paper towels. Sprinkle with cumin and finish with lemon juice.'
+    ]
+  },
+  {
+    id: 'pickled-eggplant',
+    cuisine: 'Egyptian',
+    name: 'Pickled Eggplant (Betengan Mekhalel)',
+    meal: 'Snacks',
+    minutes: 150,
+    servings: 4,
+    image: '/images/pickled-eggplant.jpg',
+    ingredients: {
+      eggplant: '8 small',
+      garlic: '4 cloves',
+      vinegar: '¼ cup white vinegar',
+      lemon: '1',
+      chili: '1 small',
+      cumin: '1 teaspoon',
+      salt: '½ teaspoon',
+      oil: '1 tablespoon'
+    },
+    steps: [
+      'Trim the caps and simmer the whole eggplants in water for 10–15 minutes until just tender. Drain and cool briefly.',
+      'Crush garlic with salt and cumin. Mix with finely chopped chili, vinegar, lemon juice and oil.',
+      'Slit each eggplant lengthwise without cutting through. Spoon in the garlic mixture and pour any remaining dressing over them.',
+      'Cover and refrigerate for at least 2 hours before serving chilled. Keep refrigerated as a quick pickle.'
+    ]
+  },
+  {
+    id: 'baba-ghanoush',
+    cuisine: 'Middle Eastern',
+    name: 'Mashed Eggplant (Baba Ghanoush)',
+    meal: 'Snacks',
+    minutes: 55,
+    servings: 4,
+    image: '/images/baba-ghanoush.jpg',
+    ingredients: {
+      eggplant: '2 medium',
+      tahini: '3 tablespoons',
+      lemon: '1',
+      garlic: '1 clove',
+      oil: '1 tablespoon',
+      salt: '¼ teaspoon',
+      cumin: '½ teaspoon'
+    },
+    steps: [
+      'Heat oven to 425°F (220°C). Pierce the eggplants several times and roast on a lined tray for 35–40 minutes until collapsed and soft.',
+      'Cool until easy to handle. Split, scoop out the flesh and drain off excess liquid.',
+      'Mash with tahini, lemon juice, grated garlic, salt and cumin. Spread on a plate and drizzle with oil.'
+    ]
+  },
+  {
+    id: 'foul',
+    cuisine: 'Egyptian',
+    name: 'Foul Medames (Fava Beans)',
+    meal: 'Breakfast',
+    minutes: 15,
+    servings: 2,
+    image: '/images/foul.jpg',
+    ingredients: {
+      'fava beans': '1 can (15 oz), cooked',
+      water: '¼ cup',
+      garlic: '1 clove',
+      lemon: '½',
+      cumin: '½ teaspoon',
+      oil: '1 tablespoon',
+      tomato: '1 small',
+      salt: '1 pinch'
+    },
+    steps: [
+      'Drain the beans. Warm them with water and cumin over medium heat for 7–8 minutes until soft and hot.',
+      'Mash lightly with a fork, leaving some beans whole. Stir in crushed garlic, salt and lemon juice.',
+      'Spoon into a shallow bowl and top with diced tomato and oil.'
+    ]
+  },
+  {
+    id: 'fried-fish',
+    cuisine: 'Egyptian',
+    name: 'Crispy Fried Fish',
+    meal: 'Dinner',
+    minutes: 30,
+    servings: 2,
+    image: '/images/fried-fish.jpg',
+    ingredients: {
+      fish: '1 pound thin white fish fillets',
+      flour: '½ cup',
+      cumin: '1 teaspoon',
+      paprika: '1 teaspoon',
+      salt: '½ teaspoon',
+      oil: '¼ cup',
+      lemon: '1'
+    },
+    steps: [
+      'Pat the fillets dry. Mix flour, cumin, paprika and salt on a plate. Coat each side lightly and shake off excess flour.',
+      'Heat oil in a wide skillet over medium heat. Fry fillets in batches for 3–5 minutes per side until golden and the center reaches 145°F (63°C).',
+      'Drain briefly on paper towels and serve with lemon wedges.'
+    ]
+  },
+  {
+    id: 'mint-lemonade',
+    cuisine: 'Egyptian',
+    name: 'Lemon Mint Drink (Limon bel Nana)',
+    meal: 'Drinks',
+    minutes: 5,
+    servings: 2,
+    image: '/images/mint-lemonade.jpg',
+    ingredients: {
+      mint: '½ cup fresh leaves',
+      lemon: '2',
+      water: '2 cups cold',
+      sugar: '2 tablespoons',
+      ice: '1 cup'
+    },
+    steps: [
+      'Wash the mint and squeeze the lemons. Remove the seeds.',
+      'Blend lemon juice, mint, cold water and sugar until the mint is finely chopped. Strain if desired.',
+      'Divide ice between two glasses and pour the lemonade over it. Serve immediately.'
+    ]
+  },
+  {
+    id: 'koshari',
+    cuisine: 'Egyptian',
+    name: 'Egyptian Koshari',
+    meal: 'Dinner',
+    minutes: 55,
+    servings: 4,
+    image: '/images/koshari.jpg',
+    ingredients: {
+      rice: '2 cups cooked',
+      lentils: '1½ cups cooked brown',
+      pasta: '1 cup dry elbow macaroni',
+      chickpeas: '1 cup cooked',
+      onion: '2 large',
+      oil: '¼ cup',
+      tomato: '2 cups crushed',
+      garlic: '4 cloves',
+      vinegar: '2 tablespoons white vinegar',
+      cumin: '1 teaspoon',
+      salt: '½ teaspoon'
+    },
+    steps: [
+      'Thinly slice onions. Cook in oil over medium heat for 15–20 minutes, stirring until deep golden and crisp. Lift out and drain on paper towels.',
+      'Boil the macaroni according to package directions and drain.',
+      'In a saucepan, heat a spoonful of the onion oil. Stir in minced garlic and cumin for 30 seconds. Add vinegar, tomatoes and salt. Simmer for 15 minutes.',
+      'Warm the rice, lentils and chickpeas until steaming hot throughout. Layer rice, lentils, macaroni and chickpeas in bowls. Spoon over the tomato sauce and top with crispy onions.'
+    ]
+  },
+  {
+    id: 'vermicelli-milk',
+    cuisine: 'Egyptian',
+    name: 'Vermicelli with Milk (Shereya bel Laban)',
+    meal: 'Desserts',
+    minutes: 20,
+    servings: 3,
+    image: '/images/vermicelli-milk.jpg',
+    ingredients: {
+      vermicelli: '¾ cup broken wheat vermicelli',
+      milk: '3 cups',
+      butter: '1 tablespoon',
+      sugar: '2 tablespoons',
+      cinnamon: '¼ teaspoon'
+    },
+    steps: [
+      'Melt butter in a saucepan over medium heat. Stir the broken vermicelli constantly for 2–3 minutes until golden.',
+      'Lower the heat and carefully add milk and sugar. Bring to a gentle simmer, stirring frequently.',
+      'Simmer for 7–10 minutes until the noodles are tender and the milk thickens slightly. Divide into bowls and dust with cinnamon.'
+    ]
+  },
+  {
+    id: 'falafel',
+    cuisine: 'Egyptian',
+    name: 'Egyptian Falafel (Taameya)',
+    meal: 'Breakfast',
+    minutes: 530,
+    servings: 4,
+    image: '/images/falafel.jpg',
+    ingredients: {
+      'fava beans': '1 cup dried split peeled',
+      onion: '1 small',
+      garlic: '3 cloves',
+      parsley: '½ cup chopped',
+      cilantro: '½ cup chopped',
+      cumin: '1 teaspoon',
+      salt: '½ teaspoon',
+      'baking powder': '½ teaspoon',
+      'sesame seeds': '2 tablespoons',
+      oil: '½ cup'
+    },
+    steps: [
+      'Cover dried split fava beans with plenty of cold water and soak in the refrigerator for 8 hours. Drain, rinse and pat dry.',
+      'Process beans with chopped onion, garlic, herbs, cumin and salt until finely ground and cohesive. Scrape down the sides as needed.',
+      'Mix in baking powder. Shape into small flat patties about half an inch thick and press sesame seeds onto the tops.',
+      'Heat oil in a skillet over medium heat. Fry in batches for 3–4 minutes per side until crisp and cooked through. Split one open to check that the center is hot and set. Drain and serve.'
+    ]
+  },
+  {
+    id: 'hawawshi',
+    cuisine: 'Egyptian',
+    name: 'Hawawshi',
+    meal: 'Lunch',
+    minutes: 45,
+    servings: 4,
+    image: '/images/hawawshi.jpg',
+    ingredients: {
+      'ground beef': '1 pound halal-certified',
+      pita: '4 medium pockets',
+      onion: '1 medium',
+      'bell pepper': '1 small',
+      cumin: '1 teaspoon',
+      paprika: '1 teaspoon',
+      salt: '½ teaspoon',
+      'black pepper': '½ teaspoon',
+      oil: '2 tablespoons'
+    },
+    steps: [
+      'Heat oven to 400°F (200°C). Finely chop the onion and bell pepper and squeeze out excess moisture.',
+      'Mix the vegetables with beef, cumin, paprika, salt and black pepper. Cut each pita in half and spread a thin, even layer of filling inside each pocket.',
+      'Brush both sides with oil and place on a baking sheet. Bake for 25–30 minutes, flipping halfway, until crisp and the filling reaches 160°F (71°C).'
+    ]
+  },
+  {
+    id: 'om-ali',
+    cuisine: 'Egyptian',
+    name: 'Om Ali',
+    meal: 'Desserts',
+    minutes: 45,
+    servings: 4,
+    image: '/images/om-ali.jpg',
+    ingredients: {
+      'puff pastry': '8 ounces thawed',
+      milk: '2 cups',
+      sugar: '3 tablespoons',
+      cream: '½ cup',
+      almonds: '¼ cup chopped',
+      raisins: '¼ cup',
+      cinnamon: '¼ teaspoon'
+    },
+    steps: [
+      'Preheat oven to 400°F (200°C). Lay the pastry on a lined tray and bake for 15–20 minutes until puffed, golden and cooked through.',
+      'Break into pieces in a small baking dish. Scatter almonds and raisins between the layers.',
+      'Warm milk with sugar and cinnamon until steaming. Pour over the pastry, let soak for 5 minutes and spoon cream on top.',
+      'Bake for 10–15 minutes until bubbling and browned on top. Cool slightly before serving warm.'
+    ]
+  },
+  {
+    id: 'sahlab',
+    cuisine: 'Middle Eastern',
+    name: 'Sahlab',
+    meal: 'Drinks',
+    minutes: 10,
+    servings: 2,
+    image: '/images/sahlab.jpg',
+    ingredients: {
+      milk: '2 cups',
+      cornstarch: '2 tablespoons',
+      sugar: '2 tablespoons',
+      'rose water': '½ teaspoon food-grade',
+      cinnamon: '¼ teaspoon',
+      pistachios: '1 tablespoon chopped'
+    },
+    steps: [
+      'Whisk cornstarch, sugar and cold milk in a saucepan until completely smooth.',
+      'Heat over medium-low heat, whisking constantly until gently bubbling. Cook for 1 minute more until thick but pourable.',
+      'Remove from heat and stir in rose water. Pour into mugs and top with cinnamon and pistachios. Serve warm.'
+    ]
+  },
+  {
+    id: 'shawarma',
+    cuisine: 'Middle Eastern',
+    name: 'Chicken Shawarma',
+    meal: 'Lunch',
+    minutes: 45,
+    servings: 3,
+    image: '/images/shawarma.jpg',
+    ingredients: {
+      chicken: '1 pound halal boneless thighs',
+      pita: '3 large',
+      yogurt: '½ cup plain',
+      lemon: '1',
+      garlic: '2 cloves',
+      cumin: '1 teaspoon',
+      paprika: '1 teaspoon',
+      turmeric: '½ teaspoon',
+      oil: '1 tablespoon',
+      salt: '½ teaspoon',
+      tomato: '1 large',
+      cucumber: '1 small'
+    },
+    steps: [
+      'Whisk yogurt with grated garlic and lemon juice. Set half aside in a separate clean bowl for serving.',
+      'Slice chicken into strips. Toss with the remaining yogurt mixture, cumin, paprika, turmeric and salt. Marinate covered in the refrigerator for 20 minutes.',
+      'Heat oil in a large skillet over medium-high heat. Cook the chicken in batches, turning for 8–12 minutes until browned and the thickest pieces reach 165°F (74°C).',
+      'Warm the pita. Spread with reserved sauce and fill with chicken, sliced tomato and cucumber. Roll tightly and serve.'
+    ]
+  },
+  {
+    id: 'eggplant-mahshi',
+    cuisine: 'Egyptian',
+    name: 'Stuffed Eggplant Mahshi',
+    meal: 'Dinner',
+    minutes: 90,
+    servings: 4,
+    image: '/images/eggplant-mahshi.jpg',
+    ingredients: {
+      eggplant: '12 small narrow',
+      rice: '1 cup uncooked short-grain',
+      tomato: '1½ cups crushed',
+      onion: '1 medium',
+      oil: '2 tablespoons',
+      parsley: '¼ cup chopped',
+      dill: '¼ cup chopped',
+      cilantro: '¼ cup chopped',
+      cumin: '1 teaspoon',
+      salt: '½ teaspoon',
+      'vegetable broth': '3 cups hot'
+    },
+    steps: [
+      'Trim the stems. Use a vegetable corer to hollow each eggplant from the stem end, leaving a thin wall and the bottom intact. Rinse and drain the rice.',
+      'Soften finely chopped onion in oil for 5 minutes. Add tomatoes, salt and cumin and simmer for 10 minutes until thickened.',
+      'Remove from heat and stir in the uncooked rice and herbs. Loosely fill the eggplants, leaving an inch of space at the opening for expansion.',
+      'Stand them snugly in a pot, openings up. Pour hot broth around them to about two-thirds of their height. Bring to a simmer.',
+      'Cover and cook over low heat for 40–50 minutes until the rice and eggplant are tender. Add hot water if needed. Rest covered for 5 minutes before serving.'
+    ]
   }
 ];

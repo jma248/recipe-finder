@@ -10,7 +10,7 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ## Application features
 
-- Choose a photo under **Browse by Meal** on the homepage or browse 31 recipes across Breakfast, Lunch, Dinner, Snacks and Desserts.
+- Choose a photo under **Browse by Meal** on the homepage or browse 50 recipes across Breakfast, Lunch, Dinner, Snacks, Desserts and Drinks.
 - Enter ingredients or choose ingredient suggestions on the homepage.
 - See which ingredients are missing and how closely each recipe matches.
 - Open a recipe to view its photo, cooking time, serving size, ingredient quantities and step-by-step instructions.
@@ -44,6 +44,8 @@ Start with the featured Egyptian collection on Home or choose another cuisine on
 **What Can I Use Instead?** shows curated alternatives with quantities and flavor or texture notes. In search results, it appears only when a missing ingredient has an alternative for that dish. When browsing without ingredients, it shows all available alternatives for that recipe. Changing servings updates quantities. Check ingredient labels and allergy information independently.
 
 Use **Start Cooking** to see one instruction at a time. **Next** marks a step complete. **Previous** revisits an earlier step. Optional timers show an on-page reminder and stop when you leave the step or close the dialog. For a time range, the reminder uses the earliest suggested check. **Finish** opens the completion screen. **Back to recipe** restores the original instructions, checklist and review form.
+
+Try `eggplant` to find fried, pickled, mashed and stuffed versions. You can also search for `n3n3` (mint), `sh3reya` (vermicelli) or `fool beans` (fava beans).
 
 ### Browser Storage
 
