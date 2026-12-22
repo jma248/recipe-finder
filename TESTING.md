@@ -66,11 +66,11 @@ These require physical devices. Replace Pending with Pass or Fail after recordin
 
 ## Failed tests, fixes and retesting
 
-No failures were observed in the executed cases. No fixes or retests were required for this run. Keep the original result if a later run fails. Record the failure below, then repeat the same steps on the updated deployment and document the new outcome.
+The original deployment run recorded no failures. The table also tracks later local regressions. Keep the original result if a later run fails. Record the failure below, then repeat the same steps on the updated deployment and document the new outcome.
 
 | Test ID | Failure and reproduction details | Fix and commit | Retest date and environment | Observed retest result | Retest status |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| COOK-03 | A relative timing instruction offered an incorrect two-minute timer. | Added a word boundary before checking for “less” in b1dc99a. | 2026-12-21, local Node.js | The relative offset returned no timer and all 12 tests passed. | Pass |
 
 ## Local results and release checks
 
@@ -110,3 +110,20 @@ Open the [live application](https://recipe-finder-7e6w.vercel.app) in a fresh br
 | CAT-01 | Local API and scaling | Run `npm test` and inspect category and ingredient checks. | 41 unique recipes, 15 dinners and 11 desserts. All recipe images and serving calculations pass. | 9 tests passed, including new English and Arabic aliases. | Pass |
 | CAT-02 | Local Chrome | Open all 41 dishes on Explore, save favorites and submit ratings and reviews. Reopen each from Favorites and remove it. | Photos decode, steps match and saved values persist. | 41 dishes passed on Explore and Favorites. No saved cards remained after removal. | Pass |
 | CAT-03 | Vercel catalog | Open Explore and filter by Dinner and Desserts. Check each new photo and recipe. | 41 total, 15 dinners and 11 desserts, including all 12 additions. | Not verified on Vercel. | Pending |
+
+## Interactive kitchen release
+
+The following results cover the local 41-recipe application. Node.js ran the automated suite. Chrome used a temporary browser profile. The browser cases can also be repeated manually. Earlier deployment results refer to earlier versions.
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| PICK-01 | Surprise Me | On each page, press Enter on Surprise Me with no ingredients. Repeat with molokhia, dragonfruit and egg,,milk. | Open a recipe for an empty basket, select the matching dish for molokhia and show errors for the other two inputs. | Both pages opened a catalog recipe, then Egyptian Molokhia. The last two requests showed errors without opening a dialog. | Pass |
+| SHELF-01 | Kitchen basket | At 320, 390 and 1366 px, type egg. Toggle Eggs off using Space. Select Milk, switch to Pantry and select Rice. Remove Milk using its tag. Submit, open shelves on Explore, add Milk and clear all. | Controls stay synchronized and Explore updates the search. | Egg alias selected Eggs. Basket showed milk and rice, then rice alone. Rice pudding appeared, adding milk changed the URL and Clear All restored 41 cards. | Pass |
+| SWAP-01 | Missing ingredients | Search flour, eggs, butter. Open pancakes, expand substitutions and change servings to one. | Offer a milk substitute and omit butter. Halve the replacement amount. | Oat milk changed from ¾ cup to 3/8 cup. No butter alternative was offered. | Pass |
+| WORLD-01 | Cuisine filters | At 320 and 1366 px open the Egyptian feature. Enter garlic and select Dinner and 25 minutes. Switch to Italian and press Surprise Me. | Filters apply together and the selection respects cuisine. | Nine Egyptian dishes narrowed to Molokhia. Two Italian matches appeared and the selected detail showed Italian. | Pass |
+| COOK-01 | Cooking mode | At 320 px open each of 41 recipes. Start Cooking, compare every instruction to its source, advance and finish. | Correct step order, no horizontal dialog overflow and a completion message. | Each step matched and fit. All 41 reached “Your meal is ready!” | Pass |
+| COOK-02 | Timer and return | On banana oatmeal type a review draft, start cooking, check one ingredient, advance, start and cancel the timer. Restart, wait for expiry, go back one step, finish and return to the recipe. | Timer can be canceled, expiry gives a reminder and input survives. | Timer showed 5:00. Cancel removed it. Advancing the test clock by 301 seconds triggered the reminder. Three steps, one ingredient and the draft were retained. | Pass |
+| COOK-03 | Duration detection | Run the Node test for a time range, seconds, temperature and “2 minutes less than directed”. | Detect only actual durations. | After the fix, 300 and 30 seconds were recognized. The offset and temperature produced no timer. | Pass |
+| REG-01 | Integrated regression | Run the Node suite. Open both pages at 320, 390, 768 and 1366 px, check image decoding, animation and reduced motion, then save and reopen all favorites and reviews. | No broken assets, console errors or horizontal overflow. Saved data remains available. | 12 Node tests passed. Chrome checks passed at all four widths. All 41 reviews and ratings matched. | Pass |
+| LIVE-05 | Updated Vercel build | Confirm the latest main commit is Ready and repeat PICK-01, SHELF-01, SWAP-01, WORLD-01 and COOK-01 on the deployed URL. | Live assets, routes, filters and controls behave as in local tests. | Not run on this deployment. | Pending |
+| LIVE-06 | Physical phones | On iPhone and Android repeat the shelf and cooking checks in both orientations. Let a timer run in real time with the page open. | Touch targets line up, controls remain readable and the reminder appears. | Not run on physical phones. | Pending |
