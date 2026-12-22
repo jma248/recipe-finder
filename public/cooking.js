@@ -463,10 +463,67 @@
     ctx.restore();
   }
 
-  function serve(p, top) {
-    if (p < .55) return;
-    const roll = range(p, .584, .729);
-    if (!roll) return;
+  // Parameterize the trail by scroll distance, so reversing retraces the
+  // same arc. The far half is drawn before the food and the near half after.
+  function goldTrail(p, center, front) {
+    const cut = stroke(p);
+    const carving = ease(p, .077, .13) * (1 - ease(p, .23, .32));
+    const toss = ease(p, .23, .32) * (1 - ease(p, .424, .51));
+    const fold = ease(p, .555, .635) * (1 - ease(p, .704, .79));
+    const landing = ease(p, .71, .8) * (1 - ease(p, .86, .917));
+    const strength = Math.min(1, carving + .78 * toss + .73 * fold + landing);
+    if (!strength) return;
+    const radius = Math.min(width - x - size * .037, size * (.53 - .122 * carving));
+    const angle = Math.PI * (.5 + 9 * (p - .16) + .64 * (cut - .5));
+    const level = mix(center, bladeContact(cut).level, carving);
+    const pitch = .19 + .16 * Math.sin(14 * p);
+    const count = light.matches ? 30 : 48;
+    ctx.save();
+    ctx.translate(x, level);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    let lastX, lastY;
+    for (let i = 0; i <= count; i++) {
+      const u = i / count;
+      const phase = angle - (1 - u) * 4.3;
+      const z = Math.sin(phase);
+      const dx = radius * Math.cos(phase) * (.93 + .07 * u);
+      const dy = radius * (.34 * (z - carving) + .22 * (1 - u)) + pitch * dx;
+      if (i && (z >= 0) === front) {
+        const intensity = strength * u * u * (front ? 1 : .56);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(dx, dy);
+        for (const [weight, alpha, color] of trailLayers) {
+          ctx.lineWidth = Math.max(.6, size * weight * (.35 + .65 * u));
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = intensity * alpha;
+          ctx.stroke();
+        }
+        if (i === count) {
+          const r = size * .066;
+          const glow = ctx.createRadialGradient(dx, dy, 0, dx, dy, r);
+          glow.addColorStop(0, '#fffcec');
+          glow.addColorStop(.12, '#ffcb56');
+          glow.addColorStop(.4, '#ff8a1840');
+          glow.addColorStop(1, '#ff790000');
+          ctx.globalAlpha = intensity;
+          ctx.fillStyle = glow;
+          ctx.fillRect(dx - r, dy - r, 2 * r, 2 * r);
+        }
+      }
+      lastX = dx;
+      lastY = dy;
+    }
+    ctx.restore();
+  }
+
+  const trailLayers = [
+    [.036, .08, '#ff6707'], [.016, .19, '#ff8a10'],
+    [.006, .57, '#ffb731'], [.0026, .96, '#fff2b1']
+  ];
+
+  function descent(p, top) {
     // Both objects share a camera. It leads the accelerating wrap down
     // to the plate and settles at contact, with a small damped rebound.
     const drop = range(p, .729, .864);
@@ -475,11 +532,18 @@
     const lead = width < height ? .58 : .85;
     const camera = travel * mix(drop * drop, ease(drop, 0, .94), lead);
     const rebound = Math.sin(Math.PI * range(p, .864, .893));
+    const center = top + travel * drop * drop - camera - size * (.018 * land + .025 * rebound);
+    const plateY = y + size * .092 + travel - camera;
+    return { center, plateY, drop, land };
+  }
+
+  function serve(p, { center, plateY, drop, land }) {
+    if (p < .55) return;
+    const roll = range(p, .584, .729);
+    if (!roll) return;
     // Project the circular turntable into the camera's low viewing angle.
     const turn = (ease(p, .71, 1) - .5) * 1.14 + .09 * Math.sin(time * .42);
     const tilt = Math.atan2(.39 * Math.sin(turn), Math.cos(turn)) * land;
-    const center = top + travel * drop * drop - camera - size * (.018 * land + .025 * rebound);
-    const plateY = y + size * .092 + travel - camera;
     draw('plate', x, plateY, size * 1.08, 0, ease(p, .729, .79));
     ctx.save();
     ctx.translate(x, plateY - size * .029);
@@ -548,9 +612,13 @@
     firelight.style.opacity = .79 - .77 * ease(p, .21, .47);
     ctx.clearRect(0, 0, width, height);
     atmosphere(p);
+    const motion = descent(p, top);
+    const focus = mix(y, motion.center, ease(p, .34, .44));
+    goldTrail(p, focus, false);
     assemble(p, top);
     carve(p);
-    serve(p, top);
+    serve(p, motion);
+    goldTrail(p, focus, true);
     request();
   }
 
