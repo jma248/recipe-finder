@@ -305,3 +305,53 @@ input[type="search"] { font-size: 1rem; }
   .reveal[open] { animation: reveal .26s ease-out; }
   @keyframes reveal { from { opacity: 0; transform: translateY(.6rem); } }
 }
+
+.shelves { width: min(100%, 29rem); margin: 1rem auto 1.5rem; text-align: center; }
+.explore .shelves { margin-left: 0; }
+.explore .shelves:not([open]) { text-align: left; }
+.shelves summary { color: var(--wine); cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.shelf-switch { display: inline-flex; background: #f4e3d4; padding: .25rem; border-radius: 2rem; margin: .5rem 0 1rem; }
+.shelf-switch button { background: transparent; color: var(--wine); padding: .65rem 1.2rem; border: 0; border-radius: 2rem; }
+.shelf-switch [aria-pressed="true"], .shelf [aria-pressed="true"] span { background: var(--wine); color: white; }
+.shelf-view { perspective: 60rem; }
+.shelf {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-rows: 39% 25% 30%;
+  aspect-ratio: 1;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  box-shadow: 0 .5rem 1rem #4f241f20;
+}
+.shelf img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shelf button {
+  position: relative;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  padding: 0;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  font-size: clamp(.72rem, 2.8vw, .875rem);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.shelf span {
+  background: var(--paper);
+  box-shadow: 0 2px 6px #30151438;
+  padding: .25rem .45rem;
+  border-radius: 1rem;
+  transform: translateY(35%);
+  z-index: 1;
+}
+.shelf [aria-pressed="true"] span::before { content: '✓ '; }
+.shelf button:focus-visible { outline-offset: -5px; outline-color: white; box-shadow: inset 0 0 0 6px var(--wine); }
+.basket-size { margin: 1rem 0 0; font-size: .9rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .shelf { transform-origin: left; animation: open-shelf .32s ease-out; }
+  @keyframes open-shelf { from { opacity: .45; transform: rotateY(-16deg); } }
+  .shelf span { transition: background-color .18s, transform .18s; }
+  .shelf button:hover span { transform: translateY(25%) scale(1.04); }
+}

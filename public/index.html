@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="/style.css">
   <script src="/validation.js" defer></script>
   <script src="/portions.js" defer></script>
+  <script src="/ingredients.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/cooking.js" defer></script>
+  <script src="/shelves.js" defer></script>
 </head>
 <body>
   <header class="site-header" id="home">
@@ -60,6 +62,15 @@
     <section class="kitchen" id="kitchen" aria-labelledby="kitchen-title">
       <h2 id="kitchen-title">What’s in Your Kitchen?</h2>
       <p>Enter the ingredients you have, and we’ll find recipes for you.</p>
+      <details class="shelves" open>
+        <summary>Choose from my kitchen</summary>
+        <div class="shelf-switch" role="group" aria-label="Ingredient shelves">
+          <button type="button" aria-pressed="true">Fridge</button>
+          <button type="button" aria-pressed="false">Pantry</button>
+        </div>
+        <div class="shelf-view"></div>
+        <p role="status" class="basket-size"></p>
+      </details>
       <form id="search" action="/recipes.html" method="get">
         <label for="ingredients">Ingredients</label>
         <div class="search-row">

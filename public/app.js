@@ -215,6 +215,7 @@ const tags = document.querySelector('#tags');
 const pantry = document.querySelector('.pantry');
 
 function renderTags() {
+  ingredients.dispatchEvent(new Event("basketchange"));
   const terms = ingredients.value.split(/[,،]/).map(term => term.trim());
   pantry.hidden = !ingredients.value;
   tags.replaceChildren();
@@ -232,10 +233,10 @@ function renderTags() {
   });
 }
 
-function setPantry(value) {
+function setPantry(value, focusInput = true) {
   ingredients.value = value;
   renderTags();
-  ingredients.focus();
+  if (focusInput) ingredients.focus();
   if (resultsSection) applySearch(false);
   else searchError.textContent = value ? ingredientError(value) : '';
 }

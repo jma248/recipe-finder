@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="/style.css">
   <script src="/validation.js" defer></script>
   <script src="/portions.js" defer></script>
+  <script src="/ingredients.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/shelves.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -21,7 +23,16 @@
   </header>
   <main class="collection explore" aria-labelledby="explore-title">
     <h1 id="explore-title">Explore Recipes</h1>
-    <form id="search" action="/recipes.html" method="get" role="search">
+    <details class="shelves">
+        <summary>Choose from my kitchen</summary>
+        <div class="shelf-switch" role="group" aria-label="Ingredient shelves">
+          <button type="button" aria-pressed="true">Fridge</button>
+          <button type="button" aria-pressed="false">Pantry</button>
+        </div>
+        <div class="shelf-view"></div>
+        <p role="status" class="basket-size"></p>
+      </details>
+      <form id="search" action="/recipes.html" method="get" role="search">
       <label for="ingredients">Ingredients you have</label>
       <div class="search-row">
         <input type="search" name="ingredients" id="ingredients" placeholder="e.g., eggs, milk, flour" aria-describedby="ingredient-help search-error" required pattern=".*\S.*">
