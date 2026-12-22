@@ -24,6 +24,7 @@
     return t * t * (3 - 2 * t);
   };
   const frames = {
+    spoon: [0, 0, 500, 250],
     bread: [0, 149, 500, 142], knife: [0, 14, 500, 95], lamb: [0, 0, 500, 147],
     salt: [29, 128, 110, 114], pepper: [195, 130, 115, 108], chili: [358, 132, 112, 112],
     ring0: [0, 0, 163, 163], ring1: [165, 0, 164, 163], ring2: [331, 0, 169, 163],
@@ -277,7 +278,7 @@
       const dy = (surface[i + resolution] - surface[i - resolution]) * .5;
       const light = (.86 + .32 * dx + .47 * dy) / Math.sqrt(1 + dx * dx + dy * dy);
       const reflection = Math.pow(Math.max(0, light), 24) * 42;
-      const value = 134 + 126 * light;
+      const value = 158 + 94 * light;
       data[i * 4] = value + 12 + reflection;
       data[i * 4 + 1] = value + reflection;
       data[i * 4 + 2] = value - 26 + reflection;
@@ -290,13 +291,12 @@
   // down the near face before it thickens and stops.
   function garlic(t, span, tilt = 0, wrapped = false) {
     if (t <= 0) return;
-    const end = ease(t, .16, .91);
+    const end = ease(t, .21, .905);
     const point = u => {
-      const a = 24 * u + 1.17 * Math.sin(9 * u) + .27 * Math.sin(37 * u);
-      const across = .83 * (u - .5) + .018 * Math.sin(13 * u);
-      if (!wrapped) return [across, .063 * Math.sin(a) + .033 * Math.cos(10 * u) + .04 * across];
-      const near = (1 - Math.cos(a)) / 2;
-      return [-.339 + .685 * u - .092 * near + .016 * Math.sin(16 * u), -.188 + .085 * u + (.103 + .029 * Math.sin(8 * u)) * near];
+      const across = .77 * (u - .5) + .014 * Math.sin(17 * u);
+      const uneven = .025 * Math.sin(12 * u) + .012 * Math.cos(21 * u);
+      if (!wrapped) return [across, uneven + .023 * Math.sin(6 * u)];
+      return [-.339 + .645 * u, -.151 + .073 * u + uneven];
     };
     const key = wrapped + '/' + end;
     if (end > 0 && key !== cachedPour) {
@@ -304,18 +304,19 @@
       surface.fill(0);
       for (let i = 0; i <= Math.ceil(end * 480); i++) {
         const u = Math.min(i / 480, end);
-        const r = .013 + .0037 * Math.cos(23 * u) + .002 * Math.sin(57 * u);
+        // A spoon leaves broader puddles where the hand slows down.
+        const r = .016 + .014 * Math.cos(11 * u) ** 4 + .004 * Math.sin(47 * u);
         bead(...point(u), r * (wrapped ? 1 : 1.17));
       }
-      const runs = wrapped ? [[.095,.047], [.427,.111], [.69,.062], [.872,.09]] :
-        [[.075,.05], [.39,.048], [.761,.052]];
+      const runs = wrapped ? [[.061,.072], [.289,.133], [.374,.067], [.584,.151], [.833,.14], [.93,.086]] :
+        [[.075,.05], [.29,.086], [.565,.057], [.88,.09]];
       for (const [at, length] of runs) {
-        const growth = ease(end, at, at + .22);
+        const growth = ease(end, at, Math.min(1, at + .22));
         if (!growth) continue;
         const [x0, y0] = point(at);
         const tip = v => [x0 - length * (.46 * v - .12 * v * v) + .004 * Math.sin(v * 8), y0 + length * v];
-        for (let i = 0; i <= growth * 60; i++) bead(...tip(i / 60), .011 - .003 * i / 60);
-        bead(...tip(growth), .01 + .006 * growth);
+        for (let i = 0; i <= growth * 60; i++) bead(...tip(i / 60), .021 - .009 * i / 60 + .003 * Math.sin(i * .19 + at * 7));
+        bead(...tip(growth), .014 + .008 * growth);
       }
       shadeCream();
     }
@@ -327,9 +328,10 @@
       ctx.shadowOffsetY = span * .005;
       ctx.drawImage(creamLayer, -.5, -.25, 1, .5);
       ctx.shadowColor = 'transparent';
-      for (let i = 0; i < 34 * end; i++) {
-        const [px, py] = point(i / 34);
-        draw(i % 3 ? 'pepper' : 'chili', px, py + .006 * Math.sin(i * 31), .005, i);
+      for (let i = 0; i < 78 * end; i++) {
+        const [px, py] = point((i + .45 * Math.sin(i * 47)) / 78);
+        const scatter = Math.cos(i * 79.8);
+        draw(i % 6 ? 'pepper' : 'chili', px + .005 * Math.sin(i * 18), py + .013 * scatter, .0034 + .0015 * Math.sin(i * 35), i);
       }
       ctx.restore();
     }
@@ -340,42 +342,56 @@
     ctx.restore();
   }
 
-  // Gravity stretches the stream. The upper end follows the hand while
-  // the landing point follows slightly later. Release leaves a last bead.
-  function pour(t, span, tilt, reach = height / span) {
+  // Anchor the stream to the spoon lip. A short delay between release
+  // and contact lets the last drops separate under gravity.
+  function pour(t, span, tilt) {
     if (t <= 0 || t >= 1) return;
+    const enter = ease(t, 0, .14);
+    const leave = ease(t, .895, 1);
+    const reach = .255 + .037 * Math.sin(11 * t);
+    const drift = .055 * Math.sin(9 * t) + .038;
     ctx.save();
     ctx.rotate(-tilt);
     ctx.scale(span, span);
-    const release = range(t, .88, .985);
-    const bottom = reach * (1 - range(t, 0, .16) ** 2);
-    const top = reach * (1 - release ** 2);
-    const flow = u => .095 * Math.sin(13 * u) + .032 * Math.sin(29 * u + .7);
-    const stream = new Path2D();
-    const steps = 32;
-    const edge = (i, side) => {
-      const h = mix(bottom, top, i / steps);
-      const delay = .23 * (1 - Math.sqrt(Math.max(0, 1 - h / reach)));
-      const sway = 1.45 * (flow(t + delay) - flow(t)) + .062 * h * Math.sin(t * 7);
-      const r = (.009 + .004 * h / reach + .008 * Math.exp(-h * 23))
-        * (1 + .15 * Math.sin(38 * (t + delay))) * (1 - .65 * release);
-      return [sway + side * r, -h];
+    const fall = range(t, .1, .21);
+    const release = range(t, .805, .905);
+    const edge = (fraction, side) => {
+      const h = mix(1 - fall * fall, 1 - release * release, fraction);
+      const sway = drift * h * h + .009 * Math.sin(h * 6 + t * 16) * h * (1 - h);
+      const neck = .009 + .008 * h ** 7 + .006 * (1 - h) ** 5;
+      const r = neck * (1 + .22 * Math.sin(16 * h + t * 49)) * (1 - .7 * release);
+      return [sway + side * r, -h * reach];
     };
-    for (let i = 0; i <= steps; i++) stream.lineTo(...edge(i, 1));
-    for (let i = steps; i >= 0; i--) stream.lineTo(...edge(i, -1));
-    stream.closePath();
-    ctx.fillStyle = '#f8e9c8';
-    ctx.fill(stream);
-    ctx.beginPath();
-    for (let i = 0; i <= steps; i++) ctx.lineTo(...edge(i, -.52));
-    ctx.strokeStyle = '#fffdf2';
-    ctx.lineWidth = .004;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(...edge(0, 0), .014, .021, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff5dc';
-    ctx.globalAlpha *= 1 - ease(t, .96, 1);
-    ctx.fill();
+    if (fall && release < 1) {
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) ctx.lineTo(...edge(i / 32, 1));
+      for (let i = 32; i >= 0; i--) ctx.lineTo(...edge(i / 32, -1));
+      ctx.closePath();
+      const cream = ctx.createLinearGradient(0, 0, drift, -reach);
+      cream.addColorStop(0, '#fff5dd');
+      cream.addColorStop(.72, '#f6e7cf');
+      cream.addColorStop(1, '#e2c599');
+      ctx.fillStyle = cream;
+      ctx.fill();
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) ctx.lineTo(...edge(i / 32, -.48));
+      ctx.strokeStyle = '#fffaf0';
+      ctx.lineWidth = .005;
+      ctx.stroke();
+    }
+    for (const age of [fall, range(t, .836, .932), range(t, .872, .96)]) {
+      if (!age || age === 1) continue;
+      ctx.beginPath();
+      ctx.ellipse(drift * (1 - age), -reach * (1 - age * age), .013, .019, .12, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fff0da';
+      ctx.fill();
+    }
+    ctx.translate(drift + .3 * (1 - enter + leave), -reach + .017 - .12 * (1 - enter + leave));
+    ctx.rotate(.08 + .31 * (1 - enter + leave) - .06 * Math.sin(8 * t));
+    ctx.scale(-1, 1);
+    ctx.globalAlpha *= enter * (1 - leave);
+    const width = .79;
+    draw('spoon', -.352 * width, -.243 * width, width);
     ctx.restore();
   }
 
@@ -741,6 +757,7 @@
         await Promise.all([
           fireEffects.load(),
           poster.decode(),
+          loadSheet('spoon', ['spoon']),
           loadSheet('steel', ['knife', 'salt', 'pepper', 'chili']),
           loadSheet('pita', ['bread', 'lamb']),
           loadSheet('rings', ['ring0', 'ring1', 'ring2']),

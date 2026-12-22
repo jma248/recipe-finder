@@ -20,7 +20,7 @@ test('homepage, Explore and browser assets load from the public root', async () 
     ['/images/cooking/kitchen-backdrop.jpg', 'image/jpeg'],
     ...['falling-ingredients', 'ingredient-states', 'empty-pitcher']
       .map(name => ['/images/cooking/' + name + '.webp', 'image/webp']),
-    ...['sirloin', 'grill', 'feast', 'feast-small', 'whole-steak', 'flatbread', 'flatbread-small', 'carving', 'fire', 'roast', 'roast-small', 'rolled', 'rolled-small', 'drenched', 'drenched-small', 'pita', 'pita-small', 'ceramic', 'ceramic-small', 'rings', 'rings-small', 'steel', 'steel-small', 'herbs', 'herbs-small', 'parts', 'finish', 'atmos', 'parts-small', 'finish-small', 'atmos-small']
+    ...['sirloin', 'grill', 'feast', 'feast-small', 'whole-steak', 'flatbread', 'flatbread-small', 'carving', 'fire', 'roast', 'roast-small', 'rolled', 'rolled-small', 'drenched', 'drenched-small', 'pita', 'pita-small', 'ceramic', 'ceramic-small', 'rings', 'rings-small', 'steel', 'steel-small', 'spoon', 'spoon-small', 'herbs', 'herbs-small', 'parts', 'finish', 'atmos', 'parts-small', 'finish-small', 'atmos-small']
       .map(name => ['/images/cooking/' + name + '.webp', 'image/webp'])
   ]) {
     const response = await fetch(base + path);
