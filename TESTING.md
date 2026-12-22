@@ -230,3 +230,57 @@ The autoplay and steak homepage checks above describe previous releases.
 | SOF-18 | Blade contact and timed roll | Scroll through the three cuts, stop at 55.1% of the story for four seconds and reverse. | Blade remains in front of the cut, bread rolls first and the wrapped sandwich lands automatically. | Inspected cut, partial roll, closed wrap and landing in Chrome at 390 and 1200 px. Browser checks passed at 320, 390 and 1200 px. | Pass |
 | SOF-19 | Pita continuity (historical, superseded by SOF-20) | Stop after the pour, inspect rolling, landing and final sauce, then reverse. Check Chrome resource loads for rolled and garlic-wrap WebP files. | The original pita and dressed filling remain in use through plating. | Neither finished-wrap image loaded in the checks at 320, 390 and 1200 px. Inspected desktop and 390 px frames through the final drizzle. | Pass |
 | SOF-20 | Restored toasted wrap | Stop after the first pour, wait for landing, then scroll to the final drizzle. | The toasted wrap and drizzle from 5627131 return. | Confirmed the animation script matches 5627131 and inspected the restored wrap in Chrome at 1200 and 390 px. | Pass |
+
+
+
+
+## Final Production Testing — SOFRAH by Jana
+
+**Date:** December 21, 2026  
+**Environment:** macOS, Google Chrome, Node.js and Vercel  
+**Live website:** https://recipe-finder-7e6w.vercel.app
+
+### Automated Regression Testing
+
+Ran `npm test` after the final website updates.
+
+- Total tests: 14
+- Passed: 14
+- Failed: 0
+- Skipped: 0
+- Success rate: 100%
+
+### Live API Testing
+
+| Test | Observed result | Status |
+|---|---|---|
+| Valid ingredient search | Searching for chicken returned Chicken Over Rice and Chicken Shawarma with recipe information, match percentages and missing ingredients. | Pass |
+| Empty ingredient input | Enter at least one ingredient to find recipes. | Pass |
+| Invalid ingredient input | Server rejected numerical input and displayed ingredient formatting instructions. | Pass |
+| Nonexistent recipe | Recipe not found. | Pass |
+
+### Lighthouse Testing
+
+Lighthouse was used to evaluate the live Vercel deployment.
+
+| Category | Desktop | Mobile |
+|---|---:|---:|
+| Performance | 99 | 93 |
+| Accessibility | 100 | Not recorded |
+| Best Practices | 100 | Not recorded |
+| SEO | 91 | Not recorded |
+
+All recorded Lighthouse scores were within the green range.
+
+### Deployment Verification
+
+- GitHub push completed successfully.
+- Public Vercel website loaded successfully.
+- Express API returned recipe data from the live deployment.
+- Server validation returned appropriate error messages.
+
+### Conclusion
+
+The final version of SOFRAH by Jana passed all 14 automated tests and all four live API response checks. The website also achieved strong Lighthouse scores despite including interactive animations, visual effects and audio features.
+
+Physical device testing and any remaining manual checks are tracked separately in the previous sections of this report.
