@@ -392,7 +392,7 @@ input, textarea, select { border-color: #897360; }
   letter-spacing: .15em;
   text-transform: uppercase;
 }
-#motion-toggle { border-radius: 50%; width: 44px; height: 44px; color: var(--ink); background: #100f0e80; border: 1px solid #b7a189; }
+#replay-story, #motion-toggle { border-radius: 50%; width: 44px; height: 44px; color: var(--ink); background: #100f0e80; border: 1px solid #b7a189; }
 .timeline { height: 1px; background: #fff0d74d; flex: 1; }
 .timeline::before { content: ""; display: block; width: 100%; height: 2px; background: var(--amber); transform-origin: left; transform: scaleX(var(--progress,.02)); }
 @media (prefers-reduced-motion: no-preference) {

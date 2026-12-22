@@ -11,6 +11,7 @@
   <script src="/substitutions.js" defer></script>
   <script src="/ingredients.js" defer></script>
   <script src="/cook-mode.js" defer></script>
+  <script src="/fire-effects.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/spit.js" defer></script>
   <script src="/cooking.js" defer></script>
@@ -41,10 +42,11 @@
           <a class="button" href="#kitchen">Find My Recipe <span aria-hidden="true">↓</span></a>
         </div>
         <div class="story-controls" hidden>
-          <button type="button" id="motion-toggle" aria-label="Pause ambient motion">Ⅱ</button>
+          <button type="button" id="motion-toggle" aria-label="Pause cooking story">Ⅱ</button>
+          <button type="button" id="replay-story" aria-label="Replay cooking story">↻</button>
           <span id="chapter">01 / 05 · The Grill</span>
           <div class="timeline" aria-hidden="true"></div>
-          <span class="scroll-hint">Scroll to slice ↓</span>
+          <span class="scroll-hint">Auto · scroll to take over</span>
         </div>
       </div>
     </section>

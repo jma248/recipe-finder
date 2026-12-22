@@ -1,5 +1,4 @@
-// One scroll position drives the whole recipe. Only the fire, steam and
-// rotations use elapsed time, so reversing a scroll also reverses each action.
+// Auto-play moves the same scroll position the visitor can control manually.
 (() => {
   const story = document.querySelector('.story');
   const stage = story.querySelector('.stage');
@@ -33,6 +32,24 @@
   let width, height, size, x, y, roastHeight, distance, rotation;
   let visible = true, paused = false, loaded = false, last = 0, time = 0, frame = 0;
   let scene = -1;
+  let automatic = !location.hash && scrollY === 0 && !reduce.matches;
+  let playhead = 0;
+  const duration = 18000;
+  const replay = story.querySelector('#replay-story');
+
+  function manual() {
+    automatic = false;
+    toggle.textContent = '▶';
+    toggle.setAttribute('aria-label', 'Play cooking story');
+    hint.textContent = 'Scroll to explore ↓';
+  }
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    window.addEventListener(event, e => {
+      if (controls.contains(e.target) && event !== 'wheel' && event !== 'touchstart') return;
+      if (automatic) manual();
+    }, { passive: true });
+  }
+  window.addEventListener('hashchange', manual);
 
   function measure() {
     width = stage.clientWidth;
@@ -76,11 +93,7 @@
       draw('fire', x + size * (.12 + Math.cos(phase) * .03), y + size * (.36 - .02 * flutter),
         size * (1.58 - i * .3), -.08 + .06 * i, intensity * (.25 + .045 * flutter), 1 + flutter * .09);
     }
-    for (let i = 0; i < 2; i++) {
-      const phase = (time * .075 + i * .5) % 1;
-      draw('smoke', x - size * .22 * phase, y - size * .55 * phase, size * (1.2 + phase),
-        -.12 * phase, .19 * Math.sin(Math.PI * phase));
-    }
+    fireEffects.steam(ctx, x, y, size * 1.35, time, .33);
     ctx.lineCap = 'round';
     for (let i = 1; i <= (light.matches ? 28 : 68); i++) {
       const age = (i * .618 + time * (.062 + (i % 8) * .014)) % 1;
@@ -98,11 +111,24 @@
     ctx.restore();
   }
 
-  function carve(p, lift) {
-    const slice = ease(p, .083, .27);
-    const opacity = ease(p, .035, .11) * (1 - ease(p, .26, .34));
-    draw('knife', x + size * (.24 + .23 * (1 - opacity) - .08 * slice),
-      y - lift + roastHeight * (-.35 + .74 * slice), size * .83, -.47 + .33 * slice, opacity);
+  const impacts = [.115, .176, .237];
+  function cutHeight(i) {
+    return y + roastHeight * (-.19 + i * .21 - 1.28 * ease(impacts[i], .214, .395));
+  }
+
+  function carve(p) {
+    if (p < .055 || p > .31) return;
+    const cut = p < .14 ? 0 : p < .201 ? 1 : 2;
+    const phase = p - impacts[cut];
+    const contact = ease(phase, -.024, .003);
+    const recoil = ease(phase, .003, .025);
+    const drop = contact - recoil;
+    const height = cut === 0 ? cutHeight(0) : mix(cutHeight(cut - 1), cutHeight(cut), ease(phase, -.036, -.012));
+    ctx.save();
+    ctx.globalAlpha = ease(p, .055, .09) * (1 - ease(p, .255, .31));
+    fireEffects.knife(ctx, x + size * (.18 - .18 * drop + .38 * (1 - ctx.globalAlpha)),
+      height - size * .255 * (1 - drop), size * .86, -.51 + .28 * drop, range(phase, -.005, .023));
+    ctx.restore();
   }
 
   function assemble(p, top) {
@@ -134,14 +160,16 @@
     // Each shaving leaves the blade at its own height, then accelerates
     // toward a fixed place on the bread as the camera follows the pile.
     for (let i = 0; i < 17; i++) {
-      const release = .105 + i * .009;
-      const t = range(p, release, .355 + (i % 6) * .024);
+      const cut = i % 3;
+      const release = impacts[cut] + .0016 * Math.floor(i / 3);
+      const t = range(p, release, .365 + cut * .036 + (i % 5) * .012);
       if (!t) continue;
-      const from = y + roastHeight * (-.35 + .74 * ease(release, .083, .27) - 1.28 * ease(release, .16, .395));
+      const from = cutHeight(cut);
       const offset = ((i * 7) % 17 - 8) * .035;
-      const left = x + size * (mix(-.04, offset, t) + .09 * Math.sin(t * Math.PI + i) * (1 - t));
+      const left = x + size * (mix(.02 * Math.sin(i), offset, t) + .105 * Math.sin(t * Math.PI) * Math.cos(i));
       const target = y + size * (.034 * Math.cos(i * 3)) + (top - y) * ease(t, .68, 1);
-      const level = mix(from, target, t * t) + size * .16 * Math.sin(t * Math.PI) * Math.cos(3 * i);
+      const fall = 1 - (1 - t) ** 2;
+      const level = mix(from, target, fall * fall) + size * .12 * Math.sin(t * Math.PI * 2) * Math.sin(3 * i);
       draw(i % 4 ? 'strip' : 'lamb', left, level, size * (i % 4 ? .15 : .194),
         (1 - t) * (i % 2 ? 4 : -4) + .32 * Math.sin(i), fade * clamp(t * 10));
     }
@@ -153,33 +181,6 @@
     }
     flap(1, lower);
     flap(-1, upper);
-  }
-
-  function sauce(progress, span) {
-    if (!progress) return;
-    const path = new Path2D();
-    let endX, endY;
-    const points = Math.ceil(progress * 180);
-    for (let i = 0; i <= points; i++) {
-      const t = Math.min(progress, i / 180);
-      endX = span * (-.39 + .66 * t + .026 * Math.sin(t * Math.PI * 12) + .007 * Math.sin(t * 24));
-      endY = span * (.014 + (.078 + .012 * Math.sin(15 * t)) * Math.sin(t * Math.PI * 12));
-      path.lineTo(endX, endY);
-    }
-    ctx.lineCap = 'round';
-    if (progress < 1) {
-      ctx.strokeStyle = '#fff1cb';
-      ctx.lineWidth = span * .009 * Math.min(1, (1 - progress) * 24);
-      ctx.beginPath();
-      ctx.moveTo(endX + span * .24, endY - span * 1.35);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-    }
-    for (const [color, weight] of [['#4b251a80', .019], ['#edd9ad', .015], ['#fff8e4', .009]]) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(1, span * weight);
-      ctx.stroke(path);
-    }
   }
 
   function serve(p, top) {
@@ -202,16 +203,9 @@
     ctx.ellipse(0, size * .06, span * .5, span * .142, 0, 0, Math.PI * 2);
     ctx.fill();
     draw('wrap', 0, 0, span);
-    sauce(range(p, .872, .977), span);
+    fireEffects.pour(ctx, range(p, .854, .988), span);
     ctx.restore();
-    if (p > .84) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      const drift = time * .65;
-      draw('smoke', x + size * .06 * Math.sin(drift), center - size * .22, size * .8,
-        -.1 * Math.sin(drift), .35 * ease(p, .84, .93), 1.3 + .18 * Math.cos(drift));
-      ctx.restore();
-    }
+    fireEffects.steam(ctx, x, center, size, time, .58 * ease(p, .82, .93));
   }
 
   function paint(now) {
@@ -219,17 +213,23 @@
     if (!visible || document.hidden || !loaded || reduce.matches) return;
     const elapsed = now - last;
     if (!paused && elapsed < (light.matches ? 41 : 32)) return request();
-    if (!paused) time += Math.min(80, elapsed) / 1000;
+    const delta = Math.min(80, elapsed);
+    if (!paused) time += delta / 1000;
+    if (automatic && !paused) {
+      playhead = Math.min(1, playhead + delta / duration);
+      window.scrollTo({ top: Math.round(playhead * distance), behavior: 'instant' });
+      if (playhead === 1) manual();
+    }
     last = now;
     const p = clamp(-story.getBoundingClientRect().top / distance);
     const current = [ .085, .32, .555, .785 ].filter(edge => p >= edge).length;
     if (scene !== current) {
       chapter.textContent = '0' + (current + 1) + ' / 05 · ' + labels[current];
-      hint.textContent = ['Scroll to slice ↓', 'Scroll to assemble ↓', 'Scroll to fold ↓', 'Scroll to serve ↓', 'Explore recipes ↓'][current];
+      hint.textContent = automatic ? 'Auto · scroll to take over' : 'Scroll to explore ↓';
       scene = current;
     }
     controls.style.setProperty('--progress', .02 + .98 * p);
-    const lift = roastHeight * 1.28 * ease(p, .16, .395);
+    const lift = roastHeight * 1.28 * ease(p, .214, .395);
     const top = y + size * (1.05 * (1 - ease(p, .22, .435)) - .14 * ease(p, .665, .735));
     roast.style.transform = 'translate(-50%, calc(-50% - ' + lift + 'px))';
     roast.style.opacity = 1 - ease(p, .315, .39);
@@ -237,7 +237,7 @@
     firelight.style.opacity = .82 - .49 * ease(p, .21, .47) + .16 * ease(p, .8, 1);
     ctx.clearRect(0, 0, width, height);
     atmosphere(p);
-    carve(p, lift);
+    carve(p);
     assemble(p, top);
     serve(p, top);
     if (!paused) request();
@@ -258,6 +258,7 @@
 
   async function syncMotion() {
     if (reduce.matches) {
+      manual();
       story.classList.remove('playing');
       controls.hidden = true;
       poster.hidden = false;
@@ -271,6 +272,7 @@
     if (!loaded) {
       try {
         await Promise.all([
+          fireEffects.load(),
           poster.decode(),
           loadSheet('parts', ['bread', 'knife', 'lamb', 'strip', 'onion']),
           loadSheet('finish', ['wrap', 'plate']),
@@ -287,6 +289,7 @@
       }
       loaded = true;
     }
+    if (scrollY > 0 || location.hash) manual();
     controls.hidden = false;
     canvas.hidden = false;
     roast.querySelector('canvas').hidden = !rotation;
@@ -294,12 +297,27 @@
     measure();
   }
 
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    toggle.textContent = paused ? '▶' : 'Ⅱ';
-    toggle.setAttribute('aria-label', paused ? 'Resume ambient motion' : 'Pause ambient motion');
+  function play(position) {
+    playhead = position;
+    last = performance.now();
+    paused = false;
+    automatic = true;
+    scene = -1;
+    toggle.textContent = 'Ⅱ';
+    toggle.setAttribute('aria-label', 'Pause cooking story');
     request();
+  }
+  toggle.addEventListener('click', () => {
+    if (!automatic) {
+      const current = clamp(scrollY / distance);
+      play(current > .999 ? 0 : current);
+    } else {
+      paused = true;
+      manual();
+      request();
+    }
   });
+  replay.addEventListener('click', () => play(0));
   new IntersectionObserver(([entry]) => {
     // An anchor jump can leave the bottom edge touching the viewport.
     visible = entry.intersectionRatio > 0;

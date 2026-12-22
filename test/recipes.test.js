@@ -15,12 +15,12 @@ test('homepage, Explore and browser assets load from the public root', async () 
   for (const [path, type] of [
     ['/', 'text/html'], ['/recipes.html', 'text/html'], ['/style.css', 'text/css'],
     ['/app.js', 'javascript'], ['/cooking.js', 'javascript'],
-    ['/spit.js', 'javascript'],
+    ['/spit.js', 'javascript'], ['/fire-effects.js', 'javascript'],
     ['/pancakes.js', 'javascript'],
     ['/images/cooking/kitchen-backdrop.jpg', 'image/jpeg'],
     ...['falling-ingredients', 'ingredient-states', 'empty-pitcher']
       .map(name => ['/images/cooking/' + name + '.webp', 'image/webp']),
-    ...['fire', 'spit', 'parts', 'finish', 'atmos', 'parts-small', 'finish-small', 'atmos-small']
+    ...['carving', 'fire', 'spit', 'parts', 'finish', 'atmos', 'parts-small', 'finish-small', 'atmos-small']
       .map(name => ['/images/cooking/' + name + '.webp', 'image/webp'])
   ]) {
     const response = await fetch(base + path);
