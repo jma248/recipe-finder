@@ -253,14 +253,24 @@
   coating.height = layerWidth / 2;
   let lastPour = '';
 
-  // Each entry follows a pour from the crown to the lower edge of the
-  // curved bread, in the same 500-unit coordinates as the other food layers.
+  // Cubic paths in the texture's 500-unit coordinate system. The first
+  // point is at the crown, the last curls under the shaded side.
   const ribbons = [
-    [72, 5, 14, 89], [118, 9, 37, 133], [164, 15, 68, 146],
-    [218, 20, 117, 169], [274, 23, 158, 187], [326, 27, 203, 196],
-    [377, 30, 257, 209], [417, 43, 318, 174], [426, 109, 361, 179],
-    [439, 149, 467, 202]
+    [95, 6, 57, 4, -17, 86, 15, 122],
+    [141, 11, 94, 6, 4, 106, 49, 142],
+    [181, 15, 121, 20, 51, 125, 91, 160],
+    [232, 19, 172, 23, 88, 124, 139, 178],
+    [277, 23, 224, 24, 119, 143, 191, 194],
+    [330, 26, 275, 25, 157, 160, 243, 209],
+    [389, 32, 325, 15, 219, 160, 302, 228]
   ];
+
+  function curvePoint(path, t, axis) {
+    const s = 1 - t;
+    return s ** 3 * path[axis] + 3 * s * s * t * path[axis + 2]
+      + 3 * s * t * t * path[axis + 4] + t ** 3 * path[axis + 6];
+  }
+
   const runoff = document.createElement('canvas');
   runoff.width = layerWidth;
   runoff.height = layerWidth / 2;
@@ -269,7 +279,7 @@
   function coatWrap(travel, t) {
     const c = paintSauce;
     c.drawImage(sources.coated, -.5, -.25, 1, .5);
-    if (t >= .99) return;
+
     // Overlapping soft strokes expose only the areas reached by the liquid.
     // Compute from absolute progress so the flow also works in reverse.
     wet.save();
@@ -280,25 +290,21 @@
     wet.shadowColor = '#fff';
     wet.shadowBlur = layerWidth * .009;
     const head = travel * (ribbons.length - 1);
-    for (const [i, [ax, ay, bx, by]] of ribbons.entries()) {
-      const age = head - i + .12 + 2.7 * ease(t, .905, .99);
+    for (const [i, path] of ribbons.entries()) {
+      const age = head - i + .08 + 2.1 * ease(t, .905, .996);
       if (age <= 0) break;
-      const run = range(age, 0, 1.45 + .23 * Math.sin(i * 5));
-      const length = 1 - (1 - run) ** 1.45;
-      wet.globalAlpha = ease(age, 0, .31);
-      wet.lineWidth = 15 + 49 * ease(age, .22, 2.6);
+      // Accelerate over the crest, then taper off at the underside.
+      const length = ease(age, 0, 1.32 + .11 * i);
+      wet.globalAlpha = ease(age, 0, .21);
+      wet.lineWidth = 17 + 14 * ease(age, 0, 1);
       wet.beginPath();
-      wet.moveTo(ax, ay);
-      for (let j = 1; j <= 12; j++) {
-        const v = length * j / 12;
-        wet.lineTo(mix(ax, bx, v) - 9 * Math.sin(Math.PI * v), mix(ay, by, v));
+      wet.moveTo(path[0], path[1]);
+      for (let j = 1; j <= 28; j++) {
+        const v = length * j / 28;
+        wet.lineTo(curvePoint(path, v, 0), curvePoint(path, v, 1));
       }
       wet.stroke();
     }
-    // Soften the last few edges without a sudden texture change.
-    wet.globalAlpha = ease(t, .944, .99);
-    wet.fillStyle = '#fff';
-    wet.fillRect(0, 0, 500, 250);
     wet.restore();
     c.globalCompositeOperation = 'destination-in';
     c.drawImage(runoff, -.5, -.25, 1, .5);
@@ -312,8 +318,8 @@
     const head = u * (ribbons.length - 1);
     const i = Math.min(Math.floor(head), ribbons.length - 2);
     const lip = axis => mix(ribbons[i][axis], ribbons[i + 1][axis], head - i) / 500;
-    const across = wrapped ? lip(0) - .53 : -.413 + .826 * u;
-    const along = wrapped ? lip(1) - .219 + .012 * Math.sin(23 * u)
+    const across = wrapped ? lip(0) - .51 : -.413 + .826 * u;
+    const along = wrapped ? lip(1) - .243 + .006 * Math.sin(23 * u)
       : -.015 + .063 * Math.sin(19 * u + .5);
 
     if (u > 0 && lastPour !== key) {
