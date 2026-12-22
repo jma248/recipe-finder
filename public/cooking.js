@@ -432,33 +432,6 @@
     ctx.restore();
   }
 
-  // Project the toasted underside around the filling. Each band moves
-  // up the near face and over the crown as the contact angle increases.
-  function rollBread(roll, span) {
-    const img = sources.wrap;
-    const bands = light.matches ? 48 : 80;
-    const radius = span * .25;
-    const arc = Math.PI * (.65 * roll + .35 * ease(roll, 0, 1));
-    const curl = Math.sin(Math.PI * roll) ** 2;
-    const base = radius * (.37 + .63 * ease(roll, .39, .9));
-    const depth = radius * (.82 + .18 * ease(roll, .38, .88));
-    // Tight inner turn expands to the full radius as the seam closes.
-    const project = a => base - depth * (1 - Math.cos(a)) * (1 - .24 * curl * (1 - a / arc));
-    const texture = a => (1 + Math.cos(Math.PI - arc + a)) * .5;
-    for (let i = 0; i < bands; i++) {
-      const a = arc * i / bands;
-      const b = arc * (i + 1) / bands;
-      const src = texture(b) * img.height;
-      const rows = texture(a) * img.height - src;
-      const y0 = project(b);
-      const dy = project(a) - y0;
-      if (rows < .005 || dy < .005) continue;
-      const width = span * (.63 + .37 * ease(roll, .42, .87) - .04 * (1 - roll) * Math.cos(a));
-      ctx.drawImage(img, 0, src, img.width, rows,
-        -width / 2, y0, width, dy + .55);
-    }
-  }
-
   // Stagger the release and vary lateral speed, tumble and rebound.
   // Each ingredient follows the same path in reverse when scrolling up.
   function toss(i, p, release, duration) {
@@ -492,11 +465,8 @@
   // Capture the dressed bread once, in local coordinates. Every ingredient
   // then travels through exactly the same bend as its patch of bread.
   const dressed = document.createElement('canvas');
-  const tucked = document.createElement('canvas');
-  for (const sheet of [dressed, tucked]) {
-    sheet.width = layerWidth;
-    sheet.height = layerWidth / 2;
-  }
+  dressed.width = layerWidth;
+  dressed.height = layerWidth / 2;
   let capturedSize = 0;
 
   function bundle(p, top) {
@@ -515,54 +485,50 @@
         ctx = screen;
       }
     }
-    const c = tucked.getContext('2d');
-    const w = layerWidth;
-    const h = w / 2;
-    const crease = .324 * w;
-    c.clearRect(0, 0, w, h);
-    c.drawImage(dressed, w / 2 - crease, 0, 2 * crease, h,
-      w / 2 - crease, 0, 2 * crease, h);
-    // Curl the ends inward around the meat, one slightly ahead of the other.
-    for (const side of [-1, 1]) {
-      const bend = ease(p, side < 0 ? .584 : .595, side < 0 ? .636 : .647);
-      let edge = crease;
-      const strip = (w / 2 - crease) / 28;
-      c.save();
-      c.translate(w / 2, 0);
-      c.scale(side, 1);
-      for (let i = 0; i < 28; i++) {
-        const angle = Math.PI * (bend + .27 * Math.sin(Math.PI * bend) * (i / 28 - .5));
-        const dx = strip * Math.cos(angle);
-        const lift = .39 * (crease + i * strip - edge) + .045 * w * Math.sin(angle) * i / 28;
-        c.save();
-        c.translate(edge, -lift);
-        c.scale(side * Math.sign(dx || 1), 1);
-        const from = w / 2 + side * (crease + i * strip) - (side < 0 ? strip : 0);
-        c.drawImage(dressed, from, 0, strip, h, side < 0 ? -Math.abs(dx) : 0,
-          0, Math.abs(dx) + .65, h);
-        c.restore();
-        edge += dx;
-      }
-      c.restore();
-    }
-    // The near rim carries the filling up and away over the cylinder.
-    // Rows at the crest foreshorten before disappearing behind it.
-    const roll = ease(p, .631, .717);
-    const bands = light.matches ? 54 : 96;
+    // The right edge winds onto a travelling cylinder. Sample the bread
+    // and all its toppings together until they turn under the seam.
+    const t = ease(p, .584, .729);
+    const seam = .46 - .92 * t;
+    const wind = ease(t, .45, .93);
+    const radius = .125 * Math.sin(Math.PI * t);
+    const bands = light.matches ? 70 : 128;
     ctx.save();
     ctx.translate(x, top);
-    ctx.rotate(.09 * Math.sin(Math.PI * roll));
-    const span = size * (1 - .25 * roll);
-    const rounding = .16 * ease(p, .584, .636);
-    const project = v => size * mix(v, .09 * Math.sin(Math.PI * (v - .16) * 2) - .016, roll);
+    ctx.scale(size, size);
+    const overlap = .5 / size;
+    const bend = u => Math.max(0, u - seam) / Math.max(radius, .0001);
+    const project = u => u <= seam ? u : seam + radius * Math.sin(Math.min(Math.PI / 2, bend(u)));
     for (let i = 0; i < bands; i++) {
-      const v = i / bands * .5 - .25;
-      const start = project(v);
-      const dy = project(v + .5 / bands) - start;
-      if (dy <= 0) continue;
-      const rowWidth = span * (1 - rounding * (v * 4) ** 4);
-      ctx.drawImage(tucked, 0, i * h / bands, w, h / bands,
-        -rowWidth / 2, start, rowWidth, dy + .65);
+      const u = i / bands - .5;
+      const left = project(u);
+      const dx = project(u + 1 / bands) - left;
+      if (dx <= 0) break;
+      const lift = radius * (1 - Math.cos(bend(u)));
+      ctx.drawImage(dressed, i * layerWidth / bands, 0, layerWidth / bands, layerWidth / 2,
+        left + .21 * wind, -.25 + .17 * wind - lift,
+        dx + overlap, .5 - .34 * wind);
+    }
+
+    // The toasted outside turns into view along the same moving edge.
+    // Align the long axis with the plate before releasing the roll.
+    const open = Math.sqrt(ease(t, 0, .27));
+    const align = ease(t, .22, 1);
+    const breadth = .44 * Math.sqrt(t) * ease(t, 0, .16);
+    const length = (.41 + .47 * align) * open;
+    const axis = mix(seam + breadth * .14, 0, align);
+    ctx.translate(axis, -radius * .34);
+    ctx.rotate(-Math.PI / 2 * (1 - align));
+    const img = sources.wrap;
+    const arc = Math.PI * Math.sqrt(t);
+    for (let i = 0; i < bands && t > 0; i++) {
+      const a = arc * i / bands;
+      const b = arc * (i + 1) / bands;
+      const src = (1 - Math.cos(a)) * img.height / 2;
+      const rows = (Math.cos(a) - Math.cos(b)) * img.height / 2;
+      const start = -.5 * breadth + breadth * (1 - Math.cos(a)) / (1 - Math.cos(arc));
+      const dy = breadth * (Math.cos(a) - Math.cos(b)) / (1 - Math.cos(arc));
+      if (rows > 0 && dy > 0) ctx.drawImage(img, 0, src, img.width, rows,
+        -length / 2, start, length, dy + overlap);
     }
     ctx.restore();
   }
@@ -700,9 +666,7 @@
   }
 
   function serve(p, { center, plateY, drop, land }) {
-    if (p < .55) return;
-    const roll = range(p, .612, .729);
-    if (!roll) return;
+    if (p < .729) return;
     // Project the circular turntable into the camera's low viewing angle.
     const turn = ease(p, .864, 1) * (.4 + .09 * Math.sin(time * .42));
     const tilt = Math.atan2(.39 * Math.sin(turn), Math.cos(turn)) * land;
@@ -725,13 +689,8 @@
     ctx.beginPath();
     ctx.ellipse(0, span * .145, span * .49, span * .073, .08, 0, Math.PI * 2);
     ctx.fill();
-    if (roll < 1) {
-      ctx.rotate(.09 * Math.sin(Math.PI * ease(p, .631, .717)));
-      rollBread(roll, span);
-    } else {
-      draw('wrap', 0, 0, span);
-      garlic(range(p, .862, .994), span, tilt, true);
-    }
+    draw('wrap', 0, 0, span);
+    garlic(range(p, .862, .994), span, tilt, true);
     ctx.translate(-span * .055, -span * .103);
 
     for (let i = 0; i < 9; i++) {
@@ -744,10 +703,19 @@
     fireEffects.steam(ctx, x, center, size, time, .83 * ease(p, .82, .93));
   }
 
+  let previousScroll = 0;
+  let landing = null;
   function paint(now) {
     frame = 0;
     if (!visible || document.hidden || !loaded || reduce.matches) return;
-    const target = clamp(-story.getBoundingClientRect().top / distance);
+    const scroll = clamp(-story.getBoundingClientRect().top / distance);
+    // Finish the drop even if the wheel stops at the seam. Feeding the
+    // camera target through the same smoothing keeps reverse scroll continuous.
+    if (scroll < previousScroll || scroll >= .882 || progress === null) landing = null;
+    else if (previousScroll < .686 && scroll >= .686) landing = now;
+    previousScroll = scroll;
+    const target = landing === null ? scroll :
+      Math.max(scroll, mix(.686, .882, range(now - landing, 0, 1050)));
     // Limit ambient redraws while keeping every scroll frame responsive.
     if (progress === target && now - last < 32) return request();
     const elapsed = Math.min(48, now - last);
