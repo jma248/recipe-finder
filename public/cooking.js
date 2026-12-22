@@ -4,7 +4,7 @@
   const story = document.querySelector('.story');
   const stage = story.querySelector('.stage');
   const canvas = document.querySelector('#shawarma');
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');
   if (!ctx) return;
   const roast = story.querySelector('.roast');
   const rear = document.createElement('canvas');
@@ -440,8 +440,8 @@
     const radius = span * .25;
     const arc = Math.PI * (.65 * roll + .35 * ease(roll, 0, 1));
     const curl = Math.sin(Math.PI * roll) ** 2;
-    const base = radius * (.19 + .81 * ease(roll, .37, .9));
-    const depth = radius * (.55 + .45 * ease(roll, .38, .88));
+    const base = radius * (.37 + .63 * ease(roll, .39, .9));
+    const depth = radius * (.82 + .18 * ease(roll, .38, .88));
     // Tight inner turn expands to the full radius as the seam closes.
     const project = a => base - depth * (1 - Math.cos(a)) * (1 - .24 * curl * (1 - a / arc));
     const texture = a => (1 + Math.cos(Math.PI - arc + a)) * .5;
@@ -480,8 +480,8 @@
     for (let i = 0; i < 72; i++) {
       const grain = toss(i, p, .346 + .084 * (i % 13) / 13, .139);
       if (!grain.opacity) continue;
-      const dx = .32 * Math.sin(i * 39) + grain.drift;
-      const dy = .063 + .058 * Math.sin(i * 7) + grain.rise;
+      const dx = .253 * Math.sin(i * 39) + grain.drift;
+      const dy = .038 + .053 * Math.sin(i * 7) + grain.rise;
       const radius = size * (.009 + .003 * (i % 4)) * (1 + grain.rise);
       draw(['salt', 'pepper', 'salt', 'chili', 'pepper'][i % 5],
         x + dx * size, top - dy * size, radius, grain.angle + i, grain.opacity);
@@ -489,132 +489,143 @@
     ctx.restore();
   }
 
-  function assemble(p, top) {
-    if (p < .1 || p >= .729) return;
-    const fold = range(p, .584, .729);
-    // Pull the filling into a tight bundle underneath the rolling surface.
+  // Capture the dressed bread once, in local coordinates. Every ingredient
+  // then travels through exactly the same bend as its patch of bread.
+  const dressed = document.createElement('canvas');
+  const tucked = document.createElement('canvas');
+  for (const sheet of [dressed, tucked]) {
+    sheet.width = layerWidth;
+    sheet.height = layerWidth / 2;
+  }
+  let capturedSize = 0;
+
+  function bundle(p, top) {
+    if (capturedSize !== size) {
+      const screen = ctx;
+      ctx = dressed.getContext('2d');
+      try {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, layerWidth, layerWidth / 2);
+        ctx.translate(layerWidth / 2, layerWidth / 4);
+        ctx.scale(layerWidth / size, layerWidth / size);
+        ctx.translate(-x, -top);
+        fillBread(.584, top);
+        capturedSize = size;
+      } finally {
+        ctx = screen;
+      }
+    }
+    const c = tucked.getContext('2d');
+    const w = layerWidth;
+    const h = w / 2;
+    const crease = .324 * w;
+    c.clearRect(0, 0, w, h);
+    c.drawImage(dressed, w / 2 - crease, 0, 2 * crease, h,
+      w / 2 - crease, 0, 2 * crease, h);
+    // Curl the ends inward around the meat, one slightly ahead of the other.
+    for (const side of [-1, 1]) {
+      const bend = ease(p, side < 0 ? .584 : .595, side < 0 ? .636 : .647);
+      let edge = crease;
+      const strip = (w / 2 - crease) / 28;
+      c.save();
+      c.translate(w / 2, 0);
+      c.scale(side, 1);
+      for (let i = 0; i < 28; i++) {
+        const angle = Math.PI * (bend + .27 * Math.sin(Math.PI * bend) * (i / 28 - .5));
+        const dx = strip * Math.cos(angle);
+        const lift = .39 * (crease + i * strip - edge) + .045 * w * Math.sin(angle) * i / 28;
+        c.save();
+        c.translate(edge, -lift);
+        c.scale(side * Math.sign(dx || 1), 1);
+        const from = w / 2 + side * (crease + i * strip) - (side < 0 ? strip : 0);
+        c.drawImage(dressed, from, 0, strip, h, side < 0 ? -Math.abs(dx) : 0,
+          0, Math.abs(dx) + .65, h);
+        c.restore();
+        edge += dx;
+      }
+      c.restore();
+    }
+    // The near rim carries the filling up and away over the cylinder.
+    // Rows at the crest foreshorten before disappearing behind it.
+    const roll = ease(p, .631, .717);
+    const bands = light.matches ? 54 : 96;
     ctx.save();
     ctx.translate(x, top);
-    ctx.translate(0, -size * .014 * Math.sin(Math.PI * fold));
-    ctx.rotate(.14 * fold);
-    ctx.scale(1 - .44 * fold, 1 - .68 * fold);
-    ctx.translate(-x, -top);
-    const lower = ease(p, .6, .67);
-    const upper = ease(p, .616, .704);
-    const depth = 1.18 + .34 * ease(p, .5, .685);
-    // Rotate the bread in its own plane, then project it at the same
-    // foreshortening as the plate. Stop the spin as the flaps lift.
-    function pita(cx, cy) {
+    ctx.rotate(.09 * Math.sin(Math.PI * roll));
+    const span = size * (1 - .25 * roll);
+    const rounding = .16 * ease(p, .584, .636);
+    const project = v => size * mix(v, .09 * Math.sin(Math.PI * (v - .16) * 2) - .016, roll);
+    for (let i = 0; i < bands; i++) {
+      const v = i / bands * .5 - .25;
+      const start = project(v);
+      const dy = project(v + .5 / bands) - start;
+      if (dy <= 0) continue;
+      const rowWidth = span * (1 - rounding * (v * 4) ** 4);
+      ctx.drawImage(tucked, 0, i * h / bands, w, h / bands,
+        -rowWidth / 2, start, rowWidth, dy + .65);
+    }
+    ctx.restore();
+  }
+
+  function assemble(p, top) {
+    if (p < .1 || p >= .729) return;
+    if (p >= .584) bundle(p, top);
+    else fillBread(p, top);
+  }
+
+  function fillBread(p, top) {
+    const depth = 1.22 + .4 * ease(p, .32, .55);
+    const spin = -Math.PI * 2 * (1 - ease(p, .22, .43));
+    // Offset the underside in camera space, so the lit rim has thickness
+    // even while the top turns in the plane of the bread.
+    ctx.save();
+    ctx.translate(x, top);
+    ctx.globalAlpha = ease(p, .21, .36);
+    const shade = ctx.createLinearGradient(0, size * .09, 0, size * .205);
+    shade.addColorStop(0, '#260d0000');
+    shade.addColorStop(1, '#220700b8');
+    for (let i = 4; i >= 0; i--) {
       ctx.save();
-      ctx.translate(cx, cy);
+      ctx.translate(0, size * i * .005);
       ctx.scale(1, depth * 142 / 500);
-      ctx.rotate(-Math.PI * 2 * (1 - ease(p, .22, .565)));
-      draw('bread', 0, 0, size * .91, 0, ease(p, .21, .36), 500 / 142);
+      ctx.rotate(spin);
+      draw('bread', 0, 0, size * .91, 0, 1, 500 / 142);
       ctx.restore();
     }
-    const hinge = size * .081 * depth;
-    // Project the two outer flaps around parallel fold lines. The middle
-    // stays under the filling, so there is no dissolve through the bread.
-    function flap(side, amount) {
-      // Integrate the bend from the crease outwards. The free rim
-      // rolls over first while the base still supports the filling.
-      const image = sources.bread;
-      const [, sy, sw, sh] = frames.bread;
-      const unit = image.naturalWidth / sw;
-      const h = size * .91 * depth * sh / sw;
-      const bands = light.matches ? 12 : 22;
-      const step = (h / 2 - hinge) / bands;
-      const rows = step * sh * unit / h;
-      let line = top + side * hinge;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x - crease, top - size / 2, 2 * crease, size);
-      ctx.clip();
-      for (let i = 0; i < bands; i++) {
-        const offset = ((i + .5) / bands - .5) * Math.sin(Math.PI * amount);
-        const angle = Math.PI * (amount + .5 * offset);
-        const dy = step * (side * Math.cos(angle) - 1.2 * Math.sin(angle));
-        const row = (sy + sh / 2 + side * hinge * sh / h) * unit
-          + (side > 0 ? i : -i - 1) * rows;
-        ctx.save();
-        ctx.translate(x, line);
-        ctx.scale(1, dy * side < 0 ? -1 : 1);
-        ctx.drawImage(image, 0, row, image.naturalWidth, rows,
-          -size * .455, side > 0 ? 0 : -Math.abs(dy), size * .91, Math.abs(dy) + .5);
-        ctx.restore();
-        line += dy;
-      }
-      ctx.restore();
-    }
-    // Lift both ends about vertical creases, then tuck them over the filling.
-    const left = ease(p, .556, .63);
-    const right = ease(p, .574, .646);
-    const crease = size * .316;
-    function tuck(side, amount) {
-      const angle = amount * Math.PI;
-      ctx.save();
-      ctx.translate(x + side * crease, top);
-      ctx.transform(Math.cos(angle), -.68 * side * Math.sin(angle), 0, 1, 0, 0);
-      ctx.beginPath();
-      ctx.rect(0, -size / 2, side * size * .17, size);
-      ctx.clip();
-      pita(-side * crease, 0);
-      ctx.restore();
-    }
-    if (left) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x - crease - .5, top - size / 2, 2 * crease + 1, size);
-      ctx.clip();
-    }
-    if (!lower && !upper) {
-      pita(x, top);
-    } else {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x - size / 2, top - hinge - 1, size, hinge * 2 + 2);
-      ctx.clip();
-      pita(x, top);
-      ctx.restore();
-      if (lower < .5) flap(1, lower);
-      if (upper < .5) flap(-1, upper);
-    }
-    if (left) {
-      ctx.restore();
-      if (left < .5) tuck(-1, left);
-      if (right < .5) tuck(1, right);
-    }
+    ctx.beginPath();
+    ctx.ellipse(0, size * .018, size * .394, size * depth * .116, 0, 0, Math.PI * 2);
+    ctx.fillStyle = shade;
+    ctx.fill();
+    ctx.restore();
     slice(p, top);
     for (let i = 0; i < 8; i++) {
       const ring = toss(i, p, .311 + i * .012, .154);
-      const dx = .233 * Math.sin(i * 2.42) + ring.drift;
-      const dy = .092 + .029 * Math.cos(i * 2.42) + ring.rise;
+      const dx = .216 * Math.sin(i * 2.42) + ring.drift;
+      const dy = .043 + .055 * Math.cos(i * 2.42) + ring.rise;
+      ctx.save();
+      ctx.shadowColor = 'rgba(35,10,0,' + .68 * (1 - ease(ring.rise, 0, .14)) + ')';
+      ctx.shadowBlur = size * .008;
+      ctx.shadowOffsetY = size * .006;
       draw('ring' + i % 3, x + size * dx, top - size * dy,
         size * (.102 + .02 * (i % 3)), ring.angle + .25 * Math.sin(i),
-        ring.opacity, .71 + .28 * Math.sin(2 * ring.angle + i));
+        ring.opacity, mix(.51 + .06 * Math.cos(i), .71 + .28 * Math.sin(2 * ring.angle + i), ease(ring.rise, 0, .18)));
+      ctx.restore();
     }
     seasoning(p, top);
     // Drizzle the filling before tucking in the near edge.
     ctx.save();
-    // Bound the pour to the exposed center as the side tucks move in.
-    const inset = Math.max(left, right);
-    const sauceWidth = size * (.766 - .112 * inset);
+    const sauceWidth = size * .695;
     ctx.translate(x, top - size * .022);
     garlic(range(p, .455, .582), sauceWidth);
     ctx.restore();
     for (let i = 0; i < 11; i++) {
       const leaf = toss(i + 9, p, .338 + i * .009, .142);
       const flutter = .04 * Math.sin(leaf.angle * 3) * leaf.rise;
-      const left = x + size * (.246 * Math.cos(i * 11) + leaf.drift + flutter);
-      const level = top - size * (.099 + leaf.rise + .035 * Math.cos(i * 7));
+      const left = x + size * (.222 * Math.cos(i * 11) + leaf.drift + flutter);
+      const level = top - size * (.043 + leaf.rise + .067 * Math.cos(i * 7));
       draw(['parsley', 'mint', 'curly'][i % 3], left, level, size * (.043 + i % 4 * .012),
-        leaf.angle + i * 2.3, leaf.opacity, .78 + .21 * Math.cos(leaf.angle * 2 + i));
+        leaf.angle + i * 2.3, leaf.opacity, mix(.62, .78 + .21 * Math.cos(leaf.angle * 2 + i), ease(leaf.rise, 0, .12)));
     }
-    if (left >= .5) tuck(-1, left);
-    if (right >= .5) tuck(1, right);
-    if (lower >= .5) flap(1, lower);
-    if (upper >= .5) flap(-1, upper);
-    ctx.restore();
   }
 
   // Parameterize the trail by scroll distance, so reversing retraces the
@@ -690,7 +701,7 @@
 
   function serve(p, { center, plateY, drop, land }) {
     if (p < .55) return;
-    const roll = range(p, .584, .729);
+    const roll = range(p, .612, .729);
     if (!roll) return;
     // Project the circular turntable into the camera's low viewing angle.
     const turn = ease(p, .864, 1) * (.4 + .09 * Math.sin(time * .42));
@@ -715,7 +726,7 @@
     ctx.ellipse(0, span * .145, span * .49, span * .073, .08, 0, Math.PI * 2);
     ctx.fill();
     if (roll < 1) {
-      ctx.rotate(.14 * roll * (1 - ease(roll, .48, 1)));
+      ctx.rotate(.09 * Math.sin(Math.PI * ease(p, .631, .717)));
       rollBread(roll, span);
     } else {
       draw('wrap', 0, 0, span);
