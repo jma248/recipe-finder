@@ -22,6 +22,12 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ## Advanced features
 
+### Shawarma opening
+
+Scroll in either direction to follow the grill, slicing, assembly, folding and plated reveal. **Find My Recipe** jumps directly to the kitchen. The pause button stops the ambient rotation, fire and smoke while you retain control of the sequence by scrolling.
+
+The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a still spit with the scroll sequence. Browsers without WebGL use the still spit too. Reduced motion skips the sequence and loads a static hero.
+
 ### Virtual pantry and Surprise Me
 
 Open **Choose from my kitchen** on Home or Explore. Switch between **Fridge** and **Pantry**. Select a photographed ingredient to add it, then select it again to remove it. The 18 shelf items, search field and removable tags share one basket. Keyboard users can move between buttons with Tab and toggle them with Space or Enter.
@@ -54,7 +60,7 @@ The browser saves favorites in `recipe-favorites` and ratings and reviews in `re
 
 ## Technologies
 
-- **Frontend:** HTML, CSS, plain JavaScript, HTML Canvas and the Web Storage API
+- **Frontend:** HTML, CSS, plain JavaScript, HTML Canvas, WebGL and the Web Storage API
 - **Backend:** Node.js and Express 5
 - **Recipe data:** A JavaScript array in `recipes.js`
 - **Testing:** Node.js built-in test runner
@@ -124,7 +130,8 @@ recipe-finder/
 │   ├── substitutions.js Recipe-specific ingredient alternatives
 │   ├── cook-mode.js     Step navigation and optional timers
 │   ├── portions.js       Serving and fraction calculations
-│   ├── cooking.js        Homepage animations
+│   ├── cooking.js        Scroll sequence and Canvas effects
+│   ├── spit.js           Optional WebGL rotisserie
 │   └── images/           Recipe photos and animation assets
 ├── test/
 │   └── recipes.test.js   Automated tests

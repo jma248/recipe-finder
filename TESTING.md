@@ -139,3 +139,24 @@ The following results cover the local 41-recipe application. Node.js ran the aut
 | MENU-05 | Separate recipe groups | At 320 and 1366 px open Explore, jump to Desserts, search milk, sort alphabetically and filter to Desserts. Save Salad, Kahk and Sahlab, then remove Kahk in Favorites. | Groups stay separate and empty sections disappear. | Local Chrome showed 37 Food, 11 Desserts and 2 Drinks. Jump focus, group sorting, filtering and favorite removal passed. | Pass |
 | MENU-06 | Deployed grouping | Repeat MENU-05 on Vercel. | Explore and Favorites keep the three groups separate. | Not verified on Vercel. | Pending |
 | MENU-07 | Msa3a | Search for eggplant, potatoes and tomatoes under Egyptian Dinner. Save the dish, double servings, finish cooking and check Favorites. | Photo loads, potatoes double and the recipe stays saved. | Local Chrome showed 6 potatoes, completed five steps and retained the favorite. All 13 Node tests passed for 51 recipes. | Pass |
+
+## Shawarma opening and dark theme
+
+The following local Chrome checks replace the earlier milk, egg and whisk animation checks. The viewport sizes below were simulated. Physical devices and the production build have separate pending checks.
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| FIRE-01 | Scene order and layout | At 320 × 568, 390 × 844, 844 × 390 and 1280 × 800, move from the grill through all five chapters and back to the start. | The chapter follows scroll in either direction without horizontal overflow. | All four sizes passed. No unexpected layout shifts were reported on the final runs. Desktop screenshots also showed the knife, falling fillings, folding bread and sauce. | Pass |
+| FIRE-02 | Keyboard and reduced motion | Press Enter on the pause button. Activate Find My Recipe from the keyboard. Enable reduced motion and reload. | Search receives focus directly. A still hero replaces the animation. | Focus moved to the kitchen. The photo remained visible and the ingredient sprite sheet was not requested on reduced-motion reload. | Pass |
+| FIRE-03 | Frame scheduling | At 1280 × 800, count Canvas clears over 1.6 seconds. Pause, resume, then jump to the kitchen. | Rendering stops when paused and offscreen. | About 30 updates per second in this local run. Both stop checks passed after the visibility fix. | Pass |
+| FIRE-04 | Mobile and desktop resources | Check hero resource sizes on a fresh mobile load and run the Node suite. | Mobile uses smaller sheets. Desktop and mobile assets return valid responses. | Mobile hero images totaled 844,740 encoded bytes at 320 px. All 13 tests passed. | Pass |
+| FIRE-05 | Text contrast | Calculate contrast for cream on charcoal, amber on panel, dark button text on amber, and muted text on inputs. | Each sampled pair is at least 4.5 to 1. | Ratios were 17.05, 8.17, 9.46 and 8.18 to 1. | Pass |
+| FIRE-06 | Recipe regression | Check both pages at 320, 390, 768 and 1366 px. Test search errors, tags, shelf selection, sort, filters, Surprise Me, substitutions, favorites and reviews. Run every step in cooking mode at 320 px. | All 51 dishes work with the new theme. | No horizontal overflow or observed console errors. All 51 saved values and step walkthroughs passed. | Pass |
+| FIRE-07 | Production and devices | On the updated Vercel site, repeat the sequence, skip, pantry and cooking checks in mobile Safari and Android Chrome. | Smooth transitions, legible controls and working fallbacks. | Not run on physical devices or the deployed build. | Pending |
+
+### Fixes and retesting
+
+- FIRE-01 initially recorded a layout shift of 0.016 on a short phone. Using the same viewport height before and after initialization removed the shift in the repeat run.
+- FIRE-02 originally depended on a JavaScript class change when motion preferences changed. The class did not always clear immediately in Chrome. CSS now enforces the static fallback directly. The retest checked the rendered controls and photo.
+- FIRE-03 observed 15 extra paints over half a second when the story touched the top viewport edge. Checking the visible area stopped the work. No paints were counted over the same interval on retest.
+- FIRE-06 initially waited for three banana dishes from a previous catalog. The current data has two. The corrected browser check passed without changing any recipes.

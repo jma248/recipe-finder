@@ -12,56 +12,43 @@
   <script src="/ingredients.js" defer></script>
   <script src="/cook-mode.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/spit.js" defer></script>
   <script src="/cooking.js" defer></script>
   <script src="/shelves.js" defer></script>
 </head>
-<body>
+<body class="home">
   <header class="site-header" id="home">
     <a class="brand" href="#home"><img src="/mark.svg" alt="" width="36" height="36">Recipe Finder</a>
     <nav aria-label="Main navigation">
-      <a href="#home">Home</a>
+      <a href="#home" aria-current="page">Home</a>
       <a href="/recipes.html">Explore</a>
       <a href="#favorites">Favorites ♡</a>
     </nav>
   </header>
   <main>
-    <section class="hero" aria-labelledby="title">
-      <div class="hero-copy">
-        <h1 id="title">Find Recipes<br>with What<br><em>You Have</em></h1>
-        <p>Turn the ingredients in your kitchen into something delicious.</p>
-        <a class="button" href="#kitchen">Find My Recipe</a>
-      </div>
-      <div class="hero-photo" aria-hidden="true"></div>
-    </section>
-    <div class="story">
-      <div class="cooking-track" id="milk">
-        <section class="scene milk">
-          <div class="scene-copy"><h2>A Little <em>Milk</em></h2></div>
-          <div class="scene-art" role="img" aria-label="A glass pitcher tips on its own and pours milk into the bowl below">
-            <canvas data-cooking aria-hidden="true"></canvas>
-          </div>
-        </section>
-        <section class="scene egg">
-          <div class="scene-copy"><h2>A Fresh <em>Egg</em></h2></div>
-          <div class="scene-art" role="img" aria-label="An egg cracks on the rim, lifts over the bowl, and drops the yolk into the milk">
-            <canvas data-cooking aria-hidden="true"></canvas>
-          </div>
-        </section>
-        <div class="mix-chapter" id="mixing">
-          <section class="scene mix">
-            <div class="scene-copy"><h2>Mix It <em>Together</em></h2></div>
-            <div class="scene-art" role="img" aria-label="A whisk falls into the bowl and mixes the batter">
-              <canvas data-cooking aria-hidden="true"></canvas>
-            </div>
-          </section>
+    <section class="story" aria-labelledby="title" aria-describedby="story-description">
+      <p id="story-description" hidden>Roasted lamb is shaved from a spit, tucked into flatbread with red onions, then plated with garlic sauce. Find My Recipe skips to ingredient search.</p>
+      <div class="stage">
+        <div class="firelight" aria-hidden="true"></div>
+        <div class="roast" aria-hidden="true">
+          <img src="/images/cooking/spit.webp" alt="" fetchpriority="high" width="750" height="1125">
+          <canvas></canvas>
+        </div>
+        <canvas id="shawarma" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <h1 id="title">Recipe<br><em>Finder</em></h1>
+          <p>Find something delicious to cook with the ingredients you have.</p>
+          <a class="button" href="#kitchen">Find My Recipe <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="story-controls" hidden>
+          <button type="button" id="motion-toggle" aria-label="Pause ambient motion">Ⅱ</button>
+          <span id="chapter">01 / 05 · The Grill</span>
+          <div class="timeline" aria-hidden="true"></div>
+          <span class="scroll-hint">Scroll to slice ↓</span>
         </div>
       </div>
-      <section class="scene pancakes">
-        <div class="scene-copy"><h2>Make Something <em>Delicious</em></h2></div>
-        <div class="scene-art" role="img" aria-label="Pancakes topped with strawberries and blueberries"></div>
-      </section>
-    </div>
-    <section class="kitchen" id="kitchen" aria-labelledby="kitchen-title">
+    </section>
+    <section class="kitchen" tabindex="-1" id="kitchen" aria-labelledby="kitchen-title">
       <h2 id="kitchen-title">What’s in Your Kitchen?</h2>
       <p>Enter the ingredients you have, and we’ll find recipes for you.</p>
       <details class="shelves" open>
