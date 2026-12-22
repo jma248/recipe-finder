@@ -102,7 +102,7 @@
   // Each stroke cuts deeper. The last draw lifts the blade clear.
   function stroke(p) {
     return .31 * ease(p, .088, .128) + .38 * ease(p, .131, .178)
-      + .31 * ease(p, .181, .23);
+      + .31 * ease(p, .181, releaseAt);
   }
 
   function pull(p) {
@@ -133,22 +133,18 @@
     };
   }
 
-  // The return stroke approaches from the other side. Pivot through
-  // vertical about the contact point instead of teleporting the handle.
+  // Keep the bevel on the same cut while the handle rocks and draws
+  // along the edge. Changing pitch exposes the steel on the return.
   const releaseAt = .249;
   function knifePose(p) {
-    const cut = stroke(p);
-    const edge = bladeContact(cut);
+    const edge = bladeContact(stroke(p));
     const sweep = pull(p);
-    const pivot = ease(p, .118, .15) - ease(p, .168, .204);
+    const pivot = ease(p, .111, .15) - ease(p, .161, .2);
     const guide = ease(p, .212, releaseAt);
-    const angle = -.66 + .21 * sweep - 1.65 * pivot + .27 * guide;
-    const widthPx = Math.min(size * .75, width * .72);
-    return {
-      angle, sweep, pivot, guide, widthPx,
-      left: edge.left + size * .087 * guide,
-      level: edge.level + size * .036 * guide
-    };
+    const angle = -.84 + .56 * sweep + .94 * pivot - .37 * guide
+      + .13 * Math.sin(95 * (p - .088));
+    return { ...edge, angle, sweep, pivot, guide,
+      widthPx: Math.min(size * .75, width * .72) };
   }
 
   function carve(p) {
@@ -160,7 +156,7 @@
     ctx.translate(left + w * (.4 * approach + .52 * exit), level - size * (.25 * exit + .11 * approach));
     ctx.rotate(angle - .27 * exit);
     ctx.globalAlpha = (1 - approach) * (1 - exit);
-    const handle = .14 - .146 * sweep;
+    const handle = .265 - .215 * sweep;
     // Contact shadow is strongest at the heel of the cut.
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, w * .21);
     shade.addColorStop(0, '#1e0900ca');
@@ -173,7 +169,7 @@
     ctx.shadowBlur = w * .014;
     ctx.shadowOffsetY = w * .015;
     // Pitch the broad face into the meat without moving the cutting edge.
-    const pitch = .71 - .45 * Math.sin(Math.PI * pivot) + .12 * exit;
+    const pitch = .84 - .39 * pivot + .1 * exit;
     draw('knife', w * handle, -w * .074 * pitch, w, 0, 1, pitch);
     ctx.shadowColor = 'transparent';
     const glow = .84 * Math.sin(Math.PI * sweep) * (1 - exit);
@@ -232,14 +228,16 @@
     // Anchor the exposed end to the moving blade until the last pull.
     // After release the slice keeps its outward momentum and drops.
     const blade = knifePose(Math.min(p, releaseAt));
-    const peel = -1.54 + .46 * cut + .14 * blade.guide - .09 * blade.pivot;
+    // Only the separated top curls out. Its lower end is pinned to
+    // the bevel until the last fibres part.
+    const peel = -1.45 + .19 * cut * cut + .13 * blade.guide;
     const angle = mix(peel, -.045, turn);
     const half = roastHeight * .235 * cut;
     const left = mix(blade.left + Math.cos(peel) * half, x, turn)
       + size * .045 * Math.sin(Math.PI * fall) * (1 - fall);
     const start = blade.level + Math.sin(peel) * half;
     const bounce = Math.sin(Math.PI * range(p, .441, .466));
-    const level = mix(start, (fall < 1 ? y : top) - size * .043, fall * fall) - size * .028 * bounce;
+    const level = mix(start, (fall < 1 ? y + size * .17 : top) - size * .043, fall * fall) - size * .028 * bounce;
     ctx.save();
     ctx.globalAlpha = ease(fall, .78, 1);
     ctx.fillStyle = '#351504b0';
@@ -256,7 +254,7 @@
     ctx.beginPath();
     ctx.rect(-length * cut / 2, -length / 2, length * cut, length);
     ctx.clip();
-    draw('lamb', length * (1 - cut) / 2, 0, length, 0, 1, 1 - turn * .15);
+    draw('lamb', -length * (1 - cut) / 2, 0, length, 0, 1, 1 - turn * .15);
     ctx.restore();
   }
 
@@ -490,45 +488,67 @@
   // Each cross-section starts at the near rim and winds away from the
   // viewer. Lead with the right side, keeping the long axis level.
   function rollBread(p, span) {
-    const progress = range(p, .584, .729);
+    const phase = range(p, .584, .729);
+    // Spend more of the motion on the turn over the filling.
+    const progress = phase + .075 * Math.sin(2 * Math.PI * phase);
     const outside = sources.wrap;
-    const bands = light.matches ? 92 : 168;
-    const step = span / bands;
-    const pad = .38;
-    for (let i = 0; i < bands; i++) {
-      const u = (i + .5) / bands;
-      const turn = ease(progress, .21 * (1 - u), 1 - .21 * u);
-      const angle = Math.PI * turn;
-      const wound = (1 - Math.cos(angle)) / 2;
-      const left = step * i - span / 2;
-      const rim = Math.sqrt(4 * u * (1 - u));
-      const contact = span * (.205 * rim + .019);
-      const lift = span * .024 * Math.sin(angle);
-      const bottom = mix(contact, span * .25, wound) - lift;
-      const seam = bottom - span * .5 * wound;
+    const bands = light.matches ? 56 : 96;
+    const width = span * mix(1 / .88, 1, ease(progress, 0, .72));
+    const radius = span * .25;
+    const arc = Math.PI * progress;
+    const curl = Math.sin(arc);
+    const bottom = radius * (1 - .53 * curl);
+    const tilt = -.15 * curl;
+    const overlap = .55;
 
-      // Pull the dressed surface around the core. The back edge feeds
-      // into the seam while the front disappears under the toasted skin.
-      if (turn < 1) {
-        const scale = 1 - ease(turn, .37, .88);
-        const height = span / 1.76 * scale;
-        const center = mix(0, seam + span * (.12 * u - .06), 1 - scale) - lift * .42;
-        const inset = 1 / .88;
-        const width = mix(inset, 1, ease(progress, 0, .6));
-        if (height > 0) ctx.drawImage(dressed,
-          i * layerWidth / bands, 0, layerWidth / bands, layerWidth / 2,
-          left * width, center - height / 2, step * width + pad, height);
-      }
-
-      // Unwind the underside around the cylinder, ending at its exact
-      // resting coordinates. These same strips travel all the way down.
-      if (wound > 0) {
-        // Surface marks travel up the curved front as the rim rolls.
-        const rows = outside.height * wound * (1 - .23 * Math.sin(angle));
-        ctx.drawImage(outside, i * outside.width / bands, outside.height - rows,
-          outside.width / bands, rows, left, seam, step + pad, bottom - seam);
+    // Carry the food away from the viewer as the front lip rises.
+    // The back half is progressively drawn under the rotating core.
+    if (progress < 1) {
+      const gather = ease(progress, .39, .94);
+      const h = width * .5 * (1 - gather);
+      if (h > 0) {
+        ctx.save();
+        ctx.translate(0, -radius * .04 * curl);
+        ctx.transform(1, tilt * .42, 0, 1, 0, 0);
+        const w = width * (1 - .36 * gather);
+        ctx.drawImage(dressed, -w / 2, -h / 2, w, h);
+        ctx.restore();
       }
     }
+    // Roll the surface over a circular cross-section. Texture coordinates
+    // advance with the angle: a toast mark moves from the underside,
+    // over the front and out of view at the crown.
+    if (!progress) return;
+    ctx.save();
+    ctx.transform(1, tilt, 0, 1, 0, 0);
+    const project = angle => bottom - radius * (1 - Math.cos(angle));
+    const row = angle => outside.height * (1 + Math.cos(Math.PI - arc + angle)) / 2;
+    for (let i = 0; i < bands; i++) {
+      const a = arc * i / bands;
+      const b = arc * (i + 1) / bands;
+      const src = row(b);
+      const rows = row(a) - src;
+      const y0 = project(b);
+      const dy = project(a) - y0;
+      if (rows < .002 || dy < .002) continue;
+      const w = span * (1 - .25 * curl * Math.cos(a));
+      ctx.drawImage(outside, 0, src, outside.width, rows,
+        -w / 2, y0, w, dy + overlap);
+    }
+    // Carry the actual toasted rim over the meat. Its curved edge
+    // casts a contact shadow, then disappears behind the crown.
+    const rim = ease(progress, .09, .29) * (1 - ease(progress, .47, .595));
+    if (rim > 0) {
+      const y = project(arc * .66) + radius * .14 * curl;
+      const w = width * (.74 + .05 * curl);
+      ctx.shadowColor = '#301000bc';
+      ctx.shadowOffsetY = -span * .008;
+      ctx.shadowBlur = span * .012;
+      const height = span * .116 * rim;
+      ctx.drawImage(dressed, 0, layerWidth * .34, layerWidth, layerWidth * .145,
+        -w / 2, y - height * .53, w, height);
+    }
+    ctx.restore();
   }
 
   function assemble(p, top) {
@@ -707,13 +727,19 @@
     frame = 0;
     if (!visible || document.hidden || !loaded || reduce.matches) return;
     const scroll = clamp(-story.getBoundingClientRect().top / distance);
-    // Finish the drop even if the wheel stops at the seam. Feeding the
-    // camera target through the same smoothing keeps reverse scroll continuous.
-    if (scroll < previousScroll || scroll >= .882 || progress === null) landing = null;
-    else if (previousScroll < .686 && scroll >= .686) landing = now;
+    // Once dressed, give the roll its own beat before gravity takes
+    // over. Scrolling back cancels playback and restores manual control.
+    const startRoll = .584 * .686 / .729;
+    if (scroll < previousScroll || scroll >= .96 || progress === null) landing = null;
+    else if (previousScroll < startRoll && scroll >= startRoll) landing = now;
     previousScroll = scroll;
-    const target = landing === null ? scroll :
-      Math.max(scroll, mix(.686, .882, range(now - landing, 0, 1050)));
+    let target = scroll;
+    if (landing !== null) {
+      const age = now - landing;
+      if (age < 2350) target = mix(startRoll, .686, range(age, 0, 2350));
+      else if (age < 3500) target = mix(.686, .882, range(age, 2350, 3500));
+      else target = Math.max(scroll, .882);
+    }
     // Limit ambient redraws while keeping every scroll frame responsive.
     if (progress === target && now - last < 32) return request();
     const elapsed = Math.min(48, now - last);
@@ -734,7 +760,7 @@
     const lift = roastHeight * 1.28 * ease(p, releaseAt, .395);
     const impact = range(p, .43, .507);
     const spring = Math.sin(impact * 3 * Math.PI) * (1 - impact) ** 2;
-    const top = y + size * (1.05 * (1 - ease(p, .22, .43)) + .082 * spring
+    const top = y + size * (1.05 * (1 - ease(p, .22, .43)) + .17 * (1 - ease(p, .43, .54)) + .082 * spring
       - .235 * ease(p, .59, .729) * (1 - ease(p, .729, .864)));
     roast.style.transform = 'translate(-50%, calc(-50% - ' + lift + 'px))';
     roast.style.opacity = 1 - ease(p, .315, .39);
@@ -753,8 +779,8 @@
     rearLight.clearRect(0, 0, width, height);
     goldTrail(p, focus, false, rearLight);
     cutFace(p, lift);
-    carve(p);
     assemble(p, top);
+    carve(p);
     serve(p, motion);
     goldTrail(p, focus, true, ctx);
     audio?.mix(p);
