@@ -161,3 +161,20 @@ const fireEffects = (() => {
 
   return { load, knife, steam, pour, photo };
 })();
+
+// Ambient sparks follow the viewport across the kitchen and recipe pages.
+(() => {
+  const field = document.createElement('div');
+  field.className = 'sparks';
+  field.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 54; i++) {
+    const spark = document.createElement('i');
+    const duration = 7 + Math.random() * 12;
+    spark.style.left = ((i * 37) % 100) + '%';
+    spark.style.animationDuration = duration + 's';
+    spark.style.animationDelay = -Math.random() * duration + 's';
+    spark.style.setProperty('--drift', (Math.random() * 14 - 7) + 'vw');
+    field.append(spark);
+  }
+  document.body.append(field);
+})();
