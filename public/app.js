@@ -115,11 +115,34 @@ function recipeCard(recipe) {
   return card;
 }
 
+function groupedCards(collection, prefix) {
+  const groups = new Map([['Food', []], ['Desserts', []], ['Drinks', []]]);
+  for (const recipe of collection) {
+    const category = groups.has(recipe.meal) ? recipe.meal : 'Food';
+    groups.get(category).push(recipe);
+  }
+  const content = document.createDocumentFragment();
+  const links = element('nav', '', 'group-links');
+  links.setAttribute('aria-label', 'Jump to a recipe group');
+  for (const [name, items] of groups) {
+    if (!items.length) continue;
+    const heading = element('h3', name, 'group-title');
+    heading.id = prefix + '-' + name.toLowerCase();
+    heading.tabIndex = -1;
+    const link = element('a', name + ' (' + items.length + ')');
+    link.href = '#' + heading.id;
+    links.append(link);
+    content.append(heading, ...items.map(recipeCard));
+  }
+  if (links.childElementCount > 1) content.prepend(links);
+  return content;
+}
+
 function renderCards() {
-  if (resultCards) resultCards.replaceChildren(...results.map(recipeCard));
+  if (resultCards) resultCards.replaceChildren(groupedCards(results, 'results'));
   if (favoriteCards) {
     const saved = Object.values(favorites);
-    favoriteCards.replaceChildren(...saved.map(recipeCard));
+    favoriteCards.replaceChildren(groupedCards(saved, 'saved'));
     document.querySelector('#favorite-message').hidden = saved.length > 0;
   }
 }

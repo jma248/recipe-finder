@@ -11,6 +11,7 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 ## Application features
 
 - Choose a photo under **Browse by Meal** on the homepage or browse 50 recipes across Breakfast, Lunch, Dinner, Snacks, Desserts and Drinks.
+- Explore and Favorites keep Food, Desserts and Drinks in separate sections. Use the count links to jump between groups. Sorting applies within each section.
 - Enter ingredients or choose ingredient suggestions on the homepage.
 - See which ingredients are missing and how closely each recipe matches.
 - Open a recipe to view its photo, cooking time, serving size, ingredient quantities and step-by-step instructions.

@@ -396,3 +396,23 @@ input[type="search"] { font-size: 1rem; }
 @media (min-width: 601px) and (max-width: 850px) {
   .categories { grid-template-columns: repeat(3, 1fr); }
 }
+
+.group-links, .group-title { grid-column: 1 / -1; }
+.group-links { flex-wrap: wrap; gap: .5rem; }
+.group-links a {
+  padding: .65rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  text-decoration: none;
+  color: var(--wine);
+  font-weight: 600;
+}
+.group-links a:hover { background: #f4e3d4; }
+.group-title {
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  scroll-margin-top: 1rem;
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+  font-weight: normal;
+}
