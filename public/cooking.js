@@ -1,5 +1,6 @@
 // Scroll alone advances the recipe. Fire, smoke and spit rotation stay ambient.
 (() => {
+  const audio = typeof storySound === 'undefined' ? null : storySound;
   const story = document.querySelector('.story');
   const stage = story.querySelector('.stage');
   const canvas = document.querySelector('#shawarma');
@@ -619,6 +620,7 @@
     carve(p);
     serve(p, motion);
     goldTrail(p, focus, true);
+    audio?.mix(p);
     request();
   }
 
@@ -637,6 +639,7 @@
 
   async function syncMotion() {
     if (reduce.matches) {
+      audio?.show(false);
       progress = null;
       story.classList.remove('playing');
       poster.hidden = false;
@@ -673,6 +676,7 @@
       }
       loaded = true;
     }
+    audio?.show(visible);
     canvas.hidden = false;
     roast.querySelector('canvas').hidden = !rotation;
     poster.hidden = Boolean(rotation);
@@ -682,6 +686,7 @@
   new IntersectionObserver(([entry]) => {
     // An anchor jump can leave the bottom edge touching the viewport.
     visible = entry.intersectionRatio > 0;
+    audio?.show(visible && loaded && !reduce.matches);
     request();
   }, { threshold: [0, .0001] }).observe(story);
   addEventListener('resize', measure);

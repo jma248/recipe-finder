@@ -28,6 +28,10 @@ Scroll to draw the knife back and forth and release one slice of lamb onto spinn
 
 The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a lower-resolution rotating spit. Browsers without WebGL use a lighter photo effect. Reduced motion skips the sequence and loads a static hero.
 
+### Optional sound
+
+Use the speaker button in the homepage navigation to enable or mute sound. No audio loads until you enable it. The original synthesized oud score softens for carving, tossing, wrapping and pouring. The final serving triggers a musical crescendo. Leaving the story or hiding the tab pauses playback. Reduced motion keeps the still opening silent. See [audio credits and license](public/audio/README.md).
+
 ### Virtual pantry and Surprise Me
 
 Open **Choose from my kitchen** on Home or Explore. Switch between **Fridge** and **Pantry**. Select a photographed ingredient to add it, then select it again to remove it. The 18 shelf items, search field and removable tags share one basket. Keyboard users can move between buttons with Tab and toggle them with Space or Enter.
@@ -132,6 +136,8 @@ recipe-finder/
 │   ├── substitutions.js Recipe-specific ingredient alternatives
 │   ├── cook-mode.js     Step navigation and optional timers
 │   ├── portions.js       Serving and fraction calculations
+│   ├── sound.js          Scroll cues, fades and sound controls
+│   ├── audio/            Original MP3s and license
 │   ├── cooking.js        Scroll sequence and Canvas effects
 │   ├── fire-effects.js   Knife, gold streaks, steam and sauce
 │   ├── movie-player.js   Recipe playback controls

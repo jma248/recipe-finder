@@ -446,3 +446,27 @@ html:has(.story) { scroll-behavior: auto; }
 .movie-controls button { color: var(--amber); background: transparent; border: 0; min-height: 44px; min-width: 4rem; }
 .steak-stage { background: #0c0805 url('/images/cooking/fire.webp') center 58% / cover; }
 .steak-stage canvas { background: #0b060363; }
+
+.home .site-header nav { padding-right: 3.65rem; }
+#story-sound {
+  position: fixed;
+  top: 1.15rem;
+  right: var(--gutter);
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  background: #130f0be8;
+  border: 1px solid #aa8760;
+  border-radius: 50%;
+}
+#story-sound svg { display: block; margin: auto; }
+#story-sound:hover, #story-sound[aria-pressed="true"] { color: var(--amber); border-color: currentColor; }
+#story-sound[aria-pressed="true"] .silent, #story-sound[aria-pressed="false"] .audible { display: none; }
+@media (max-width: 740px), (max-height: 610px) {
+  #story-sound { top: .55rem; }
+}
+@media (max-width: 465px) {
+  .home .site-header { flex-wrap: wrap; gap: 0; padding-block: .45rem; }
+  .home .site-header nav { width: 100%; padding-right: 0; }
+  .home .site-header .brand { font-size: 1rem; }
+}
