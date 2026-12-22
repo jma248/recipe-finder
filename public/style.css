@@ -378,3 +378,17 @@ input[type="search"] { font-size: 1rem; }
   .world-grid .egypt { grid-column: span 2; grid-row: auto; }
   .world-grid a:not(.egypt) { font-size: 1.1rem; }
 }
+
+#recipe-detail [hidden] { display: none; }
+.start-cooking { margin-top: 1rem; }
+.cook-mode { clear: both; }
+.return-recipe { padding: .65rem 0; text-decoration: underline; color: var(--wine); border: none; background: none; }
+#recipe-detail .cook-mode h3 { margin: .75rem 0; font: normal clamp(1.6rem, 4vw, 2.5rem) Georgia, serif; }
+.cook-mode progress { width: 100%; height: .55rem; accent-color: var(--wine); }
+.instruction { margin: 1rem 0; font: clamp(1.25rem, 3vw, 1.65rem)/1.45 Georgia, serif; }
+.step-actions, .timer-controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.step-actions button { flex: 1; padding-inline: .7rem; }
+.step-actions button:disabled { opacity: .55; cursor: default; }
+.timer-controls button { border: 1px solid var(--line); border-radius: 2rem; background: #f4e3d4; color: var(--wine); padding: .65rem 1rem; }
+.timer-controls small { width: 100%; }
+.timer-controls span { font-variant-numeric: tabular-nums; font-size: 1.5rem; }

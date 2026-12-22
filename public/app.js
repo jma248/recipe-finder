@@ -207,6 +207,7 @@ async function openRecipe(summary) {
     if (recipe.image) detail.append(recipeImage(recipe));
     detail.append(...cookingGuide(recipe, summary.missing),
       element('h3', 'Your Review'), reviewForm(recipe.id));
+    attachCookingMode(recipe, detail, dialog);
   } catch (error) {
     if (!controller.signal.aborted) detail.replaceChildren(element('p', error.message));
   }

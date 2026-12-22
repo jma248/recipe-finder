@@ -155,3 +155,10 @@ test('cuisines apply to browsing and combined searches', async () => {
   assert.deepEqual(matches.map(r => r.id), ['molokhia']);
   assert.equal((await fetch(base + '/api/recipes?browse=1&cuisine=unknown')).status, 400);
 });
+
+test('cooking reminders recognize durations and skip pasta time offsets', () => {
+  const timers = require('../public/cook-mode');
+  assert.deepEqual(timers('Simmer for 5–8 minutes and stir for 30 seconds.'), [300, 30]);
+  assert.deepEqual(timers('Boil for 2 minutes less than directed.'), []);
+  assert.deepEqual(timers('Cook to 165°F.'), []);
+});
