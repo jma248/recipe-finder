@@ -22,11 +22,11 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ## Advanced features
 
-### Steak opening
+### Shawarma opening
 
-Opening the homepage at the top plays the 20.5-second steak sequence automatically. Gold streaks follow the knife. A large slice falls onto floating flatbread, followed by onion rings and seasoning. Garlic sauce and herbs finish the dish on a spinning, steaming plate. Scrolling, touching the page or using the keyboard hands control back to you. Scroll in either direction, pause, resume or replay the sequence. **Find My Recipe** jumps directly to the kitchen.
+Scroll down to slice lamb from the spit, fill the flatbread and serve the wrap with garlic sauce. Scroll up to reverse the sequence. The page stays in place until you scroll. **Find My Recipe** jumps directly to the kitchen.
 
-Canvas animates generated photographic layers. Small screens and coarse pointers load smaller ingredient sheets. Reduced motion skips the sequence and loads a static hero.
+The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a still spit with the scroll sequence. Browsers without WebGL use the still spit too. Reduced motion skips the sequence and loads a static hero.
 
 ### Virtual pantry and Surprise Me
 
@@ -62,7 +62,7 @@ The browser saves favorites in `recipe-favorites` and ratings and reviews in `re
 
 ## Technologies
 
-- **Frontend:** HTML, CSS, plain JavaScript, HTML Canvas and the Web Storage API
+- **Frontend:** HTML, CSS, plain JavaScript, HTML Canvas, WebGL and the Web Storage API
 - **Backend:** Node.js and Express 5
 - **Recipe data:** A JavaScript array in `recipes.js`
 - **Testing:** Node.js built-in test runner
@@ -137,6 +137,7 @@ recipe-finder/
 │   ├── movie-player.js   Recipe playback controls
 │   ├── steak.js          On-demand steak animation
 │   ├── pancakes.js       On-demand Fluffy Pancakes animation
+│   ├── spit.js           Optional WebGL rotisserie
 │   └── images/           Recipe photos and animation assets
 ├── test/
 │   └── recipes.test.js   Automated tests

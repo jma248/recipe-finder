@@ -188,3 +188,13 @@ These checks cover the automatic homepage sequence and the shared recipe player.
 | AUTO-04 | Device check | On a physical phone open the live site and check autoplay, touch interruption, replay and cooking mode. | Touch input takes control and the page stays responsive. | Not run on a physical phone. | Pending |
 | STEAK-01 | Homepage scroll | Pause and scroll through the five stages in local Chrome at 1200 × 780 and 390 × 844. Use the phone skip link. | Cuts separate, steak lands on bread, toppings fall and sauce appears on the plate. Skip reaches search. | Screenshots showed each stage. Phone skip reached the kitchen without horizontal overflow. | Pass |
 | STEAK-02 | Automatic playback | Load at 390 × 844, wait for the plate, replay and reload with reduced motion. | Five chapters advance automatically, replay returns to the start and reduced motion stays still. | Local Chrome reached the plate, restarted and stayed at the top with reduced motion. | Pass |
+
+### Current scroll-only lamb homepage
+
+The autoplay and steak homepage checks above describe previous releases.
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| LAMB-01 | Scroll control | In Chrome at 1200 × 780 and 390 × 844, wait at the top, scroll to the plate and reverse to the spit. | No automatic scrolling or player bar. Scrolling moves through the recipe in either direction. | Both viewports stayed at the top, showed the lamb sequence and returned to the spit without controls or horizontal overflow. | Pass |
+| LAMB-02 | Skip and reduced motion | Click Find My Recipe at both widths. Reload at phone width with reduced motion. | The kitchen opens directly. Reduced motion shows the still spit. | Both jumps reached the kitchen. The still image was visible and the animation canvas hidden. | Pass |
+| LAMB-03 | Physical phone | Swipe slowly up and down on the deployed homepage. | Each gesture moves the scene smoothly, including when browser controls collapse. | Awaiting physical device check. | Pending |

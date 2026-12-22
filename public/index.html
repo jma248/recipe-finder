@@ -13,6 +13,7 @@
   <script src="/cook-mode.js" defer></script>
   <script src="/fire-effects.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/spit.js" defer></script>
   <script src="/cooking.js" defer></script>
   <script src="/shelves.js" defer></script>
 </head>
@@ -27,23 +28,18 @@
   </header>
   <main>
     <section class="story" aria-labelledby="title" aria-describedby="story-description">
-      <p id="story-description" hidden>A knife slices grilled steak. A thick piece falls onto floating flatbread. Onion rings, seasoning, garlic sauce and green leaves spiral onto a steaming black plate. Find My Recipe skips to ingredient search.</p>
+      <p id="story-description" hidden>Roasted lamb is shaved from a spit, tucked into flatbread with red onions, then plated with garlic sauce. Find My Recipe skips to ingredient search.</p>
       <div class="stage">
         <div class="firelight" aria-hidden="true"></div>
-        <img class="steak-poster" src="/images/cooking/whole-steak.webp" alt="" fetchpriority="high" width="1200" height="600">
-        <canvas id="steak-story" aria-hidden="true"></canvas>
+        <div class="roast" aria-hidden="true">
+          <img src="/images/cooking/spit.webp" alt="" fetchpriority="high" width="750" height="1125">
+          <canvas></canvas>
+        </div>
+        <canvas id="shawarma" aria-hidden="true"></canvas>
         <div class="hero-copy">
           <h1 id="title">Recipe<br><em>Finder</em></h1>
           <p>Find something delicious to cook with the ingredients you have.</p>
           <a class="button" href="#kitchen">Find My Recipe <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="story-controls" hidden>
-          <button type="button" id="motion-toggle" aria-label="Pause cooking story">Ⅱ</button>
-          <button type="button" id="replay-story" aria-label="Replay cooking story">↻</button>
-          <span id="chapter">01 / 05 · The Grill</span>
-          <div class="timeline" aria-hidden="true"></div>
-          <a href="#kitchen" class="story-skip">Find My Recipe ↓</a>
-          <span class="scroll-hint">Auto · scroll to take over</span>
         </div>
       </div>
     </section>

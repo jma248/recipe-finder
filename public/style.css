@@ -352,25 +352,25 @@ input, textarea, select { border-color: #897360; }
   align-items: center;
   background: #090807;
 }
-.firelight, #steak-story { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.firelight, #shawarma { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .firelight {
   background: url('/images/cooking/fire.webp') right center / cover no-repeat;
   opacity: .82;
 }
-.steak-poster {
+.roast {
   position: absolute;
   left: 72%;
   top: 49%;
-  width: min(50vw, 90svh);
-  height: auto;
-  transform: translate(-50%, -50%) rotate(-15deg);
+  width: min(53svh, 37vw);
+  aspect-ratio: 2/3;
+  transform: translate(-50%, -50%);
 }
+.roast img, .roast canvas { position: absolute; width: 100%; height: 100%; inset: 0; }
 .stage::after {
   content: "";
   position: absolute;
   pointer-events: none;
   inset: 0;
-  opacity: var(--vignette, 1);
   background: linear-gradient(90deg,#080706bf, #08070675 33%, transparent 56%),
     linear-gradient(#090705ba,transparent 18%, transparent 79%, #100f0e 100%);
 }
@@ -380,23 +380,8 @@ input, textarea, select { border-color: #897360; }
 .hero-copy p { line-height: 1.55; margin: 2rem 0 1.65rem; font-size: clamp(1rem,1.25vw,1.3rem); max-width: 33ch; text-wrap: balance; }
 .hero-copy .button { padding: .95rem 1.55rem; }
 .hero-copy .button span { margin-left: 1rem; font-size: 1.2em; }
-.story-controls:not([hidden]) {
-  position: absolute;
-  z-index: 1;
-  inset: auto var(--gutter) 3.2svh;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  font-size: .72rem;
-  font-weight: 600;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-}
-#replay-story, #motion-toggle { border-radius: 50%; width: 44px; height: 44px; color: var(--ink); background: #100f0e80; border: 1px solid #b7a189; }
-.timeline { height: 1px; background: #fff0d74d; flex: 1; }
-.timeline::before { content: ""; display: block; width: 100%; height: 2px; background: var(--amber); transform-origin: left; transform: scaleX(var(--progress,.02)); }
 @media (prefers-reduced-motion: no-preference) {
-  .story.playing { height: 600svh; }
+  .story.playing { height: 540svh; }
 }
 @media (max-width: 740px) and (orientation: portrait) {
   .site-header { gap: .4rem; padding-block: .8rem; }
@@ -410,22 +395,20 @@ input, textarea, select { border-color: #897360; }
   .hero-copy em { margin-left: .18em; }
   .hero-copy p { margin: .65rem auto 1rem; font-size: .92rem; }
   .hero-copy .button { padding: .65rem 1.25rem; }
-  .steak-poster { top: 63%; width: min(92vw, 75svh); left: 50%; }
-  .story-controls:not([hidden]) { gap: .7rem; font-size: .63rem; bottom: 1rem; }
-  .scroll-hint { display: none; }
+  .roast { top: 65%; width: min(35svh, 66vw); left: 50%; }
 }
 @media (max-height: 610px) {
   .site-header { padding-block: .55rem; gap: .4rem; }
   .hero-copy p { display: none; }
   .hero-copy h1 { font-size: min(12vw, 16svh); }
-  .story-controls:not([hidden]) { bottom: .35rem; }
 }
 
 /* The skip link must bypass the sequence, even when smooth scrolling is on. */
 html:has(.story) { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) {
-  .story canvas, .story-controls:not([hidden]) { display: none; }
-  .story .steak-poster { display: block; }
+  .story canvas { display: none; }
+  .story .roast img { display: block; }
+  .story .roast { transform: translate(-50%, -50%) !important; opacity: 1 !important; }
 }
 
 .recipe-movie {
@@ -455,18 +438,3 @@ html:has(.story) { scroll-behavior: auto; }
 .movie-controls button { color: var(--amber); background: transparent; border: 0; min-height: 44px; min-width: 4rem; }
 .steak-stage { background: #0c0805 url('/images/cooking/fire.webp') center 58% / cover; }
 .steak-stage canvas { background: #0b060363; }
-
-.story-skip { color: #ffe5b5; text-shadow: 0 1px 4px #000; text-decoration: none; padding: .75rem 0; }
-.story-skip:hover { text-decoration: underline; }
-.story:not(.descending) .story-skip, .story.descending .scroll-hint { display: none; }
-.story.descending .hero-copy { visibility: hidden; }
-.story.descending .story-controls { text-shadow: 0 1px 6px #000; }
-@media (max-width: 740px) {
-  .story-controls:not([hidden]) { gap: .5rem; font-size: .64rem; letter-spacing: .055em; }
-  .scroll-hint { display: none; }
-  .story-skip { letter-spacing: 0; text-transform: none; font-size: .8rem; }
-}
-@media (max-width: 380px) {
-  .story.descending .timeline { display: none; }
-  .story-skip { margin-left: auto; }
-}
