@@ -10,7 +10,7 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ## Application features
 
-- Choose a photo under **Browse by Meal** on the homepage or browse 41 recipes across Breakfast, Lunch, Dinner, Snacks and Desserts.
+- Choose a photo under **Browse by Meal** on the homepage or browse 31 recipes across Breakfast, Lunch, Dinner, Snacks and Desserts.
 - Enter ingredients or choose ingredient suggestions on the homepage.
 - See which ingredients are missing and how closely each recipe matches.
 - Open a recipe to view its photo, cooking time, serving size, ingredient quantities and step-by-step instructions.
@@ -97,7 +97,7 @@ All routes below use GET and return JSON. With the local server running, open an
 
 Use `browse=1` without `ingredients` to browse. For a search, supply up to 20 comma-separated ingredient names within 200 characters. The optional `time` filter accepts 1–999 minutes. The optional `meal` filter uses the exact category names listed above.
 
-The optional `cuisine` parameter accepts Egyptian, Italian, American, Middle Eastern, French, South Asian, East Asian, Mediterranean or International. Use the spelling shown in the Explore menu.
+The optional `cuisine` parameter accepts Egyptian, Italian, American, Middle Eastern, French, Mediterranean or International. Use the spelling shown in the Explore menu.
 
 Invalid searches or filters return HTTP 400. A valid search with no matches returns HTTP 200 with an empty `recipes` array. An unknown recipe ID returns HTTP 404.
 

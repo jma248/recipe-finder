@@ -91,18 +91,17 @@ module.exports = [
     ]
   },
   {
-    id: 'chickpea-salad',
+    id: 'salad',
     cuisine: 'Mediterranean',
-    name: 'Lemon Chickpea Salad',
+    name: 'Salad',
     meal: 'Lunch',
     minutes: 10,
     servings: 2,
-    image: '/images/chickpea-salad.jpg',
-    ingredients: { chickpeas: '1 can (15 oz)', cucumber: '1 small', tomato: '1 large', lemon: '½', oil: '1 tablespoon', salt: '¼ teaspoon' },
+    image: '/images/salad.jpg',
+    ingredients: { cucumber: '1 large', tomato: '2 medium', onion: '¼ small', lemon: '½', oil: '1 tablespoon', salt: '1 pinch' },
     steps: [
-      'Drain and rinse the chickpeas. Dice the cucumber and tomato.',
-      'Squeeze the lemon into a bowl and whisk with oil and salt.',
-      'Add the chickpeas and vegetables, toss well and serve chilled or at room temperature.'
+      'Wash and dice the cucumber and tomatoes. Finely chop the onion and combine in a bowl.',
+      'Whisk the lemon juice with oil and salt. Toss with the vegetables just before serving.'
     ]
   },
   {
@@ -121,21 +120,6 @@ module.exports = [
     ]
   },
   {
-    id: 'tomato-soup',
-    cuisine: 'International',
-    name: 'Simple Tomato Soup',
-    meal: 'Lunch',
-    minutes: 25,
-    servings: 2,
-    image: '/images/tomato-soup.jpg',
-    ingredients: { tomato: '1 can (14 oz), crushed', onion: '½', garlic: '1 clove', oil: '1 tablespoon', water: '¾ cup', salt: '¼ teaspoon' },
-    steps: [
-      'Finely chop the onion and mince the garlic.',
-      'Soften the onion in oil over medium heat for 5 minutes. Stir in garlic for 30 seconds.',
-      'Add tomatoes, water and salt. Simmer for 15 minutes, stirring occasionally. Mash any large pieces and ladle into bowls.'
-    ]
-  },
-  {
     id: 'tuna-sandwich',
     cuisine: 'American',
     name: 'Tuna Cucumber Sandwich',
@@ -151,36 +135,6 @@ module.exports = [
     ]
   },
   {
-    id: 'bean-rice',
-    cuisine: 'International',
-    name: 'Black Bean Rice Bowls',
-    meal: 'Lunch',
-    minutes: 15,
-    servings: 2,
-    image: '/images/bean-rice.jpg',
-    ingredients: { rice: '2 cups, cooked', 'black beans': '1 can (15 oz)', corn: '½ cup frozen', tomato: '1', lime: '½', salt: '¼ teaspoon' },
-    steps: [
-      'Drain and rinse the beans. Dice the tomato.',
-      'Combine beans, corn and rice in a nonstick skillet. Cover and heat over medium-low for 6–8 minutes, stirring frequently until steaming throughout.',
-      'Divide between bowls. Add tomato, salt and fresh lime juice.'
-    ]
-  },
-  {
-    id: 'lentil-soup',
-    cuisine: 'Middle Eastern',
-    name: 'Red Lentil Soup',
-    meal: 'Dinner',
-    minutes: 35,
-    servings: 3,
-    image: '/images/lentil-soup.jpg',
-    ingredients: { 'red lentils': '1 cup', carrot: '1', onion: '1 small', oil: '1 tablespoon', cumin: '1 teaspoon', water: '4 cups', salt: '½ teaspoon' },
-    steps: [
-      'Rinse the lentils. Finely dice the carrot and onion.',
-      'Heat oil over medium heat. Soften the vegetables for 5 minutes and stir in cumin for 30 seconds.',
-      'Add lentils, water and salt. Bring to a boil, then simmer partially covered for 20–25 minutes until soft. Stir well to thicken.'
-    ]
-  },
-  {
     id: 'tomato-pasta',
     cuisine: 'Italian',
     name: 'Garlic Tomato Spaghetti',
@@ -193,67 +147,6 @@ module.exports = [
       'Boil the pasta according to package directions and drain.',
       'Meanwhile, mince the garlic and cook in oil over medium heat for 30 seconds.',
       'Add tomatoes and salt. Simmer for 12–15 minutes until slightly thickened, then toss with the pasta.'
-    ]
-  },
-  {
-    id: 'chickpea-curry',
-    cuisine: 'South Asian',
-    name: 'Potato Chickpea Curry',
-    meal: 'Dinner',
-    minutes: 35,
-    servings: 3,
-    image: '/images/chickpea-curry.jpg',
-    ingredients: { potato: '2 medium', chickpeas: '1 can (15 oz)', onion: '1 small', 'curry powder': '1 tablespoon', oil: '1 tablespoon', water: '1½ cups', salt: '½ teaspoon' },
-    steps: [
-      'Dice the potatoes into half-inch cubes, chop the onion and drain the chickpeas.',
-      'Soften onion in oil over medium heat for 5 minutes. Stir in curry powder for 30 seconds.',
-      'Add potatoes, chickpeas, water and salt. Cover and simmer for 18–22 minutes until fork-tender.',
-      'Mash a few potatoes into the sauce and simmer uncovered for 2 minutes.'
-    ]
-  },
-  {
-    id: 'fried-rice',
-    cuisine: 'East Asian',
-    name: 'Vegetable Egg Fried Rice',
-    meal: 'Dinner',
-    minutes: 15,
-    servings: 2,
-    image: '/images/fried-rice.jpg',
-    ingredients: { rice: '2 cups, cooked', eggs: '2', peas: '½ cup frozen', carrot: '1 small', oil: '1 tablespoon', salt: '¼ teaspoon' },
-    steps: [
-      'Finely dice the carrot and beat the eggs.',
-      'Heat oil in a large skillet over medium-high heat. Stir-fry carrot and peas for 5 minutes until tender.',
-      'Push vegetables aside. Add eggs and scramble until fully set.',
-      'Stir in rice and salt. Break up clumps and cook for 4–5 minutes until steaming throughout.'
-    ]
-  },
-  {
-    id: 'apple-dip',
-    cuisine: 'American',
-    name: 'Apple Wedges with Peanut Butter',
-    meal: 'Snacks',
-    minutes: 5,
-    servings: 1,
-    image: '/images/apple-dip.jpg',
-    ingredients: { apple: '1', 'peanut butter': '2 tablespoons', cinnamon: '1 pinch' },
-    steps: [
-      'Wash and quarter the apple. Remove the core and slice into wedges.',
-      'Spoon peanut butter into a small bowl, sprinkle with cinnamon and serve with the wedges.'
-    ]
-  },
-  {
-    id: 'roasted-chickpeas',
-    cuisine: 'Middle Eastern',
-    name: 'Crispy Paprika Chickpeas',
-    meal: 'Snacks',
-    minutes: 40,
-    servings: 3,
-    image: '/images/roasted-chickpeas.jpg',
-    ingredients: { chickpeas: '1 can (15 oz)', oil: '1 tablespoon', paprika: '1 teaspoon', salt: '¼ teaspoon' },
-    steps: [
-      'Heat oven to 400°F (200°C). Drain, rinse and pat the chickpeas completely dry.',
-      'Toss with oil and salt. Spread in a single layer on a baking sheet.',
-      'Roast for 25–30 minutes, shaking halfway through, until crisp. Toss with paprika and cool slightly.'
     ]
   },
   {
@@ -314,52 +207,6 @@ module.exports = [
       'Mix flour, sugar, cocoa and baking powder in a 12-ounce microwave-safe mug.',
       'Stir in milk and oil, scraping the bottom until no dry pockets remain.',
       'Microwave on high for 90 seconds, then in 10-second bursts until the center is cooked through and a toothpick comes out clean. Cool for 2 minutes.'
-    ]
-  },
-  {
-    id: 'baked-apples',
-    cuisine: 'International',
-    name: 'Cinnamon Baked Apples',
-    meal: 'Desserts',
-    minutes: 35,
-    servings: 2,
-    image: '/images/baked-apples.jpg',
-    ingredients: { apple: '2', butter: '1 tablespoon', sugar: '2 teaspoons', cinnamon: '½ teaspoon' },
-    steps: [
-      'Preheat oven to 375°F (190°C). Halve the apples and scoop out the cores.',
-      'Place cut-side up in a baking dish. Divide butter among the centers and sprinkle with sugar and cinnamon.',
-      'Bake for 25–30 minutes until fork-tender. Spoon the pan juices over the apples.'
-    ]
-  },
-  {
-    id: 'oat-cookies',
-    cuisine: 'International',
-    name: 'Banana Oat Cookies',
-    meal: 'Desserts',
-    minutes: 25,
-    servings: 3,
-    image: '/images/oat-cookies.jpg',
-    ingredients: { banana: '2 ripe', oats: '1 cup rolled', cinnamon: '½ teaspoon' },
-    steps: [
-      'Heat oven to 350°F (175°C) and line a baking sheet with parchment.',
-      'Mash bananas until smooth. Stir in oats and cinnamon.',
-      'Divide into nine mounds and flatten slightly. Bake for 15–18 minutes until edges are golden. Cool before lifting.'
-    ]
-  },
-  {
-    id: 'chocolate-pudding',
-    cuisine: 'International',
-    name: 'Chocolate Pudding',
-    meal: 'Desserts',
-    minutes: 15,
-    servings: 2,
-    image: '/images/chocolate-pudding.jpg',
-    ingredients: { milk: '1½ cups', 'cocoa powder': '2 tablespoons', sugar: '3 tablespoons', cornstarch: '2 tablespoons' },
-    steps: [
-      'Whisk cocoa, sugar and cornstarch in a small saucepan.',
-      'Gradually whisk in cold milk until smooth.',
-      'Cook over medium heat, stirring constantly until bubbling and thick. Reduce heat and stir for 1 minute more.',
-      'Divide between bowls and let cool slightly before serving warm.'
     ]
   },
   {

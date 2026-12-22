@@ -18,6 +18,20 @@ function readStorage(key) {
 }
 
 const favorites = readStorage('recipe-favorites');
+// Ignore retired cards saved by earlier releases without clearing users' other data.
+for (const id of [
+  "chickpea-salad",
+  "tomato-soup",
+  "bean-rice",
+  "lentil-soup",
+  "chickpea-curry",
+  "fried-rice",
+  "apple-dip",
+  "roasted-chickpeas",
+  "baked-apples",
+  "oat-cookies",
+  "chocolate-pudding"
+]) delete favorites[id];
 const reviews = readStorage('recipe-reviews');
 let results = [];
 let submittedIngredients = null;

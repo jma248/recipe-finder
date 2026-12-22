@@ -33,11 +33,11 @@ async function search(params) {
   return (await response.json()).recipes;
 }
 
-test('41 distinct recipes across five categories', async () => {
+test('31 distinct recipes across five categories', async () => {
   const all = await search({ browse: 1 });
-  assert.equal(all.length, 41);
-  assert.equal(new Set(all.map(r => r.id)).size, 41);
-  const counts = { Breakfast: 5, Lunch: 5, Dinner: 15, Snacks: 5, Desserts: 11 };
+  assert.equal(all.length, 31);
+  assert.equal(new Set(all.map(r => r.id)).size, 31);
+  const counts = { Breakfast: 5, Lunch: 3, Dinner: 12, Snacks: 3, Desserts: 8 };
   for (const [meal, count] of Object.entries(counts)) {
     const group = await search({ browse: 1, meal });
     assert.equal(group.length, count);
@@ -65,8 +65,8 @@ test('details, photos, full and partial matches for every recipe', async () => {
 });
 
 test('aliases, duplicates and combined filters', async () => {
-  const results = await search({ ingredients: 'Garbanzo beans, chickpea, cucumbers, tomatoes, lemons, olive oil, salt', meal: 'Lunch', time: 10 });
-  assert.equal(results[0].id, 'chickpea-salad');
+  const results = await search({ ingredients: 'onions, onion, cucumbers, tomatoes, lemons, olive oil, salt', meal: 'Lunch', time: 10 });
+  assert.equal(results[0].id, 'salad');
   assert.equal(results[0].match, 100);
   assert.ok(results.every(r => r.minutes <= 10 && r.meal === 'Lunch'));
   const pasta = await search({ ingredients: 'spaghetti, garlic cloves, butter, Parmesan cheese, salt' });
