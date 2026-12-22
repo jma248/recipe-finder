@@ -469,7 +469,7 @@
   dressed.height = layerWidth / 2;
   let capturedSize = 0;
 
-  function bundle(p, top) {
+  function prepareBread(top) {
     if (capturedSize !== size) {
       const screen = ctx;
       ctx = dressed.getContext('2d');
@@ -485,58 +485,56 @@
         ctx = screen;
       }
     }
-    // The right edge winds onto a travelling cylinder. Sample the bread
-    // and all its toppings together until they turn under the seam.
-    const t = ease(p, .584, .729);
-    const seam = .46 - .92 * t;
-    const wind = ease(t, .45, .93);
-    const radius = .125 * Math.sin(Math.PI * t);
-    const bands = light.matches ? 70 : 128;
-    ctx.save();
-    ctx.translate(x, top);
-    ctx.scale(size, size);
-    const overlap = .5 / size;
-    const bend = u => Math.max(0, u - seam) / Math.max(radius, .0001);
-    const project = u => u <= seam ? u : seam + radius * Math.sin(Math.min(Math.PI / 2, bend(u)));
-    for (let i = 0; i < bands; i++) {
-      const u = i / bands - .5;
-      const left = project(u);
-      const dx = project(u + 1 / bands) - left;
-      if (dx <= 0) break;
-      const lift = radius * (1 - Math.cos(bend(u)));
-      ctx.drawImage(dressed, i * layerWidth / bands, 0, layerWidth / bands, layerWidth / 2,
-        left + .21 * wind, -.25 + .17 * wind - lift,
-        dx + overlap, .5 - .34 * wind);
-    }
+  }
 
-    // The toasted outside turns into view along the same moving edge.
-    // Align the long axis with the plate before releasing the roll.
-    const open = Math.sqrt(ease(t, 0, .27));
-    const align = ease(t, .22, 1);
-    const breadth = .44 * Math.sqrt(t) * ease(t, 0, .16);
-    const length = (.41 + .47 * align) * open;
-    const axis = mix(seam + breadth * .14, 0, align);
-    ctx.translate(axis, -radius * .34);
-    ctx.rotate(-Math.PI / 2 * (1 - align));
-    const img = sources.wrap;
-    const arc = Math.PI * Math.sqrt(t);
-    for (let i = 0; i < bands && t > 0; i++) {
-      const a = arc * i / bands;
-      const b = arc * (i + 1) / bands;
-      const src = (1 - Math.cos(a)) * img.height / 2;
-      const rows = (Math.cos(a) - Math.cos(b)) * img.height / 2;
-      const start = -.5 * breadth + breadth * (1 - Math.cos(a)) / (1 - Math.cos(arc));
-      const dy = breadth * (Math.cos(a) - Math.cos(b)) / (1 - Math.cos(arc));
-      if (rows > 0 && dy > 0) ctx.drawImage(img, 0, src, img.width, rows,
-        -length / 2, start, length, dy + overlap);
+  // Each cross-section starts at the near rim and winds away from the
+  // viewer. Lead with the right side, keeping the long axis level.
+  function rollBread(p, span) {
+    const progress = range(p, .584, .729);
+    const outside = sources.wrap;
+    const bands = light.matches ? 92 : 168;
+    const step = span / bands;
+    const pad = .38;
+    for (let i = 0; i < bands; i++) {
+      const u = (i + .5) / bands;
+      const turn = ease(progress, .21 * (1 - u), 1 - .21 * u);
+      const angle = Math.PI * turn;
+      const wound = (1 - Math.cos(angle)) / 2;
+      const left = step * i - span / 2;
+      const rim = Math.sqrt(4 * u * (1 - u));
+      const contact = span * (.205 * rim + .019);
+      const lift = span * .024 * Math.sin(angle);
+      const bottom = mix(contact, span * .25, wound) - lift;
+      const seam = bottom - span * .5 * wound;
+
+      // Pull the dressed surface around the core. The back edge feeds
+      // into the seam while the front disappears under the toasted skin.
+      if (turn < 1) {
+        const scale = 1 - ease(turn, .37, .88);
+        const height = span / 1.76 * scale;
+        const center = mix(0, seam + span * (.12 * u - .06), 1 - scale) - lift * .42;
+        const inset = 1 / .88;
+        const width = mix(inset, 1, ease(progress, 0, .6));
+        if (height > 0) ctx.drawImage(dressed,
+          i * layerWidth / bands, 0, layerWidth / bands, layerWidth / 2,
+          left * width, center - height / 2, step * width + pad, height);
+      }
+
+      // Unwind the underside around the cylinder, ending at its exact
+      // resting coordinates. These same strips travel all the way down.
+      if (wound > 0) {
+        // Surface marks travel up the curved front as the rim rolls.
+        const rows = outside.height * wound * (1 - .23 * Math.sin(angle));
+        ctx.drawImage(outside, i * outside.width / bands, outside.height - rows,
+          outside.width / bands, rows, left, seam, step + pad, bottom - seam);
+      }
     }
-    ctx.restore();
   }
 
   function assemble(p, top) {
-    if (p < .1 || p >= .729) return;
-    if (p >= .584) bundle(p, top);
-    else fillBread(p, top);
+    if (p < .1) return;
+    if (p < .584) fillBread(p, top);
+    else if (p < .729) prepareBread(top);
   }
 
   function fillBread(p, top) {
@@ -666,7 +664,7 @@
   }
 
   function serve(p, { center, plateY, drop, land }) {
-    if (p < .729) return;
+    if (p < .584) return;
     // Project the circular turntable into the camera's low viewing angle.
     const turn = ease(p, .864, 1) * (.4 + .09 * Math.sin(time * .42));
     const tilt = Math.atan2(.39 * Math.sin(turn), Math.cos(turn)) * land;
@@ -689,7 +687,7 @@
     ctx.beginPath();
     ctx.ellipse(0, span * .145, span * .49, span * .073, .08, 0, Math.PI * 2);
     ctx.fill();
-    draw('wrap', 0, 0, span);
+    rollBread(p, span);
     garlic(range(p, .862, .994), span, tilt, true);
     ctx.translate(-span * .055, -span * .103);
 
