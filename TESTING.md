@@ -152,7 +152,7 @@ The following local Chrome checks replace the earlier milk, egg and whisk animat
 | FIRE-04 | Mobile and desktop resources | Check hero resource sizes on a fresh mobile load and run the Node suite. | Mobile uses smaller sheets. Desktop and mobile assets return valid responses. | Mobile hero images totaled 844,740 encoded bytes at 320 px. All 13 tests passed. | Pass |
 | FIRE-05 | Text contrast | Calculate contrast for cream on charcoal, amber on panel, dark button text on amber, and muted text on inputs. | Each sampled pair is at least 4.5 to 1. | Ratios were 17.05, 8.17, 9.46 and 8.18 to 1. | Pass |
 | FIRE-06 | Recipe regression | Check both pages at 320, 390, 768 and 1366 px. Test search errors, tags, shelf selection, sort, filters, Surprise Me, substitutions, favorites and reviews. Run every step in cooking mode at 320 px. | All 51 dishes work with the new theme. | No horizontal overflow or observed console errors. All 51 saved values and step walkthroughs passed. | Pass |
-| FIRE-07 | Production and devices | On the updated Vercel site, repeat the sequence, skip, pantry and cooking checks in mobile Safari and Android Chrome. | Smooth transitions, legible controls and working fallbacks. | Not run on physical devices or the deployed build. | Pending |
+| FIRE-07 | Production and devices | On the updated Vercel site, repeat the sequence, skip, pantry and cooking checks in mobile Safari and Android Chrome. | Smooth transitions, legible controls and working fallbacks. | Physical phone checks have not been run. | Pending |
 
 ### Fixes and retesting
 
@@ -160,3 +160,11 @@ The following local Chrome checks replace the earlier milk, egg and whisk animat
 - FIRE-02 originally depended on a JavaScript class change when motion preferences changed. The class did not always clear immediately in Chrome. CSS now enforces the static fallback directly. The retest checked the rendered controls and photo.
 - FIRE-03 observed 15 extra paints over half a second when the story touched the top viewport edge. Checking the visible area stopped the work. No paints were counted over the same interval on retest.
 - FIRE-06 initially waited for three banana dishes from a previous catalog. The current data has two. The corrected browser check passed without changing any recipes.
+
+### Production desktop verification
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| FIRE-08 | Live build a7da0ce | In desktop Chrome at 1280 × 800, open the Vercel homepage, scroll to the end, jump to the kitchen, select Eggs, submit, start cooking the first match and check the browse API. | The new reveal loads, search opens working results and the catalog contains 51 recipes. | Chapter 05 displayed The Final Reveal. Eggs returned five matches. The first recipe opened at step 1 of 3. Browse returned 51. | Pass |
+
+The first automated run looked for a button as the first child of the search row. The input comes first. The corrected button locator completed the test without a code change.
