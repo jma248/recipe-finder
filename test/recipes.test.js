@@ -20,7 +20,7 @@ test('homepage, Explore and browser assets load from the public root', async () 
     ['/images/cooking/kitchen-backdrop.jpg', 'image/jpeg'],
     ...['falling-ingredients', 'ingredient-states', 'empty-pitcher']
       .map(name => ['/images/cooking/' + name + '.webp', 'image/webp']),
-    ...['sirloin', 'whole-steak', 'flatbread', 'flatbread-small', 'carving', 'fire', 'spit', 'parts', 'finish', 'atmos', 'parts-small', 'finish-small', 'atmos-small']
+    ...['sirloin', 'grill', 'feast', 'feast-small', 'whole-steak', 'flatbread', 'flatbread-small', 'carving', 'fire', 'spit', 'parts', 'finish', 'atmos', 'parts-small', 'finish-small', 'atmos-small']
       .map(name => ['/images/cooking/' + name + '.webp', 'image/webp'])
   ]) {
     const response = await fetch(base + path);

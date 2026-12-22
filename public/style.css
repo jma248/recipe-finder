@@ -355,7 +355,8 @@ input, textarea, select { border-color: #897360; }
 .firelight, #shawarma { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .firelight {
   background: url('/images/cooking/fire.webp') right center / cover no-repeat;
-  opacity: .82;
+  opacity: .79;
+  mask-image: radial-gradient(ellipse 35% 48% at 72% 57%, black 22%, transparent);
 }
 .roast {
   position: absolute;
@@ -365,7 +366,13 @@ input, textarea, select { border-color: #897360; }
   aspect-ratio: 2/3;
   transform: translate(-50%, -50%);
 }
-.roast img, .roast canvas { position: absolute; width: 100%; height: 100%; inset: 0; }
+.roast::before {
+  content: "";
+  position: absolute;
+  inset: -5% -11% -7%;
+  background: url('/images/cooking/grill.webp') center / 100% 100% no-repeat;
+}
+.roast img, .roast canvas { position: absolute; height: 88%; width: 78%; inset: 2% 11% auto; }
 .stage::after {
   content: "";
   position: absolute;
@@ -378,7 +385,8 @@ input, textarea, select { border-color: #897360; }
 .hero-copy h1 { font-size: min(11.8vw, 18svh); font-weight: 400; letter-spacing: -.068em; line-height: .82; }
 .hero-copy em { font-weight: 400; color: #ffad60; }
 .hero-copy p { line-height: 1.55; margin: 2rem 0 1.65rem; font-size: clamp(1rem,1.25vw,1.3rem); max-width: 33ch; text-wrap: balance; }
-.hero-copy .button { padding: .95rem 1.55rem; }
+.hero-copy .button { padding: .95rem 1.55rem; background: #110e0b; color: #ffebce; border: 1px solid #d2a477; border-radius: .25rem; }
+.hero-copy .button:hover { background: #382416; }
 .hero-copy .button span { margin-left: 1rem; font-size: 1.2em; }
 @media (prefers-reduced-motion: no-preference) {
   .story.playing { height: 540svh; }
@@ -387,7 +395,7 @@ input, textarea, select { border-color: #897360; }
   .site-header { gap: .4rem; padding-block: .8rem; }
   .site-header nav { gap: .85rem; font-size: .8rem; }
   .stage { align-items: flex-start; }
-  .firelight { background-position: 86% bottom; background-size: auto 68%; }
+  .firelight { mask-image: radial-gradient(ellipse 63% 36% at 50% 69%, black 24%, transparent); background-position: 86% bottom; background-size: auto 68%; }
   .stage::after { background: linear-gradient(#090807 32%, transparent 55%, transparent 78%, #100f0e 100%); }
   .hero-copy { padding: 0; margin: max(6.7rem, 13svh) auto 0; text-align: center; }
   .hero-copy h1 { font-size: min(14.2vw, 8.5svh); line-height: 1; }

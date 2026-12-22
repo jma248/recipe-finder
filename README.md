@@ -24,7 +24,7 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 ### Shawarma opening
 
-Scroll down to slice lamb from the spit, fill the flatbread and serve the wrap with garlic sauce. Scroll up to reverse the sequence. The page stays in place until you scroll. **Find My Recipe** jumps directly to the kitchen.
+Scroll down to slice lamb from the spit, fill the flatbread with onions, herbs and garlic sauce, then serve the wrap on a bronze-rimmed plate. Scroll up to reverse the sequence. The page stays in place until you scroll. **Find My Recipe** jumps directly to the kitchen.
 
 The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a still spit with the scroll sequence. Browsers without WebGL use the still spit too. Reduced motion skips the sequence and loads a static hero.
 
