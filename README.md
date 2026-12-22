@@ -24,7 +24,7 @@ SOFRAH by Jana helps people decide what to cook with ingredients they already ha
 
 ### Shawarma opening
 
-Scroll to draw the knife back and forth and release one slice of lamb onto spinning flatbread. Onion rings, herbs and garlic sauce land before the bread folds. The wrap drops onto a bronze-rimmed plate for a final garlic drizzle. Scroll up to reverse the sequence. The page stays in place until you scroll. **Find My Recipe** jumps directly to the kitchen.
+Scroll to draw the knife back and forth and release one slice of lamb onto spinning flatbread. Onion rings, herbs and seasoning tumble onto the bread. Garlic sauce pours over the filling before the near edge curls around it. The wrap drops onto a bronze-rimmed plate for a final garlic drizzle. Scroll up to reverse the sequence. The page stays in place until you scroll. **Find My Recipe** jumps directly to the kitchen.
 
 The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a lower-resolution rotating spit. Browsers without WebGL use a lighter photo effect. Reduced motion skips the sequence and loads a static hero.
 
