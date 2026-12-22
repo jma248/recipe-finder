@@ -370,3 +370,38 @@ function cookingGuide(recipe, missing = []) {
   });
   return [controls, note, element('h3', 'Ingredients'), list, element('h3', 'Instructions'), steps];
 }
+
+const surprise = document.querySelector('#surprise');
+surprise.addEventListener('click', async () => {
+  const value = ingredients.value;
+  const error = value ? ingredientError(value) : '';
+  searchError.textContent = error;
+  if (error) {
+    ingredients.focus();
+    return;
+  }
+
+  const params = new URLSearchParams(value ? { ingredients: value } : { browse: 1 });
+  if (value) {
+    for (const filter of search.querySelectorAll('select:not([name="sort"])')) {
+      if (filter.value) params.set(filter.name, filter.value);
+    }
+  }
+  if (surprise.getAttribute('aria-busy') === 'true') return;
+  surprise.setAttribute('aria-busy', 'true');
+  try {
+    const { recipes } = await getJSON('/api/recipes?' + params);
+    if (ingredients.value !== value || dialog.open) return;
+    if (!recipes.length) {
+      searchError.textContent = 'No matches yet. Try another ingredient or clear your filters.';
+      return;
+    }
+    dialog.classList.add('reveal');
+    await openRecipe(recipes[Math.floor(Math.random() * recipes.length)]);
+  } catch (error) {
+    searchError.textContent = error.message;
+  } finally {
+    surprise.removeAttribute('aria-busy');
+  }
+});
+dialog.addEventListener('close', () => dialog.classList.remove('reveal'));

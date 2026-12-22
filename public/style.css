@@ -291,3 +291,17 @@ input[type="search"] { font-size: 1rem; }
 @media (max-width: 600px) {
   select, textarea { font-size: 1rem; }
 }
+
+.button.outline { color: var(--wine); border-color: var(--wine); background: transparent; }
+.button.outline:hover { background: #f4e3d4; }
+#surprise[aria-busy="true"] { cursor: progress; }
+.search-row { flex-wrap: wrap; }
+.search-row input { flex-basis: 12rem; }
+@media (max-width: 740px) {
+  .search-row input { flex: 1 0 100%; }
+  .search-row .button { width: auto; flex: 1 1 10rem; padding-inline: .8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal[open] { animation: reveal .26s ease-out; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(.6rem); } }
+}
