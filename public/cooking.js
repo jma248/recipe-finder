@@ -244,98 +244,63 @@
     ctx.restore();
   }
 
-  // Deposit small overlapping beads in food-local coordinates. A height
-  // field gives each ribbon a rounded surface, glints and a shaded edge.
-  const creamLayer = document.createElement('canvas');
-  const creamContext = creamLayer.getContext('2d');
-  const resolution = light.matches ? 384 : 680;
-  creamLayer.width = resolution;
-  creamLayer.height = resolution / 2;
-  const surface = new Float32Array(resolution * resolution / 2);
-  const pixels = creamContext.createImageData(resolution, resolution / 2);
-  let cachedPour = '';
+  // Work in the food's coordinates so the sauce stays on the turning wrap.
+  // The spoon leads the pour. The lower edge catches up as the sauce runs.
+  const coating = document.createElement('canvas');
+  const paintSauce = coating.getContext('2d');
+  const layerWidth = light.matches ? 420 : 800;
+  coating.width = layerWidth;
+  coating.height = layerWidth / 2;
+  let lastPour = '';
 
-  function bead(x, y, radius) {
-    const cx = resolution * (x + .5);
-    const cy = resolution * (y + .25);
-    const r = radius * resolution;
-    for (let j = Math.max(1, Math.floor(cy - r)); j <= Math.min(cy + r, resolution / 2 - 2); j++) {
-      for (let i = Math.max(1, Math.floor(cx - r)); i <= Math.min(cx + r, resolution - 2); i++) {
-        const d = r * r - (i - cx) ** 2 - (j - cy) ** 2;
-        if (d <= 0) continue;
-        const index = j * resolution + i;
-        surface[index] = Math.max(surface[index], Math.sqrt(d));
-      }
-    }
-  }
-
-  function shadeCream() {
-    const data = pixels.data;
-    data.fill(0);
-    for (let i = resolution; i < surface.length - resolution; i++) {
-      if (!surface[i]) continue;
-      const dx = (surface[i + 1] - surface[i - 1]) * .5;
-      const dy = (surface[i + resolution] - surface[i - resolution]) * .5;
-      const light = (.86 + .32 * dx + .47 * dy) / Math.sqrt(1 + dx * dx + dy * dy);
-      const reflection = Math.pow(Math.max(0, light), 24) * 42;
-      const value = 158 + 94 * light;
-      data[i * 4] = value + 12 + reflection;
-      data[i * 4 + 1] = value + reflection;
-      data[i * 4 + 2] = value - 26 + reflection;
-      data[i * 4 + 3] = 255 * Math.min(1, surface[i] * .9);
-    }
-    creamContext.putImageData(pixels, 0, 0);
-  }
-
-  // A single continuous pass. The ribbon follows the crown and curves
-  // down the near side, settling slightly farther after the spoon passes.
   function garlic(t, span, tilt = 0, wrapped = false) {
     if (t <= 0) return;
-    const progress = range(t, .21, .905);
-    const end = mix(progress, ease(progress, 0, 1), .35);
-    const point = u => {
-      const phase = u * 22.2 + .83 * Math.sin(8 * u) + .35 * Math.sin(16 * u + .4);
-      const arc = (1 - Math.cos(phase)) / 2;
-      const settle = ease(end - u, 0, .18);
-      const reach = arc * (.093 + .034 * Math.sin(16 * u) + .021 * settle)
-        + .017 * Math.sin(10 * u) + .009 * Math.sin(36 * u);
-      if (wrapped) {
-        return [-.304 + .67 * u - .63 * reach, -.162 + .07 * u + reach];
+    const travel = range(t, .21, .905);
+    const u = mix(travel, ease(travel, 0, 1), .32);
+    const key = wrapped + '/' + t;
+    const across = wrapped ? -.355 + .68 * u : -.413 + .826 * u;
+    const along = wrapped
+      ? -.174 + .049 * u + .029 * Math.sin(27 * u)
+      : -.015 + .063 * Math.sin(19 * u + .5);
+
+    if (u > 0 && lastPour !== key) {
+      lastPour = key;
+      const c = paintSauce;
+      c.save();
+      c.setTransform(layerWidth, 0, 0, layerWidth, layerWidth / 2, layerWidth / 4);
+      c.clearRect(-.5, -.25, 1, .5);
+      if (wrapped) c.drawImage(sources.coated, -.5, -.25, 1, .5);
+      else c.drawImage(sources.drizzle, -.451, -.122, .902, .266);
+
+      // A feathered edge follows the slope of the bread. Keep the filling
+      // at the open end unchanged, including during reverse scrolling.
+      if (t < .99) {
+        const settle = ease(t, .82, .99);
+        const slope = wrapped ? .29 : .57;
+        const edge = across + slope * along + .013 + settle * .38;
+        const fade = .047;
+        const mask = c.createLinearGradient(edge - fade, 0, edge, slope * fade);
+        mask.addColorStop(0, '#000');
+        mask.addColorStop(1, '#0000');
+        c.globalCompositeOperation = 'destination-in';
+        c.fillStyle = mask;
+        c.fillRect(-.5, -.25, 1, .5);
       }
-      return [.758 * (u - .5) - .15 * reach, -.058 + reach + .014 * Math.sin(16 * u)];
-    };
-    const key = wrapped + '/' + end;
-    if (end > 0 && key !== cachedPour) {
-      cachedPour = key;
-      surface.fill(0);
-      const samples = Math.ceil(resolution * 1.25);
-      for (let i = 0; i <= Math.ceil(end * samples); i++) {
-        const u = Math.min(i / samples, end);
-        const taper = .54 + .46 * ease(u, 0, .046) * (1 - ease(u, .94, 1));
-        const flow = .0104 + .0019 * Math.sin(18 * u) + .0011 * Math.cos(37 * u);
-        bead(...point(u), flow * taper * (wrapped ? 1 : 1.08));
-      }
-      shadeCream();
+      c.restore();
     }
-    if (end > 0) {
+    if (u > 0) {
       ctx.save();
-      ctx.scale(span, span);
-      ctx.shadowColor = '#35140072';
-      ctx.shadowBlur = span * .005;
-      ctx.shadowOffsetY = span * .003;
-      ctx.drawImage(creamLayer, -.5, -.25, 1, .5);
-      ctx.shadowColor = 'transparent';
-      for (let i = 0; i < 48 * end; i++) {
-        const [px, py] = point((i + .45 * Math.sin(i * 47)) / 48);
-        const scatter = Math.cos(i * 79.8);
-        draw(i % 6 ? 'pepper' : 'chili', px + .005 * Math.sin(i * 18), py + .013 * scatter, .0034 + .0015 * Math.sin(i * 35), i);
+      if (!wrapped) {
+        ctx.shadowBlur = span * .008;
+        ctx.shadowOffsetY = span * .005;
+        ctx.shadowColor = '#35140085';
       }
+      ctx.drawImage(coating, -span / 2, -span / 4, span, span / 2);
       ctx.restore();
     }
-    const [px, py] = point(end);
     ctx.save();
-    ctx.translate(px * span, py * span);
-    pour(t, span, tilt, py - (wrapped ? -.105 + .07 * end : 0));
+    ctx.translate(across * span, along * span);
+    pour(t, span, tilt, along - (wrapped ? -.13 : 0));
     ctx.restore();
   }
 
@@ -355,7 +320,7 @@
     const edge = (fraction, side) => {
       const h = mix(1 - fall * fall, 1 - release * release, fraction);
       const sway = drift * h * h + .009 * Math.sin(h * 6 + t * 16) * h * (1 - h);
-      const neck = .0058 + .007 * h ** 6 + .002 * (1 - h) ** 5;
+      const neck = .008 + .006 * h ** 6 + .005 * (1 - h) ** 5;
       const r = neck * (1 + .07 * Math.sin(12 * h + t * 27)) * (1 - .7 * release);
       return [sway + side * r, -h * reach];
     };
@@ -536,7 +501,7 @@
     // Drizzle the filling before tucking in the near edge.
     ctx.save();
     ctx.translate(x, top - size * .044);
-    garlic(range(p, .455, .582), size * .77);
+    garlic(range(p, .455, .582), size * .878);
     ctx.restore();
     for (let i = 0; i < 11; i++) {
       const leaf = toss(i + 9, p, .338 + i * .009, .142);
@@ -759,6 +724,8 @@
           loadSheet('pita', ['bread', 'lamb']),
           loadSheet('rings', ['ring0', 'ring1', 'ring2']),
           loadSheet('herbs', ['parsley', 'mint', 'curly']),
+          loadSheet('garlic-wrap', ['coated']),
+          loadSheet('garlic-drizzle', ['drizzle']),
           loadSheet('rolled', ['wrap']),
           loadSheet('ceramic', ['plate']),
           loadSheet('atmos', ['smoke', 'fire'])
