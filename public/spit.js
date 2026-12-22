@@ -57,8 +57,8 @@ function createRotisserie(canvas, photo) {
     const radius = (right - left) / (2 * w);
     for (let i = 0; i <= sides; i++) {
       const a = i * Math.PI * 2 / sides;
-      const axis = .487;
-      const metal = row < h * .03 || row > h * .938;
+      const axis = .5;
+      const metal = row < h * .03 || row > h * .972;
       const bias = metal ? 0 : center - axis;
       const r = radius + bias * Math.sin(a);
       vertices.push(metal ? center : axis, row / h, r, a,
