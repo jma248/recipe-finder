@@ -1,4 +1,4 @@
-# Recipe Finder
+# SOFRAH by Jana · Recipe Finder
 
 SDET 103 Final Project · Developed by **Jana Abo Shoueeb**
 
@@ -6,7 +6,7 @@ SDET 103 Final Project · Developed by **Jana Abo Shoueeb**
 - **GitHub repository:** [https://github.com/jma248/recipe-finder](https://github.com/jma248/recipe-finder)
 - **Testing documentation:** [TESTING.md](TESTING.md)
 
-Recipe Finder helps people decide what to cook with ingredients they already have. It is designed for college students, busy people and beginners who want simple recipes with clear instructions.
+SOFRAH by Jana helps people decide what to cook with ingredients they already have. It is designed for college students, busy people and beginners who want simple recipes with clear instructions.
 
 ## Application features
 
@@ -26,7 +26,7 @@ Recipe Finder helps people decide what to cook with ingredients they already hav
 
 Scroll down to carve one large slice of lamb from the spit, fill the flatbread with onions, herbs and garlic sauce, then serve the wrap on a bronze-rimmed plate. Scroll up to reverse the sequence. The page stays in place until you scroll. **Find My Recipe** jumps directly to the kitchen.
 
-The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a still spit with the scroll sequence. Browsers without WebGL use the still spit too. Reduced motion skips the sequence and loads a static hero.
+The opening combines generated photographic layers, Canvas and a rotating WebGL surface. Small screens and coarse pointers use smaller images and a lower-resolution rotating spit. Browsers without WebGL use a lighter photo effect. Reduced motion skips the sequence and loads a static hero.
 
 ### Virtual pantry and Surprise Me
 

@@ -1,6 +1,6 @@
 // Revolve each photographed layer about the skewer. The other side shares the
 // same roast texture. Keep the base and the metal skewer on the fixed axis.
-function createRotisserie(canvas, photo) {
+function createRotisserie(canvas, photo, compact = false) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, depth: true });
   if (!gl) return null;
 
@@ -41,13 +41,13 @@ function createRotisserie(canvas, photo) {
   gl.useProgram(program);
 
   const scan = document.createElement('canvas');
-  const w = scan.width = 360;
-  const h = scan.height = 540;
+  const w = scan.width = compact ? 180 : 360;
+  const h = scan.height = compact ? 270 : 540;
   const ctx = scan.getContext('2d');
   ctx.drawImage(photo, 0, 0, w, h);
   const pixels = ctx.getImageData(0, 0, w, h).data;
   const vertices = [], triangles = [];
-  const sides = 80;
+  const sides = compact ? 44 : 80;
   for (let row = 0; row < h; row++) {
     const empty = x => pixels[4 * (row * w + x) + 3] < 150;
     let left = 0, right = w - 1;
@@ -85,8 +85,8 @@ function createRotisserie(canvas, photo) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
   gl.enable(gl.DEPTH_TEST);
   const angle = gl.getUniformLocation(program, 'angle');
-  canvas.width = 660;
-  canvas.height = 990;
+  canvas.width = compact ? 360 : 660;
+  canvas.height = compact ? 540 : 990;
   gl.viewport(0, 0, canvas.width, canvas.height);
   canvas.addEventListener('webglcontextlost', () => { photo.hidden = false; });
   return rotation => {

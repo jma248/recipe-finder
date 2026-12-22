@@ -382,8 +382,8 @@ input, textarea, select { border-color: #897360; }
     linear-gradient(#090705ba,transparent 18%, transparent 79%, #100f0e 100%);
 }
 .hero-copy { position: relative; z-index: 1; margin-left: 8vw; padding-top: 1rem; }
-.hero-copy h1 { font-size: min(11.8vw, 18svh); font-weight: 400; letter-spacing: -.068em; line-height: .82; }
-.hero-copy em { font-weight: 400; color: #ffad60; }
+.hero-copy h1 { font-size: min(9.2vw, 15svh); font-weight: 400; letter-spacing: -.068em; line-height: .82; }
+.hero-copy em { display: block; margin-top: .28em; font-size: .48em; letter-spacing: -.03em; font-weight: 400; color: #ffad60; }
 .hero-copy p { line-height: 1.55; margin: 2rem 0 1.65rem; font-size: clamp(1rem,1.25vw,1.3rem); max-width: 33ch; text-wrap: balance; }
 .hero-copy .button { padding: .95rem 1.55rem; background: #110e0b; color: #ffebce; border: 1px solid #d2a477; border-radius: .25rem; }
 .hero-copy .button:hover { background: #382416; }
@@ -399,8 +399,8 @@ input, textarea, select { border-color: #897360; }
   .stage::after { background: linear-gradient(#090807 32%, transparent 55%, transparent 78%, #100f0e 100%); }
   .hero-copy { padding: 0; margin: max(6.7rem, 13svh) auto 0; text-align: center; }
   .hero-copy h1 { font-size: min(14.2vw, 8.5svh); line-height: 1; }
-  .hero-copy h1 br { display: none; }
-  .hero-copy em { margin-left: .18em; }
+
+  .hero-copy em { display: inline; margin-left: .08em; }
   .hero-copy p { margin: .65rem auto 1rem; font-size: .92rem; }
   .hero-copy .button { padding: .65rem 1.25rem; }
   .roast { top: 65%; width: min(35svh, 66vw); left: 50%; }
@@ -408,7 +408,7 @@ input, textarea, select { border-color: #897360; }
 @media (max-height: 610px) {
   .site-header { padding-block: .55rem; gap: .4rem; }
   .hero-copy p { display: none; }
-  .hero-copy h1 { font-size: min(12vw, 16svh); }
+  .hero-copy h1 { font-size: min(9vw, 14svh); }
 }
 
 /* The skip link must bypass the sequence, even when smooth scrolling is on. */
