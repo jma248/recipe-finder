@@ -5,7 +5,7 @@ const storySound = (() => {
   if (!button || !AudioEngine) return;
   const cues = [
     [.101, 'slice1', .35], [.148, 'slice2', .34], [.195, 'slice3', .38],
-    [.237, 'air', .15], [.383, 'air', .12], [.43, 'land', .49],
+    [.249, 'air', .15], [.383, 'air', .12], [.43, 'land', .49],
     [.468, 'land', .17, 1.54], [.512, 'land', .12, 1.92],
     [.725, 'air', .21], [.864, 'plate', .47], [.929, 'finale', .32]
   ].map(([at, name, volume, rate = 1]) => ({ at, name, volume, rate, armed: true, last: -10 }));
