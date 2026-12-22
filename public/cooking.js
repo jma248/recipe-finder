@@ -253,14 +253,64 @@
   coating.height = layerWidth / 2;
   let lastPour = '';
 
+  // Each entry follows a pour from the crown to the lower edge of the
+  // curved bread, in the same 500-unit coordinates as the other food layers.
+  const ribbons = [
+    [66, 8, 4, 61], [98, 10, 5, 102], [140, 14, 18, 121],
+    [179, 18, 39, 136], [210, 20, 59, 148], [254, 21, 88, 161],
+    [293, 24, 127, 173], [335, 25, 160, 187], [365, 28, 191, 193],
+    [398, 36, 214, 204], [435, 49, 246, 212], [458, 71, 292, 222],
+    [478, 97, 332, 234], [492, 119, 373, 236], [493, 154, 411, 235]
+  ];
+  const runoff = document.createElement('canvas');
+  runoff.width = layerWidth;
+  runoff.height = layerWidth / 2;
+  const wet = runoff.getContext('2d');
+
+  function coatWrap(travel, t) {
+    const c = paintSauce;
+    c.drawImage(sources.coated, -.5, -.25, 1, .5);
+    if (t >= .99) return;
+    // Overlapping soft strokes expose only the areas reached by the liquid.
+    // Compute from absolute progress so the flow also works in reverse.
+    wet.save();
+    wet.clearRect(0, 0, runoff.width, runoff.height);
+    wet.scale(layerWidth / 500, layerWidth / 500);
+    wet.lineCap = 'round';
+    wet.strokeStyle = '#fff';
+    wet.shadowColor = '#fff';
+    wet.shadowBlur = layerWidth * .009;
+    const head = travel * (ribbons.length - 1);
+    for (const [i, [ax, ay, bx, by]] of ribbons.entries()) {
+      const age = head - i + .12 + 3.6 * ease(t, .905, .99);
+      if (age <= 0) break;
+      const run = range(age, 0, 2.1 + .32 * Math.sin(i * 5));
+      const length = 1 - (1 - run) ** 1.45;
+      wet.globalAlpha = ease(age, 0, .31);
+      wet.lineWidth = 13 + 42 * ease(age, .22, 3.4);
+      wet.beginPath();
+      wet.moveTo(ax, ay);
+      for (let j = 1; j <= 12; j++) {
+        const v = length * j / 12;
+        wet.lineTo(mix(ax, bx, v) - 9 * Math.sin(Math.PI * v), mix(ay, by, v));
+      }
+      wet.stroke();
+    }
+    wet.restore();
+    c.globalCompositeOperation = 'destination-in';
+    c.drawImage(runoff, -.5, -.25, 1, .5);
+  }
+
   function garlic(t, span, tilt = 0, wrapped = false) {
     if (t <= 0) return;
     const travel = range(t, .21, .905);
     const u = mix(travel, ease(travel, 0, 1), .32);
     const key = wrapped + '/' + t;
-    const across = wrapped ? -.355 + .68 * u : -.413 + .826 * u;
-    const along = wrapped
-      ? -.174 + .049 * u + .029 * Math.sin(27 * u)
+    const head = u * (ribbons.length - 1);
+    const i = Math.min(Math.floor(head), ribbons.length - 2);
+    const lip = axis => mix(ribbons[i][axis], ribbons[i + 1][axis], head - i) / 500;
+    const across = wrapped ? lip(0) - .53 : -.413 + .826 * u;
+    const along = wrapped ? lip(1) - .219 + .012 * Math.sin(23 * u)
       : -.015 + .063 * Math.sin(19 * u + .5);
 
     if (u > 0 && lastPour !== key) {
@@ -269,17 +319,13 @@
       c.save();
       c.setTransform(layerWidth, 0, 0, layerWidth, layerWidth / 2, layerWidth / 4);
       c.clearRect(-.5, -.25, 1, .5);
-      if (wrapped) c.drawImage(sources.coated, -.5, -.25, 1, .5);
-      else c.drawImage(sources.drizzle, -.451, -.122, .902, .266);
-
-      // A feathered edge follows the slope of the bread. Keep the filling
-      // at the open end unchanged, including during reverse scrolling.
-      if (t < .99) {
-        const settle = ease(t, .82, .99);
-        const slope = wrapped ? .29 : .57;
-        const edge = across + slope * along + .013 + settle * .38;
-        const fade = .047;
-        const mask = c.createLinearGradient(edge - fade, 0, edge, slope * fade);
+      if (wrapped) {
+        coatWrap(u, t);
+      } else {
+        c.drawImage(sources.drizzle, -.451, -.122, .902, .266);
+        c.drawImage(sources.drizzle, -.39, -.065, .78, .21);
+        const edge = across + .57 * along + .013 + ease(t, .82, .99) * .38;
+        const mask = c.createLinearGradient(edge - .047, 0, edge, .027);
         mask.addColorStop(0, '#000');
         mask.addColorStop(1, '#0000');
         c.globalCompositeOperation = 'destination-in';
